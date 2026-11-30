@@ -200,6 +200,7 @@
  *   เวอร์ชัน 5.5.95: บันทึกทับไฟล์เดิมไม่ค้าง (เปิดหน้าต่างเลือกโฟลเดอร์แทนกล่องถามสิทธิ์)
  *   เวอร์ชัน 5.5.96: บอกโฟลเดอร์ที่จะบันทึก + เลือกโฟลเดอร์อื่น
  *   เวอร์ชัน 5.5.97: Bangkok Jam หนังที่ Playlist ออนบางจอ
+ *   เวอร์ชัน 5.5.98: หน้าตาใหม่แนว ข รอบที่ 1 — หน้าเติมใบเช็ค ผลการเติม ดู Playlist (ดูอย่างเดียว) • ผลการเติมเหมือนเดิม
  * ======================================================================
  */
 
@@ -12944,7 +12945,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.97 (30 พ.ย. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.98 (30 พ.ย. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -13076,14 +13077,14 @@ const OPDEF = {
   arrSort: true,
 };
 const OPNAME = {
-  hand: 'จัดรูปแบบตามใบเช็คจริง',
+  hand: 'เติมแบบที่ทีมทำมือ',
   media: 'สื่อ',
   sort: 'เรียงลำดับ',
   newOnly: 'เฉพาะหนัง “ขึ้นใหม่”',
   dedupe: 'ตัดชื่อซ้ำในจอเดียวกัน',
   off: 'รวมรายการปลดต่อท้าย',
   r2: 'วันที่ 16 เป็นต้นไป',
-  arr: 'จัดจอเข้าชีตตามแพค',
+  arr: 'จอย้ายแพค ย้ายชีตให้',
   arrMk: 'สร้างชีตใหม่ถ้าไม่มีชีตของแพคนั้น',
   arrSort: 'เรียงจอในชีตตามเลขจอ',
 };
@@ -13097,7 +13098,7 @@ const arrOn = o =>
     o.arr &&
     o.hand &&
     o.media === 'ทั้งหมด'
-  ); /* จัดจอได้เมื่อจัดรูปแบบตามใบเช็คจริง และเติมทุกสื่อ (ระบบจัดแถวของจอที่ย้ายตอนเติม) */
+  ); /* จัดจอได้เมื่อเติมแบบที่ทีมทำมือ และเติมทุกสื่อ (ระบบจัดแถวของจอที่ย้ายตอนเติม) */
 /* ----- สีแถบวันที่: ค่ากลาง (OP.col1/col2) และแยกรายไฟล์ (จำไว้ในเครื่องตามชื่อไฟล์) ----- */
 const COLS = [
   ['', 'ตามชีต'],
@@ -13587,9 +13588,12 @@ const vSteps = () => {
 const vNav = () => {
   const tl = THEME === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด',
     t = tab === 'tools',
-    wd = DB.length ? workDate() : null,
-    ml = mqOn() ? 'ปิดผู้ช่วยน้องโฟกัส' : 'เปิดผู้ช่วยน้องโฟกัส';
-  return `<div class="tops" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect"><button class="tp${t ? '' : ' on'}" data-a="fillsec" ${t ? '' : 'aria-current="page"'}>${IC.fillI}<span>เติมใบเช็ครูป</span></button><button class="tp${t ? ' on' : ''}" data-a="tools" ${t ? 'aria-current="page"' : ''}>${IC.folder}<span>งานโฟลเดอร์และรูป</span></button><button class="tp" data-a="help" aria-haspopup="dialog">${IC.book}<span>วิธีใช้</span></button></div><div class="hright" data-tour="hdr">${wd ? (G => `<span class="dchip">${IC.cal}<span><b>Playlist ${G ? rngTxt(G) : thd(wd)}</b><small>${G ? G.length + ' วัน • ' : ''}รอบ ${rndOf(+wd)}</small></span></span>`)(plDays()) : ''}<button class="rb fsb" data-a="fb" aria-haspopup="dialog" title="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="fst">แจ้งปัญหา</span></button><button class="rb fsb" data-a="find" aria-haspopup="dialog" aria-label="ค้นหา (Ctrl K)" title="ค้นหา (Ctrl K)">${IC.search}<span class="fst">ค้นหา</span><kbd>Ctrl K</kbd></button><button class="rb${mqOn() ? '' : ' off'}" data-a="mqtoggle" aria-pressed="${mqOn()}" aria-label="${ml}" title="${ml}">${IC.bot}</button><button class="rb" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
+    tk = t && B5TK.includes(TOOLV),
+    wd = DB.length ? workDate() : null; /* 5.5.98: 3 เมนู + ช่วยเหลือ */
+  const nb = (on, a, tx) =>
+    `<button class="${on ? 'on' : ''}" data-a="${a}" ${on ? 'aria-current="page"' : ''}>${tx}</button>`;
+  return `<div class="b5nav" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect">${nb(!t, 'fillsec', 'เติมใบเช็ค')}${nb(t && !tk, 'b5fold', 'โฟลเดอร์และรูป')}${nb(tk, 'b5tool', 'เครื่องมือ')}</div>
+ <div class="b5hr" data-tour="hdr">${wd && !BASEERR ? (G => `<span class="b5dc">Playlist <b>${G ? rngTxt(G) : thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()) : ''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button><button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
 };
 const shead = (t, p, extra = '') =>
   `<div class="shead"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>${extra}</div>`;
@@ -13837,7 +13841,7 @@ function vDateCard(wd, has) {
     if (G)
       return `<aside class="panel datecard" data-tour="date"><span class="lbl">Playlist หลายวัน</span><b class="big">${rngTxt(G)}</b><span class="src">เติมต่อกัน ${G.length} วัน ทีละวัน ตามวันที่ในไฟล์</span>${rndHTML(new Date(G[G.length - 1].d))}</aside>`;
   } /* 4.3 */
-  return `<aside class="panel datecard" data-tour="date"><span class="lbl">Playlist วันที่</span><b class="big">${wd ? thd(wd) : 'ไม่พบวันที่'}</b><span class="src">${OP.base ? 'ตามที่พิมพ์ไว้ในขั้นที่ 3' : PLD ? 'จากไฟล์ Playlist ถ้าไม่ตรง แก้ได้ในขั้นที่ 3' : wd ? 'คาดจากวันเริ่มของหนังในไฟล์ ตรวจให้แน่ใจ หรือแก้ในขั้นที่ 3' : 'ใส่วันที่เองได้ในขั้นที่ 3'}</span>${BASEERR ? `<span class="src" style="color:var(--er);font-weight:600">วันที่ที่พิมพ์ในขั้นที่ 3 อ่านไม่ได้ ตอนนี้ใช้วันที่จาก Playlist</span>` : ''}${wd ? rndHTML(wd) : ''}</aside>`;
+  return `<aside class="panel datecard" data-tour="date"><span class="lbl">Playlist วันที่</span><b class="big">${wd ? thd(wd) : 'ไม่พบวันที่'}</b><span class="src">${OP.base ? 'ตามที่พิมพ์ไว้ในขั้นที่ 3' : PLD ? 'จากไฟล์ Playlist ถ้าไม่ตรง แก้ได้ที่หน้าเติมใบเช็ค' : wd ? 'คาดจากวันเริ่มของหนังในไฟล์ ตรวจให้แน่ใจ หรือแก้ในหน้าเติมใบเช็ค' : 'ใส่วันที่เองได้ในขั้นที่ 3'}</span>${BASEERR ? `<span class="src" style="color:var(--er);font-weight:600">วันที่ที่พิมพ์ในขั้นที่ 3 อ่านไม่ได้ ตอนนี้ใช้วันที่จาก Playlist</span>` : ''}${wd ? rndHTML(wd) : ''}</aside>`;
 }
 /* 5.5.59: เช็กลิสต์หลายวัน — การ์ดแต่ละแบบมีช่องวัน (วันละ 1 แถว) • ปุ่มเลือกดูวัน • สรุปทีละวัน */
 function vWallDays(G, wd) {
@@ -14026,7 +14030,7 @@ function vWall(wd) {
      : ''
  }
  ${sum}
- ${n && n < 11 ? `<p class="wnote">ถ้าเติมเฉพาะใบเช็คของตัวเอง ใส่เฉพาะแบบที่ใบเช็คนั้นใช้ก็ได้ ขั้นที่ 3 จะบอกว่าใบเช็คแต่ละไฟล์ต้องใช้แบบไหน</p>` : ''}
+ ${n && n < 11 ? `<p class="wnote">ถ้าเติมเฉพาะใบเช็คของตัวเอง ใส่เฉพาะแบบที่ใบเช็คนั้นใช้ก็ได้ หน้าเติมใบเช็คจะบอกว่าใบเช็คแต่ละไฟล์ต้องใช้แบบไหน</p>` : ''}
  ${mis.length ? `<p class="wnote">ไฟล์ที่ใส่ทีหลังจะแทนที่ไฟล์เดิมของจอเดียวกัน ใส่ไฟล์ของวันที่ถูกต้องอีกครั้งเพื่อแทนที่</p>` : ''}
  ${extra.length ? `<p class="wnote">ไฟล์อื่นที่อ่านได้: ${extra.map(esc).join(', ')}</p>` : ''}</section>`;
 }
@@ -14251,7 +14255,7 @@ function vData() {
         .filter(Boolean),
     ),
   ].sort((a, b) => a - b);
-  return `${shead('ใส่ Playlist ของวันนี้', 'ลากไฟล์ Playlist ทุกไฟล์ของวันนี้มาวางพร้อมกัน ช่องในเช็กลิสต์จะสว่างเมื่อได้ไฟล์แบบนั้นแล้ว • หยุดหลายวัน ใส่ของทุกวันพร้อมกันได้ ระบบจะเติมต่อกันให้ทีละวัน')}
+  return `${shead('จัดการไฟล์ Playlist', 'ลากไฟล์ Playlist ทุกไฟล์ของวันมาวางพร้อมกัน ช่องในเช็กลิสต์จะขึ้นเมื่อได้ไฟล์แบบนั้นแล้ว • หยุดหลายวัน ใส่ของทุกวันพร้อมกันได้ ระบบจะเติมต่อกันให้ทีละวัน', `<div class="go"><button class="btn secondary" data-a="tab" data-k="fl">${IC.back}กลับไปหน้าเติมใบเช็ค</button></div>`)}
  <div class="s1">${drop('pl', has ? 'เพิ่มหรือเปลี่ยนไฟล์ Playlist' : 'ลากไฟล์ Playlist มาวางที่นี่', 'หรือคลิกเพื่อเลือกไฟล์ .xlsx / .xls / .zip (ไม่ต้องแตกไฟล์) เลือกหลายไฟล์พร้อมกันได้ ไฟล์ใหม่ของจอเดียวกันจะแทนที่ของเดิม • ลากโฟลเดอร์ของแต่ละวันมาทั้งโฟลเดอร์ก็ได้', '.xlsx,.xls,.xlsm', 'drop-pl', has)}${vDateCard(wd, has)}</div>
  <div class="plrow"><button class="btn quiet ckdir pldir" data-a="pickdir" data-k="pl">${IC.folder}เลือกทั้งโฟลเดอร์ (เช่น โฟลเดอร์วันที่ 1 กับ 2 หรือโฟลเดอร์เดือน)</button>${plpBtn('ckdir pldir')}${plwBtn('quiet ckdir pldir')}</div>
  ${vDays(MD)}${vWall(wd)}
@@ -14303,29 +14307,6 @@ const STS =
   '<datalist id="sts"><option>ขึ้นใหม่<option>ขึ้นใหม่ไฟล์เดิม<option>ต่อสัญญา + ขึ้นใหม่ไฟล์เดิม<option>ถอด</datalist>';
 const nav2 = () =>
   `<div class="go" data-tour="plnext"><button class="btn secondary" data-a="tab" data-k="dat">${IC.back}ขั้นที่ 1</button><button class="btn primary" data-a="tab" data-k="fl">ไปเติมใบเช็ครูป</button></div>`;
-function vPl() {
-  if (cs != null && DB[cs]) return vEd(DB[cs]);
-  if (fm !== 'ทั้งหมด' && !DB.some(s => s.m === fm)) fm = 'ทั้งหมด';
-  const L = DB.map((s, i) => [s, i]).filter(
-    ([s]) =>
-      (fm === 'ทั้งหมด' || s.m === fm) &&
-      (String(s.c) + String(s.n || '')).toLowerCase().includes(q.toLowerCase()),
-  );
-  return `${shead('ตรวจ / แก้ไข Playlist', 'ขั้นนี้ไม่บังคับ ใช้เมื่อต้องปลด เพิ่ม หรือเปลี่ยนชื่อหนังก่อนเติม ถ้า Playlist ถูกต้องแล้ว ข้ามไปเติมใบเช็ครูปได้เลย', nav2())}
- <section class="panel">${sub()}<div class="chips" data-tour="chips">${mediaChips()}</div>
- <label class="search">${IC.search}<input id="q" placeholder="ค้นหาจอ เช่น DGT009 หรือ สีลม" value="${esc(q)}" aria-label="ค้นหาจอ"></label><p class="count">${L.length.toLocaleString()} จอ</p>
- ${
-   L.length
-     ? `<div class="cards">${L.slice(0, 120)
-         .map(([s, i]) => {
-           const on = s.rows.filter(r => !r.off).length;
-           return `<button class="scr" data-a="open" data-k="${i}"><span class="top"><b>${esc(s.c)}</b>${badge(s.m)}</span><span class="nm">${esc(scrName(s))}</span><span class="nums"><span><small>ออนแอร์</small><em>${on}</em></span><span><small>ปลด</small><i>${s.rows.length - on}</i></span></span>${s.ed ? '<span class="pill ok">แก้แล้ว</span>' : ''}</button>`;
-         })
-         .join('')}</div>`
-     : `<p class="empty">${DB.length ? 'ไม่พบจอที่ตรงกับคำค้น ลองพิมพ์รหัสจอ เช่น DGT147' : 'ยังไม่ได้ใส่ Playlist กลับไปขั้นที่ 1 ก่อน'}</p>`
- }
- ${L.length > 120 ? '<p class="hint">แสดง 120 จอแรก พิมพ์ค้นหาเพื่อกรองให้แคบลง</p>' : ''}</section>`;
-}
 function vEd(s) {
   const stc = t => (/ถอด/.test(t || '') ? 'bad' : /ใหม่/.test(t || '') ? 'new' : ''),
     MC = s.rows.some(r => r.cs || r.ce);
@@ -14444,7 +14425,7 @@ function flAlerts() {
       AL(
         'wr',
         'ยังไม่ได้ใส่ Playlist',
-        '<p>กลับไปขั้นที่ 1 ใส่ Playlist ของวันนี้ก่อน แล้วปุ่มเติมจะกดได้</p>' +
+        '<p>กลับไปใส่ Playlist ของวันนี้ก่อน แล้วปุ่มเติมจะกดได้</p>' +
           (FSA
             ? '<p>ถ้าจะสร้างโฟลเดอร์แยกรูป หรือใส่วันที่ถ่ายอย่างเดียว ไม่ต้องใส่ Playlist: ไปที่หน้า “งานโฟลเดอร์และรูป” (ปุ่มด้านบน)</p>'
             : ''),
@@ -14466,7 +14447,7 @@ function flAlerts() {
         AL(
           'wr',
           `ใบเช็ค ${nMiss} ไฟล์ยังขาด Playlist หรือหาจอไม่พบ`,
-          '<p>กดเติมได้เลย แต่จอที่ไม่มีใน Playlist จะไม่ถูกเติม และจะขึ้นในรายการ “ต้องแก้” ถ้าต้องการให้ครบ กลับไปใส่ Playlist ที่ขาดในขั้นที่ 1 ก่อน</p>',
+          '<p>กดเติมได้เลย แต่จอที่ไม่มีใน Playlist จะไม่ถูกเติม และจะขึ้นในรายการ “ต้องแก้” ถ้าต้องการให้ครบ กลับไปใส่ Playlist ที่ขาดก่อน</p>',
         ),
       );
     if (nOk && !nBad && !nMiss)
@@ -14564,7 +14545,7 @@ function flAlerts() {
     lines.push(
       AL(
         'info',
-        'เปิด “เพิ่มหนังกันตกหล่นให้เอง” อยู่',
+        'เปิด “ลงหนังที่ยังไม่เคยลงให้เอง” อยู่',
         '<p>หนังที่ยังไม่เคยลงใบเช็คแต่วันนี้ไม่ได้ “ขึ้นใหม่” ระบบจะลงให้ใต้แถบวันที่ที่เติม และบอกใน “แจ้งให้ทราบ” ปิดได้ที่สวิตช์ด้านบน</p>',
       ),
     ); /* 4.5 */
@@ -14578,6 +14559,88 @@ function flAlerts() {
     );
   return lines;
 }
+/* ===== 5.5.98: หน้าตาแนว ข “สายจอ” — 1 แพค = 1 สาย มีสีประจำ ใช้สีเดียวกันทุกหน้า =====
+   หน้าเติมใบเช็ค = เส้นทาง 4 สถานี (Playlist › ใบเช็ครูป › เติม › บันทึก) + 3 แผง • ตั้งค่าอยู่ในแผงเลื่อนจากขวา
+   ผลการเติม = “ต้องตรวจ” จัดกลุ่มตามหนัง จอเป็นสถานีบนสายแพค • ดู Playlist = ดูอย่างเดียว */
+let B5SET = false,
+  B5DT = false,
+  B5COL = false;
+const B5C = {
+  '40Blue': 'l40b',
+  '40Red': 'l40r',
+  '80Blue': 'l80b',
+  '80Red': 'l80r',
+  CITY: 'lcity',
+  Spare: 'lspare',
+  'Signature Max': 'lsig',
+  'Show DC': 'lshow',
+  BKJ1: 'lbkj1',
+  BKJ2: 'lbkj2',
+  'Metro LED': 'lmetro',
+};
+const B5O = Object.keys(B5C),
+  B5TK = ['blank', 'sdb', 'clr', 'cmp'];
+const b5c = k => `var(--${B5C[k] || 'loth'})`;
+const b5k = s => {
+  const K = KINDS.find(K => K.has(s));
+  return K ? K.k : String(s.m || '');
+};
+const B5PK = {
+  '40blue': '40Blue',
+  '40red': '40Red',
+  '80blue': '80Blue',
+  '80red': '80Red',
+  city: 'CITY',
+  spare: 'Spare',
+};
+/* แพคของจอในรายงานการเติม: หาจากรหัสจอใน Playlist ก่อน ไม่พบค่อยดูจากชื่อชีต */
+function b5pack(sh, code) {
+  const c = String(code || '').trim(),
+    n = String(sh || ''),
+    nz = x =>
+      String(x)
+        .toUpperCase()
+        .replace(/^DGT-?/, '')
+        .replace(/[\s_]+/g, '');
+  if (c) {
+    const s = DB.find(s => s.c === c) || DB.find(s => nz(s.c) === nz(c));
+    if (s) return b5k(s);
+  }
+  const m = n.match(/(40|80)\s*(blue|red)|city|spare/i);
+  if (m) return B5PK[m[0].replace(/\s+/g, '').toLowerCase()];
+  const t = n + ' ' + c;
+  if (/jams?\s*2|bkj\s*2/i.test(t)) return 'BKJ2';
+  if (/jams?|bkj/i.test(t)) return 'BKJ1';
+  if (/metro/i.test(t)) return 'Metro LED';
+  if (/show\s*dc|prudential/i.test(t)) return 'Show DC';
+  if (/signature/i.test(t)) return 'Signature Max';
+  return n || 'อื่น ๆ';
+}
+const b5lb = k => `<span class="b5lb${/^BKJ/.test(k) ? ' lt' : ''}" style="--c:${b5c(k)}">${esc(k)}</span>`;
+const b5ord = k => {
+  const i = B5O.indexOf(k);
+  return i < 0 ? 99 : i;
+};
+function b5route(cur) {
+  const nk = KINDS.filter(K => !K.x && DB.some(K.has)).length,
+    lf = !!(last && C.length && last.csig === sigOf(C));
+  const S = [
+    ['dat', 'Playlist', DB.length > 0, DB.length ? `${nk} จาก 11 แบบ` : 'ยังไม่ได้ใส่'],
+    ['fl', 'ใบเช็ครูป', C.length > 0, C.length ? `${C.length} ไฟล์` : 'ยังไม่ได้ใส่'],
+    ['fl', 'เติม', lf, lf ? 'เติมแล้ว' : 'กดปุ่มเติม'],
+    [
+      'res',
+      'บันทึก',
+      !!(last && last.saved),
+      last ? (last.saved ? 'บันทึกแล้ว' : 'ยังไม่ได้บันทึก') : 'หลังเติม',
+    ],
+  ];
+  if (cur == null) {
+    cur = S.findIndex(x => !x[2]);
+    if (cur < 0 || cur > 2) cur = 2;
+  }
+  return `<ol class="b5rt" aria-label="ขั้นตอน">${S.map(([k, t, dn, sub], i) => `<li class="${i === cur ? 'on' : dn ? 'done' : ''}"><button data-a="tab" data-k="${k}" ${k === 'res' && !last ? 'disabled' : ''} ${i === cur ? 'aria-current="step"' : ''}><span class="b5no">${dn && i !== cur ? IC.check + '<span class="sr">ทำแล้ว</span>' : i + 1}</span><b>${t}</b><small>${sub}</small>${i === cur ? '<span class="b5here">อยู่ตรงนี้</span>' : ''}</button></li>`).join('')}</ol>`;
+}
 function vFl() {
   const ms = ['ทั้งหมด', ...new Set(DB.filter(s => /^(40|80|CITY|Spare)/.test(s.m)).map(s => s.m))];
   if (!ms.includes(OP.media)) OP.media = 'ทั้งหมด';
@@ -14586,11 +14649,10 @@ function vFl() {
     MD = plDays();
   const R = C.map(readyOf),
     busy = R.some(r => !r),
-    nBad = R.filter(r => r && (r.bad || r.empty)).length,
-    nMiss = R.filter(r => r && !r.bad && !r.empty && !r.ok).length,
     nOk = R.filter(r => r && r.ok).length;
   const lines = flAlerts().map(x => (x.lv === 'hint' ? x.b : alertHTML(x.lv, x.t, x.b)));
-  const can = C.length && DB.length && (MD || !BASEERR);
+  const can = C.length && DB.length && (MD || !BASEERR),
+    has = DB.length > 0;
   let dmsg;
   if (BASEERR)
     dmsg = `<small class="err">อ่านวันที่ “${esc(BASEERR)}” ไม่ได้ พิมพ์แบบ 12-Oct-26, 12/10/2569 หรือ 12 ต.ค. 69 หรือลบออกเพื่อใช้วันที่จาก Playlist</small>`;
@@ -14600,33 +14662,351 @@ function vFl() {
     dmsg = ab
       ? `<small>เว้นว่าง = ใช้ ${thd(ab)} จากไฟล์ Playlist ถ้าจะเปลี่ยน พิมพ์ เช่น 12-Oct-26 หรือ 12/10/2569</small>`
       : '<small>ไม่พบวันที่ใน Playlist กรุณาใส่เอง เช่น 12-Oct-26</small>';
-  return `${shead('เติมใบเช็ครูป', 'ใส่ใบเช็ครูปของวันก่อนหน้า จะใส่ของทุกคนพร้อมกัน หรือเฉพาะของคุณก็ได้ ระบบจะเติมรายชื่อหนังของวันนี้ลงไป')}
- <div class="s3"><div class="col">${drop('ck', C.length ? 'เพิ่มใบเช็ครูป' : 'ลากไฟล์ใบเช็ครูปมาวางที่นี่', 'ใบเช็คของวันก่อนหน้า (.xlsm หรือ .xlsx) หรือคลิกเพื่อเลือกไฟล์ เลือกหลายไฟล์ได้ ไฟล์ชื่อซ้ำจะแทนที่ของเดิม', '.xlsx,.xlsm', 'drop-ck', C.length > 0)}${FSA ? `<button class="btn quiet ckdir" data-a="ckdir">${IC.folder}เปิดใบเช็คทั้งโฟลเดอร์${CKDIR ? ` (ล่าสุด: ${esc(CKDIR.name)})` : ''}</button>` : ''}
- ${lines.length ? `<div class="stack">${lines.join('')}</div>` : ''}
- <section class="panel" data-tour="ready"><h3 class="sec-t">ใบเช็ครูปที่ใส่แล้ว<small>${C.length} ไฟล์</small></h3>
- ${C.length ? `<div class="ckl">${C.map((f, i) => vCk(f, R[i], i, wd && per(wd).two ? 2 : 1)).join('')}</div>` : '<p class="empty">ยังไม่มีใบเช็ครูป ลากไฟล์มาวางในกล่องด้านบน แล้วระบบจะบอกว่าแต่ละไฟล์ต้องใช้ Playlist แบบไหน</p>'}</section></div>
- <aside class="panel set${HLP ? ' hlp' : ''}" data-tour="settings"><div class="seth"><h3 class="sec-t">การตั้งค่า</h3><button class="linkb" data-a="hlp" aria-pressed="${HLP}">${HLP ? 'ซ่อนคำอธิบาย' : 'แสดงคำอธิบาย'}</button></div>
- ${MD ? `<div class="date"><span>วันที่ทำงาน</span><b class="mdays">${rngTxt(MD)} • ${MD.length} วัน</b><small>เติมต่อกันทีละวัน ตามวันที่ในไฟล์ Playlist (${MD.map(g => thdS(new Date(g.d))).join(' → ')}) ถ้าจะเติมวันเดียว เอาวันอื่นออกในขั้นที่ 1</small>${rndHTML(new Date(MD[MD.length - 1].d))}</div>` : `<label class="date"><span>วันที่ทำงาน (วันของ Playlist)</span><input id="o_base" class="${BASEERR ? 'bad' : ''}" placeholder="${end(ab) || 'เช่น 12-Oct-26'}" autocomplete="off" aria-invalid="${!!BASEERR}">${dmsg}${wd && !BASEERR ? rndHTML(wd) + (wd.getUTCDate() === 1 ? '<small>วันที่ 1 ยังไม่ใส่ “ออกวันที่”</small>' : '') : ''}</label>`}
- <label class="tgl"><span>จัดรูปแบบตามใบเช็คจริง <em class="rec">แนะนำ: เปิด</em><small><b>เปิด</b> = ทำแบบที่ทีมทำมือ: มีแถบวันที่ หนัง # ขึ้นก่อน (ไฮไลต์เหลือง) แล้วเรียง A–Z หนังใหม่ลงใต้วันที่ของวันนั้น ใส่ “ออกวันที่” และย้ายวันที่ถ่าย (ช่องหลังชื่อหนัง ทุกจอ) ตามชื่อหนังให้</small><small><b>ปิด</b> = ลบรายชื่อเดิม แล้ววางรายชื่อหนังเรียงลงมาอย่างเดียว ไม่เหมาะกับไฟล์ส่งงาน</small></span><span class="sw"><input type="checkbox" id="o_hand"${OP.hand ? '' : ' aria-describedby="o_hand_d"'}><span></span></span></label>
- ${OP.hand ? '' : alertHTML('wr', 'ปิดการจัดรูปแบบอยู่', '<p id="o_hand_d">ใบเช็คจะไม่มีแถบวันที่และ “ออกวันที่” และวันที่ถ่าย (ช่องหลังชื่อหนัง) จะไม่ย้ายตามชื่อหนัง ถ้าจะส่งงานจริง เปิดสวิตช์นี้ไว้</p>')}
- <label class="tgl"><span>จัดจอเข้าชีตตามแพค <em class="rec">แนะนำ: เปิด</em><small>จอที่ Playlist วันนี้ย้ายแพค (เช่น Spare → 40 RED) ระบบย้ายจอไปชีตของแพคนั้นให้ หนัง วันที่ถ่าย และ “ออกวันที่” ไปด้วยครบ • ป้ายแพคที่เขียนผิดแก้ให้ • บอกในผลการเติมว่าย้ายอะไรไปไหน</small>${OP.arr && !arrOn(OP) ? `<small class="wrn">ตอนนี้ยังไม่จัดจอ — ใช้ได้เมื่อเปิด “จัดรูปแบบตามใบเช็คจริง” และเลือกสื่อ “ทั้งหมด”</small>` : ''}</span><span class="sw"><input type="checkbox" id="o_arr"><span></span></span></label>
- <label class="tgl"><span>เพิ่มหนังกันตกหล่นให้เอง <em class="rec">ค่าเริ่มต้น: ปิด</em><small>หนังที่มีใน Playlist แต่ยังไม่เคยลงใบเช็คของจอนั้น และวันนี้ไม่ได้ “ขึ้นใหม่” (ปกติขึ้นเป็น “กันตกหล่น” ให้ลงเอง) <b>เปิด</b> = ระบบลงให้ใต้แถบวันที่ที่เติม แล้วบอกใน “แจ้งให้ทราบ” ว่าเพิ่มเรื่องไหนในจอไหน ถ้าไม่ต้องมี ลบแถวนั้นออก • ระบบจำไว้ในเครื่องนี้</small>${OP.nostAdd && !OP.hand ? `<small class="wrn">ใช้ได้เมื่อเปิด “จัดรูปแบบตามใบเช็คจริง”</small>` : ''}</span><span class="sw"><input type="checkbox" id="o_nost"><span></span></span></label>
- <label class="tgl"><span>ย้ายจอตามฐานข้อมูลให้เอง <em class="rec">ค่าเริ่มต้น: เปิด</em><small>ก่อนเติม ระบบเทียบใบเช็คกับฐานข้อมูลจอ จออยู่ผิดคน → ย้ายไปใบของคนที่ถูก (ทั้งสองใบต้องอยู่ในชุดที่เติม) • ใบที่เติมแล้ว (ย้ายกลางเดือน) ย้ายทั้งก้อนพร้อมหนังและวันที่ถ่ายเดิม • จอที่ยังไม่มีในใบของใคร → เพิ่มให้ (ใบเปล่า) แล้วบอกผลหลังเติม • ระบบจำไว้ในเครื่องนี้</small>${OP.amv && !sdb() ? `<small class="wrn">ยังไม่ได้ใส่ฐานข้อมูลจอ — ใส่ได้ที่ “ใบเช็คที่ใช้” › จอใหม่ / ฐานข้อมูลจอ</small>` : ''}</span><span class="sw"><input type="checkbox" id="o_amv"><span></span></span></label>
+  /* แผง 1: Playlist ทุกแพค */
+  const need = new Set(R.filter(r => r && !r.bad && !r.empty && r.items).flatMap(r => r.items.map(q => q.k))),
+    ready = C.length && !busy;
+  const KS = KINDS.filter(K => !K.x || DB.some(K.has)),
+    miss = KINDS.filter(K => !K.x && !DB.some(K.has)).map(K => K.k),
+    mN = miss.filter(k => need.has(k)),
+    mO = miss.filter(k => !need.has(k));
+  const pnote = !miss.length
+    ? `<p class="b5note ok">${IC.okc}<span><b>ครบ 11 แบบ</b>${MD ? ` • ${MD.length} วัน` : ''}</span></p>`
+    : ready && mN.length
+      ? `<p class="b5note">${IC.warn}<span><b>ขาด ${esc(mN.join(', '))}</b> ใบเช็คที่ใส่ต้องใช้ ใส่ไฟล์นี้ก่อนเติม${mO.length ? ` • ขาด ${esc(mO.join(', '))} ด้วย แต่ใบเช็คที่ใส่ไม่ได้ใช้` : ''}</span></p>`
+      : `<p class="b5note in">${IC.info}<span><b>ขาด ${esc(miss.join(', '))}</b> ${ready ? 'ใบเช็คที่ใส่ไม่ได้ใช้ เติมได้' : 'ถ้าใบเช็คไม่ได้ใช้ ไม่ต้องใส่'}</span></p>`;
+  const lnL = KS.map(K => {
+    const n = DB.filter(K.has).length,
+      nd = !n && ready && need.has(K.k);
+    return `<li class="${n ? '' : 'miss'}${nd ? ' need' : ''}" style="--c:${b5c(K.k)}"><span class="b5dot" aria-hidden="true"></span><b>${esc(K.k)}${!n && K.tip ? `<small>${esc(K.tip)}</small>` : ''}</b><span class="b5n">${n ? n.toLocaleString() + ' จอ' : nd ? 'ยังไม่มี • ต้องใช้' : 'ยังไม่มี'}</span></li>`;
+  }).join('');
+  const plP = `<section class="b5pn b5pl" data-dz="pl" data-tour="drop-pl" aria-labelledby="b5h1"><h2 id="b5h1">Playlist ทุกแพค<small>แต่ละแพคมีสีประจำ</small></h2>
+ ${has ? pnote + `<ul class="b5ln">${lnL}</ul>` : `<div class="b5emp">${IC.up}<b>ลาก Playlist มาวางที่นี่</b><span>ไฟล์ .xlsx หรือ .zip ทั้งโฟลเดอร์ก็ได้</span></div>`}
+ <div class="b5bt"><button class="btn secondary" data-a="pick" data-k="pl">${IC.up}${has ? 'เพิ่มไฟล์ Playlist' : 'เลือกไฟล์ Playlist'}</button>${plpBtn('secondary')}</div>
+ ${has ? `<div class="b5bt b5lks"><button class="b5lk" data-a="tab" data-k="pl">ดูทีละจอ</button><button class="b5lk" data-a="tab" data-k="dat">จัดการไฟล์ Playlist</button></div>` : ''}</section>`;
+  /* แผง 2: ใบเช็ครูป */
+  const ckP = `<section class="b5pn b5ck" data-tour="ready" aria-labelledby="b5h2"><h2 id="b5h2">ใบเช็ครูป<small>${C.length ? C.length + ' ไฟล์' : 'ของวันก่อนหน้า'}</small></h2>
+ ${C.length ? `<div class="ckl">${C.map((f, i) => vCk(f, R[i], i, wd && per(wd).two ? 2 : 1)).join('')}</div>` : ''}
+ ${drop('ck', C.length ? 'ลากใบเช็คมาวางเพิ่ม' : 'ลากใบเช็ครูปมาวางที่นี่', C.length ? 'หรือคลิกเพื่อเลือกไฟล์ (.xlsm / .xlsx) ไฟล์ชื่อซ้ำจะแทนที่ของเดิม' : 'ใบเช็คของวันก่อนหน้า (.xlsm หรือ .xlsx) ของทุกคนพร้อมกัน หรือเฉพาะของคุณก็ได้ คลิกเพื่อเลือกไฟล์ก็ได้', '.xlsx,.xlsm', 'drop-ck', C.length > 0)}
+ ${FSA ? `<div class="b5bt"><button class="btn secondary" data-a="ckdir">${IC.folder}เปิดใบเช็คทั้งโฟลเดอร์${CKDIR ? ` (ล่าสุด: ${esc(CKDIR.name)})` : ''}</button></div>` : ''}
+ ${lines.length ? `<div class="stack b5al">${lines.join('')}</div>` : ''}</section>`;
+  /* แผง 3: เติม */
+  const LF = last && C.length && last.csig === sigOf(C) ? last : null,
+    dOpen = B5DT || !!BASEERR || !!OP.base || !ab;
+  const colOwn = !!(OP.col1 || OP.col2 || OP.padc),
+    nset = optChanged().length + (OP.nostAdd ? 1 : 0) + (OP.amv ? 0 : 1);
+  const dateRow = MD
+    ? `<div class="b5kv"><span>วันที่ทำงาน</span><b>${rngTxt(MD)} • ${MD.length} วัน</b><span></span><small>เติมต่อกันทีละวันตามวันที่ในไฟล์ Playlist (${MD.map(g => thdS(new Date(g.d))).join(' → ')}) ถ้าจะเติมวันเดียว เอาวันอื่นออกที่ “จัดการไฟล์ Playlist”</small>${rndHTML(new Date(MD[MD.length - 1].d))}</div>`
+    : `<div class="b5kv"><span>วันที่ทำงาน</span><b>${wd && !BASEERR ? thd(wd) : 'ยังไม่รู้วันที่'}</b>${ab && !BASEERR && !OP.base ? `<button class="b5lk" data-a="b5dt" aria-expanded="${dOpen}">${dOpen ? 'ปิด' : 'เปลี่ยน'}</button>` : '<span></span>'}${!dOpen && ab ? '<small>จากไฟล์ Playlist</small>' : ''}
+   <label class="b5din" ${dOpen ? '' : 'hidden'}><span class="sr">วันที่ทำงาน</span><input id="o_base" class="${BASEERR ? 'bad' : ''}" placeholder="${end(ab) || 'เช่น 12-Oct-26'}" autocomplete="off" aria-invalid="${!!BASEERR}">${dmsg}</label>
+   ${wd && !BASEERR ? rndHTML(wd) + (wd.getUTCDate() === 1 ? '<small>วันที่ 1 ยังไม่ใส่ “ออกวันที่”</small>' : '') : ''}</div>`;
+  const colRow = `<div class="b5kv"><span>สีแถบวันที่</span><b>${colOwn ? 'เลือกเอง' : 'ตามใบเช็ค'}</b><button class="b5lk" data-a="b5col" aria-expanded="${B5COL}">${B5COL ? 'ปิด' : 'เปลี่ยน'}</button>
+  <div class="b5more" ${B5COL ? '' : 'hidden'}><div class="cols"><div class="crow"><span>รอบ 1–15</span>${vColPick(1)}</div><div class="crow"><span>รอบ 16–สิ้นเดือน</span>${vColPick(2)}</div><small>“ตามชีต” = ใช้สีที่ชีตนั้นใช้อยู่ (รอบ 16 ถ้าชีตยังไม่มีแถบรอบ 2 ใช้สีฟ้า) เลือกสีแยกรายไฟล์ได้ในรายการใบเช็ค ระบบจำไว้ใช้ครั้งต่อไป</small></div>
+  <div class="cols"><p class="cl">สีช่องว่างเหนือแถบวันที่</p><div class="crow">${vPadPick()}</div><small>แถบสีในช่องว่างใต้รายการของจอที่หนังน้อยกว่า ก่อนถึงแถบวันที่ถัดไป (ปกติสีฟ้าอ่อน)</small></div></div></div>`;
+  const setRow = `<div class="b5kv"><span>ตั้งค่าอื่น</span><b>${nset ? `เปลี่ยนแล้ว ${nset} ข้อ` : 'ใช้ค่าที่แนะนำ'}</b><button class="b5lk" data-a="b5set" aria-haspopup="dialog">ดู 4 ข้อ</button></div>`;
+  const goB = `<div class="b5gob">${C.length && can ? `<p class="b5gs">${busy ? 'กำลังตรวจใบเช็ค…' : nOk === C.length ? `พร้อมเติมทั้ง ${C.length} ไฟล์` : `พร้อมเติม ${nOk} จาก ${C.length} ไฟล์`}</p>` : ''}<button class="btn primary big b5go" data-a="fill" data-tour="fill" ${can ? '' : 'disabled'}>เติมใบเช็ค${C.length ? ` ${C.length} ไฟล์` : ''}${MD ? ` • ${MD.length} วัน` : ''}</button>${BASEERR && !MD ? '<p class="hint">แก้วันที่ทำงานให้ถูกต้องก่อน แล้วปุ่มนี้จะกดได้</p>' : !has ? '<p class="hint">ใส่ Playlist ก่อน แล้วปุ่มนี้จะกดได้</p>' : !C.length ? '<p class="hint">ใส่ใบเช็ครูปอย่างน้อย 1 ไฟล์ แล้วปุ่มนี้จะกดได้</p>' : FSA ? '<p class="hint b5bk">ตอนบันทึกทับ ระบบเก็บไฟล์เดิมไว้ในโฟลเดอร์ “สำรองก่อนเติม” ก่อนเสมอ</p>' : ''}</div>`;
+  const flP = `<section class="b5pn b5fill" aria-labelledby="b5h3"><h2 id="b5h3">เติม</h2>
+ ${LF ? `<p class="b5note ok">${IC.okc}<span><b>เติมชุดนี้แล้ว</b>${LF.saved ? ' และบันทึกแล้ว' : ' ยังไม่ได้บันทึก'}<button class="b5lk" data-a="tab" data-k="res">ดูผลการเติม</button></span></p>` : ''}
+ ${dateRow}${colRow}${setRow}${OP.hand ? '' : alertHTML('wr', 'ปิด “เติมแบบที่ทีมทำมือ” อยู่', '<p>ใบเช็คจะไม่มีแถบวันที่และ “ออกวันที่” ถ้าจะส่งงานจริง เปิดไว้ที่ “ตั้งค่าอื่น”</p>')}${goB}</section>`;
+  /* แผงตั้งค่า (อยู่ในหน้าเสมอ ซ่อนไว้จนกว่าจะเปิด) */
+  const tg = (id, t, rec, d, x, ad) =>
+    `<label class="tgl"><span>${t} <em class="rec">${rec}</em><small>${d}</small>${x || ''}</span><span class="sw"><input type="checkbox" id="${id}"${ad || ''}><span></span></span></label>`;
+  const drw = `<div class="b5dw" ${B5SET ? '' : 'hidden'}><button class="b5scr" data-a="b5set" tabindex="-1" aria-label="ปิดตั้งค่า"></button><aside class="b5dwp" role="dialog" aria-modal="true" aria-labelledby="b5dwt" data-tour="settings">
+ <div class="b5dwh"><h2 id="b5dwt">ตั้งค่าการเติม</h2><button class="ib" data-a="b5set" aria-label="ปิด">${IC.x}</button></div>
+ <div class="b5dwb"><p class="b5dwi">ปกติไม่ต้องเปลี่ยน ระบบใช้ค่าที่แนะนำอยู่แล้ว และจำค่าที่เลือกไว้ในเครื่องนี้</p>
+ ${tg('o_hand', 'เติมแบบที่ทีมทำมือ', 'แนะนำ: เปิด', 'มีแถบวันที่ หนัง # ขึ้นก่อน (ไฮไลต์เหลือง) แล้วเรียง A–Z หนังใหม่ลงใต้แถบวันที่ของวันนั้น ใส่ “ออกวันที่” และย้ายวันที่ถ่าย (ช่องหลังชื่อหนัง) ตามชื่อหนังให้ • ถ้าปิด: ลบรายชื่อเดิมแล้ววางรายชื่อเรียงลงมาอย่างเดียว ไม่เหมาะกับไฟล์ส่งงาน', OP.hand ? '' : '<small class="wrn" id="o_hand_d">ปิดอยู่: ใบเช็คจะไม่มีแถบวันที่และ “ออกวันที่” และวันที่ถ่ายจะไม่ย้ายตามชื่อหนัง</small>', OP.hand ? '' : ' aria-describedby="o_hand_d"')}
+ ${tg('o_arr', 'จอย้ายแพค ย้ายชีตให้', 'แนะนำ: เปิด', 'Playlist วันนี้ย้ายจอไปแพคอื่น (เช่น Spare → 40Red) ระบบย้ายจอไปชีตของแพคนั้น พร้อมหนัง วันที่ถ่าย และ “ออกวันที่” • แก้ป้ายแพคที่เขียนผิดให้ • บอกในผลการเติมว่าย้ายอะไรไปไหน', OP.arr && !arrOn(OP) ? '<small class="wrn">ตอนนี้ยังไม่ย้าย — ใช้ได้เมื่อเปิด “เติมแบบที่ทีมทำมือ” และเลือกสื่อ “ทั้งหมด”</small>' : '')}
+ ${tg('o_amv', 'จออยู่ผิดใบ ย้ายไปใบของคนดูแล', 'ปกติ: เปิด', 'ก่อนเติม ระบบเทียบใบเช็คกับรายชื่อจอของทีม จออยู่ผิดคนย้ายไปใบของคนที่ดูแล (ทั้งสองใบต้องเติมพร้อมกัน) ย้ายทั้งก้อนพร้อมหนังและวันที่ถ่าย • จอที่ยังไม่มีในใบของใครเพิ่มให้ แล้วบอกในผลการเติม', OP.amv && !sdb() ? '<small class="wrn">ยังไม่ได้ใส่รายชื่อจอของทีม — ใส่ได้ที่ เครื่องมือ › จอใหม่ / ฐานข้อมูลจอ</small>' : '')}
+ ${tg('o_nost', 'ลงหนังที่ยังไม่เคยลงให้เอง', 'ปกติ: ปิด', 'หนังที่มีใน Playlist แต่ยังไม่เคยลงในใบเช็คของจอนั้น และวันนี้ไม่ได้ “ขึ้นใหม่” (ปกติขึ้นเป็น “กันตกหล่น” ให้ลงเอง) • ถ้าเปิด: ระบบลงให้ใต้แถบวันที่ที่เติม แล้วบอกใน “แจ้งให้ทราบ” ว่าเพิ่มเรื่องไหนในจอไหน', OP.nostAdd && !OP.hand ? '<small class="wrn">ใช้ได้เมื่อเปิด “เติมแบบที่ทีมทำมือ”</small>' : '')}
  ${vFrz()}
- <div class="cols"><p class="cl">สีแถบวันที่</p><div class="crow"><span>รอบ 1–15</span>${vColPick(1)}</div><div class="crow"><span>รอบ 16–สิ้นเดือน</span>${vColPick(2)}</div><small>“ตามชีต” = ใช้สีที่ชีตนั้นใช้อยู่ (รอบ 16 ถ้าชีตยังไม่มีแถบรอบ 2 ใช้สีฟ้า) เลือกสีแยกรายไฟล์ได้ในรายการใบเช็คด้านซ้าย ระบบจำไว้ใช้ครั้งต่อไป</small></div>
- <div class="cols"><p class="cl">สีช่องว่างเหนือแถบวันที่</p><div class="crow">${vPadPick()}</div><small>แถบสีในช่องว่างใต้รายการของจอที่หนังน้อยกว่า ก่อนถึงแถบวันที่ถัดไป (ปกติสีฟ้าอ่อน) “ตามชีต” = ใช้สีที่ชีตนั้นใช้อยู่ เลือกสีแยกรายไฟล์ได้ในรายการใบเช็คด้านซ้าย ระบบจำไว้ใช้ครั้งต่อไป</small></div>
  <button class="adv" data-a="adv" aria-expanded="${adv}"><span>ตัวเลือกเพิ่มเติม${advChg() ? ` <em class="chg">เปลี่ยนจากค่าแนะนำ ${advChg()} ข้อ</em>` : ''}</span>${IC.chev}</button>
  <div class="advb" ${adv ? '' : 'hidden'}>
  <div class="opt"><label class="fld"><span>สื่อ</span><select id="o_media" aria-describedby="d_media">${ms.map(m => `<option>${esc(m)}</option>`).join('')}</select></label><small id="d_media">เติมจอแยก (40/80 Blue/Red, CITY, Spare) เฉพาะสื่อที่เลือก ชีตจอแยกของสื่ออื่นจะไม่ถูกเติม ส่วน Signature Max, Show DC, BKJ และ Metro LED เติมตามปกติ ใช้เมื่ออยากเติมใหม่แค่สื่อเดียว <b>แนะนำ: ทั้งหมด</b></small></div>
- <div class="opt"><label class="fld"><span>เรียงลำดับ</span><select id="o_sort" aria-describedby="d_sort" ${OP.hand ? 'disabled' : ''}><option value="orig">ตามไฟล์ Playlist</option><option value="az">ก-ฮ / A-Z</option><option value="new">ขึ้นใหม่ก่อน</option></select></label><small id="d_sort">${OP.hand ? 'ใช้ได้เฉพาะตอนปิด “จัดรูปแบบตามใบเช็คจริง” ตอนเปิด ระบบเรียง # ก่อน แล้ว A–Z ให้อยู่แล้ว' : 'ลำดับรายชื่อตอนวางเรียงลงมา: ตามไฟล์ Playlist / ตามตัวอักษร / หนังขึ้นใหม่อยู่บนสุด'}</small></div>
+ <div class="opt"><label class="fld"><span>เรียงลำดับ</span><select id="o_sort" aria-describedby="d_sort" ${OP.hand ? 'disabled' : ''}><option value="orig">ตามไฟล์ Playlist</option><option value="az">ก-ฮ / A-Z</option><option value="new">ขึ้นใหม่ก่อน</option></select></label><small id="d_sort">${OP.hand ? 'ใช้ได้เฉพาะตอนปิด “เติมแบบที่ทีมทำมือ” ตอนเปิด ระบบเรียง # ก่อน แล้ว A–Z ให้อยู่แล้ว' : 'ลำดับรายชื่อตอนวางเรียงลงมา: ตามไฟล์ Playlist / ตามตัวอักษร / หนังขึ้นใหม่อยู่บนสุด'}</small></div>
  <div class="opt"><label class="cb"><input type="checkbox" id="o_new" aria-describedby="d_new"> เฉพาะหนัง “ขึ้นใหม่”</label><small id="d_new">ใส่เฉพาะหนังที่สถานะมีคำว่า “ขึ้นใหม่” หนังที่ออนต่อเนื่องจะถูกข้าม ใช้ดูว่าวันนี้มีหนังใหม่เรื่องไหน ไม่ใช่สำหรับไฟล์ส่งงาน <b>แนะนำ: ไม่ติ๊ก</b></small></div>
  <div class="opt"><label class="cb"><input type="checkbox" id="o_dd" aria-describedby="d_dd"> ตัดชื่อซ้ำในจอเดียวกัน</label><small id="d_dd">หนังชื่อเดียวกันที่อยู่ใน Playlist 2 แถวในจอเดียว (เช่น ออน 2 ช่วงเวลา) ลงใบเช็คแถวเดียว ถ้าไม่ติ๊กจะลง 2 แถวซ้ำกัน <b>แนะนำ: ติ๊ก</b></small></div>
  <div class="opt"><label class="fld"><span>วันที่ 16 เป็นต้นไป</span><select id="o_r2" aria-describedby="d_r2" ${OP.hand ? '' : 'disabled'}><option value="cont">ทำต่อในรายการเดิม</option><option value="new">เริ่มรายการใหม่ใต้แถบ 16</option></select></label><small id="d_r2"><b>ทำต่อในรายการเดิม</b> = แบบที่ทีมทำ: หนังเดิมอยู่ที่เดิม หนังที่ต่อสัญญา / ขึ้นใหม่วันที่ 16 ลงแถวใหม่ใต้แถบ 16 และแถวเดิมใส่ “ออกวันที่ 16” พอหนังถอดจริง ใส่วันถอดทั้งสองแถว <b>เริ่มรายการใหม่</b> = แบบเวอร์ชัน 2.3: ลงหนังที่ออนอยู่ทั้งหมดใหม่ใต้แถบ 16 ต่อท้ายรอบ 1–15 <b>แนะนำ: ทำต่อในรายการเดิม</b></small></div>
- <div class="opt"><label class="cb"><input type="checkbox" id="o_arrmk" aria-describedby="d_arrmk" ${OP.arr ? '' : 'disabled'}> สร้างชีตใหม่ถ้าไม่มีชีตของแพคนั้น</label><small id="d_arrmk">จัดจอเข้าชีตตามแพค: ถ้าไฟล์ไม่มีชีตของแพคใหม่ (เช่น ไม่มีชีต CITY) ระบบสร้างชีตให้จากหน้าตาของชีตเดิม ถ้าไม่ติ๊ก จอนั้นอยู่ที่เดิมและขึ้นในรายการ “ไม่ได้ย้าย” <b>แนะนำ: ติ๊ก</b></small></div>
- <div class="opt"><label class="cb"><input type="checkbox" id="o_arrsort" aria-describedby="d_arrsort" ${OP.arr ? '' : 'disabled'}> เรียงจอในชีตตามเลขจอ</label><small id="d_arrsort">จัดจอเข้าชีตตามแพค: จอที่ย้ายเข้ามาวางตามลำดับเลขจอ (ชีตที่จอยังไม่เรียงจะถูกเรียงให้ด้วย) ถ้าไม่ติ๊ก จอที่ย้ายเข้ามาต่อท้ายทางขวา <b>แนะนำ: ติ๊ก</b></small></div>
+ <div class="opt"><label class="cb"><input type="checkbox" id="o_arrmk" aria-describedby="d_arrmk" ${OP.arr ? '' : 'disabled'}> สร้างชีตใหม่ถ้าไม่มีชีตของแพคนั้น</label><small id="d_arrmk">จอย้ายแพค ย้ายชีตให้: ถ้าไฟล์ไม่มีชีตของแพคใหม่ (เช่น ไม่มีชีต CITY) ระบบสร้างชีตให้จากหน้าตาของชีตเดิม ถ้าไม่ติ๊ก จอนั้นอยู่ที่เดิมและขึ้นในรายการ “ไม่ได้ย้าย” <b>แนะนำ: ติ๊ก</b></small></div>
+ <div class="opt"><label class="cb"><input type="checkbox" id="o_arrsort" aria-describedby="d_arrsort" ${OP.arr ? '' : 'disabled'}> เรียงจอในชีตตามเลขจอ</label><small id="d_arrsort">จอย้ายแพค ย้ายชีตให้: จอที่ย้ายเข้ามาวางตามลำดับเลขจอ (ชีตที่จอยังไม่เรียงจะถูกเรียงให้ด้วย) ถ้าไม่ติ๊ก จอที่ย้ายเข้ามาต่อท้ายทางขวา <b>แนะนำ: ติ๊ก</b></small></div>
  <div class="opt"><label class="cb"><input type="checkbox" id="o_off" aria-describedby="d_off"> รวมรายการปลดต่อท้าย</label><small id="d_off">เขียนรายชื่อหนังที่ปลด/ถอดแล้วต่อท้ายตาราง ใช้ตรวจว่าเรื่องไหนถอดไปแล้ว อย่าใช้กับไฟล์ที่จะส่งงาน <b>แนะนำ: ไม่ติ๊ก</b></small></div>
- <button class="btn quiet" data-a="optreset" ${optChanged().length ? '' : 'disabled'}>คืนค่าแนะนำทั้งหมด</button></div></aside></div>
- <div class="fillbar fillgo">${C.length && can ? `<span class="fgs">${nOk === C.length ? `พร้อมเติมทั้ง ${C.length} ไฟล์` : `พร้อมเติม ${nOk} จาก ${C.length} ไฟล์`}</span>` : ''}<button class="btn primary big" data-a="fill" data-tour="fill" ${can ? '' : 'disabled'}>เติมใบเช็ครูป${C.length ? ` ${C.length} ไฟล์` : ''}${MD ? ` • ${MD.length} วัน` : ''}</button>${BASEERR && !MD ? '<p class="hint">แก้วันที่ทำงานให้ถูกต้องก่อน แล้วปุ่มนี้จะกดได้</p>' : DB.length && !C.length ? '<p class="hint">ใส่ใบเช็ครูปอย่างน้อย 1 ไฟล์ แล้วปุ่มนี้จะกดได้</p>' : ''}</div>`;
+ </div></div>
+ <div class="b5dwf"><button class="btn secondary" data-a="optreset" ${optChanged().length ? '' : 'disabled'}>คืนค่าแนะนำทั้งหมด</button><button class="btn primary" data-a="b5set">เสร็จ</button></div></aside></div>`;
+  return `<div class="b5head"><div><h1>เติมใบเช็ค${wd && !BASEERR ? ` วันที่ ${MD ? rngTxt(MD) : thd(wd)}` : ''}</h1><p>ลากไฟล์มาวางตรงไหนก็ได้ในหน้านี้ ระบบแยก Playlist กับใบเช็คให้เอง</p></div></div>
+ ${b5route()}<div class="b5g">${plP}${ckP}${flP}</div>${drw}`;
+}
+function vRes() {
+  if (!last) return vFl();
+  const R = last.res.map(r => ({
+    ok: r.rep.filter(isFilled).length,
+    bad: r.rep.filter(isMust),
+    nts: r.rep.filter(isNote),
+    inf: r.rep.filter(x => x[1] === 'รูปแบบ' && !/^ตรวจ/.test(x[2])),
+    info: r.rep.filter(isInfo),
+    scr: r.rep.filter(isFilled),
+    sh: new Set(r.rep.filter(isFilled).map(x => x[0])).size,
+  }));
+  const tot = R.reduce((n, r) => n + r.ok, 0),
+    nb = R.reduce((n, r) => n + r.bad.length, 0),
+    nf = last.res.filter(r => r.blob).length,
+    ne = last.res.length - nf,
+    nn = R.reduce((n, r) => n + r.nts.length, 0);
+  const dtx =
+    last.W0 && last.W0 !== last.W
+      ? `${thdS(new Date(last.W0))} – ${thd(new Date(last.W))}`
+      : last.W
+        ? thd(new Date(last.W))
+        : '';
+  const allBad = ne > 0 && !nf,
+    multi = last.res.length > 1;
+  const btns = FSA
+    ? `<button class="btn secondary" data-a="dlz" data-tour="dlz" ${nf ? '' : 'disabled'}>${IC.dl}ดาวน์โหลด (.zip)</button><button class="btn primary" data-a="savedir" ${nf ? '' : 'disabled'}>${last.dst && (!last.dst.name || last.dst.miss) ? IC.folder + 'เลือกโฟลเดอร์แล้วบันทึก' : IC.save + 'บันทึกทับไฟล์เดิม'}</button>`
+    : `<button class="btn primary" data-a="dlz" data-tour="dlz" ${nf ? '' : 'disabled'}>${IC.dl}ดาวน์โหลดทั้งหมด (.zip)</button>`;
+  /* จัดกลุ่ม: เหตุผลเดียวกัน + หนังเรื่องเดียวกัน = 1 เรื่อง แล้วเรียงจอตามสายแพค */
+  const sp = t => {
+    t = String(t || '').replace(/^ตรวจ:\s*/, '');
+    const j = t.indexOf(' → ');
+    return j < 0 ? [t, ''] : [t.slice(0, j), t.slice(j + 3)];
+  };
+  const fmS = f => {
+    const m = String(f).match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+    return m ? [m[1], m[2]] : [String(f), ''];
+  };
+  const grp = pick => {
+    const G = new Map();
+    last.res.forEach((r, i) =>
+      pick(R[i]).forEach(x => {
+        const [why, fm] = sp(x[2]),
+          k = i + '\u0001' + why + '\u0001' + fm;
+        let g = G.get(k);
+        if (!g) G.set(k, (g = { i, why, fm, rows: [] }));
+        g.rows.push(x);
+      }),
+    );
+    return [...G.values()];
+  };
+  const lns = rows => {
+    const M = new Map();
+    for (const x of rows) {
+      const k = b5pack(x[0], x[1]);
+      if (!M.has(k)) M.set(k, new Set());
+      M.get(k).add(String(x[1] || x[0]));
+    }
+    return [...M].sort((a, b) => b5ord(a[0]) - b5ord(b[0]));
+  };
+  const nScr = rows => new Set(rows.map(x => x[0] + '|' + x[1])).size,
+    cutL = (A, n) => (A.length > n ? A.slice(0, n).join(', ') + ` และอีก ${A.length - n} จอ` : A.join(', '));
+  const MG = grp(o => o.bad),
+    NG = grp(o => o.nts);
+  let pw = '';
+  const mHTML = MG.map(g => {
+    const [f, tag] = fmS(g.fm),
+      head = g.why.split(' — ')[0],
+      rest = g.why.slice(head.length).replace(/^\s*—\s*/, ''),
+      same = pw === g.why;
+    pw = g.why;
+    const why = g.fm ? (same ? head + ' — เหตุผลเดียวกับเรื่องบน' : g.why) : rest;
+    return `<div class="b5gp"><div class="b5gt"><div>${g.fm ? `<span class="b5fm">${esc(f)}</span>${tag ? `<span class="b5tag">${esc(tag)}</span>` : ''}` : `<b>${esc(head)}</b>`}${multi ? `<small class="b5fn">${esc(last.res[g.i].name)}</small>` : ''}</div><button class="btn secondary b5sm" data-a="rx5" data-k="${g.i}">ดูในไฟล์</button></div>
+  ${why ? `<p class="b5why">${esc(why)}</p>` : ''}${lns(g.rows)
+    .map(
+      ([k, S]) =>
+        `<div class="b5lr">${b5lb(k)}<span class="b5sts">${[...S].map(c => `<span><i style="--c:${b5c(k)}" aria-hidden="true"></i>${esc(c)}</span>`).join('')}</span></div>`,
+    )
+    .join('')}</div>`;
+  }).join('');
+  const mSec = nb
+    ? `<section class="b5pn b5chk" aria-labelledby="b5mh"><h2 id="b5mh">ต้องตรวจ ${MG.length} เรื่อง<small>${MG.reduce((t, g) => t + nScr(g.rows), 0)} จอ</small></h2><p>ระบบใส่ให้แล้ว แค่ดูว่าถูกไหม ถ้าไม่ถูก แก้ในใบเช็คได้เลย</p>${mHTML}</section>`
+    : allBad
+      ? ''
+      : `<section class="b5pn b5okp"><h2>ไม่มีเรื่องต้องตรวจ</h2><p>เปิดใบเช็คใน Excel ดูความถูกต้องอีกครั้งก่อนส่งงาน</p></section>`;
+  /* แจ้งให้ทราบ: บอกเป็นประโยคว่าระบบทำอะไร เพราะอะไร แล้วตามด้วยจอ (5.5.98) */
+  const NL = [
+    [
+      /^จอใหม่ รอรายการหนัง/,
+      'จอใหม่ ยังไม่มีหนัง',
+      'Playlist ยังไม่มีจอนี้ วันที่ Playlist มีจอนี้ กดเติมตามปกติ หนังจะลงให้เอง',
+    ],
+    [
+      /^มาช้า/,
+      'ลงใต้แถบวันที่ที่เติม',
+      'หนังเพิ่งมีใน Playlist แต่สัญญาเริ่มก่อนหน้านั้น ระบบจึงลงใต้แถบวันที่ที่เติม ไม่ย้อนไปลงใต้วันเริ่มสัญญา',
+    ],
+    [
+      /^ยังไม่ใส่ เพราะวันเริ่ม/,
+      'ยังไม่ลง เพราะยังไม่ถึงวันเริ่ม',
+      'วันเริ่มในไฟล์ Playlist ยังไม่ถึง พอถึงวันนั้นกดเติมตามปกติ ระบบจะลงให้เอง',
+    ],
+    [
+      /^กันตกหล่น — เพิ่มให้แล้ว/,
+      'ลงให้แล้ว: หนังที่ยังไม่เคยลงในจอนี้',
+      'มีใน Playlist แต่ยังไม่เคยลงในใบเช็คของจอนี้ ระบบลงให้แล้วใต้แถบวันที่ที่เติม ถ้าไม่ต้องมี ลบแถวนั้นออก',
+    ],
+    [
+      /^กันตกหล่น/,
+      'ยังไม่ได้ลง: หนังที่ยังไม่เคยลงในจอนี้',
+      'มีใน Playlist แต่ยังไม่เคยลงในใบเช็คของจอนี้ และวันนี้ไม่ได้ขึ้นใหม่ ระบบจึงไม่ลงให้ ถ้าต้องมี ลงเองได้',
+    ],
+    [
+      /^ไม่ใส่ตามหมายเหตุ/,
+      'ไม่ลง ตามหมายเหตุใน Playlist',
+      'หมายเหตุในไฟล์ Playlist เขียนว่าไม่ออน ออนเฉพาะบางจอ หรือยกเว้นจอนี้',
+    ],
+    [
+      /^ไม่ใส่เพราะจำนวนครั้ง = 0/,
+      'ไม่ลง เพราะ Playlist ให้ออน 0 ครั้ง',
+      'ช่องจำนวนครั้งในไฟล์ Playlist ของจอนี้เป็น 0 จึงไม่ลงในใบเช็ค ถ้าหนังออนจริง ลงเองได้',
+    ],
+    [
+      /^ไม่ใส่เพราะจำนวนครั้งว่าง/,
+      'ไม่ลง เพราะช่องจำนวนครั้งว่าง',
+      'ช่องจำนวนครั้งในไฟล์ Playlist ว่าง แปลว่าจอนี้ไม่ได้ออนหนังเรื่องนี้',
+    ],
+  ];
+  const nOf = w => {
+    const k = NL.findIndex(([re]) => re.test(w));
+    if (k >= 0) return [k, NL[k][1], NL[k][2]];
+    const h = w.split(' — ')[0];
+    return [NL.length, h, w.slice(h.length).replace(/^\s*—\s*/, '')];
+  };
+  const NGs = NG.map(g => ({ g, n: nOf(g.why) })).sort((a, b) => a.n[0] - b.n[0]);
+  const nHTML = NGs.slice(0, 40)
+    .map(({ g, n }) => {
+      const [f, tag] = fmS(g.fm);
+      return `<div class="b5gp b5ng"><p class="b5nq">${esc(n[1])}</p>${g.fm ? `<div class="b5nf">${esc(f)}</div>` : ''}${multi ? `<small class="b5fn">${esc(last.res[g.i].name)}</small>` : ''}
+  <p class="b5why">${esc(n[2])}${tag ? `<span class="b5nd">${esc(tag)}</span>` : ''}</p>${lns(g.rows)
+    .map(
+      ([k, S]) =>
+        `<div class="b5lr">${b5lb(k)}<span class="b5sts">${[...S]
+          .slice(0, 24)
+          .map(c => `<span><i style="--c:${b5c(k)}" aria-hidden="true"></i>${esc(c)}</span>`)
+          .join('')}${S.size > 24 ? `<span>และอีก ${S.size - 24} จอ</span>` : ''}</span></div>`,
+    )
+    .join('')}</div>`;
+    })
+    .join('');
+  const nSec = nn
+    ? `<section class="b5pn b5ntc" aria-labelledby="b5nh"><h2 id="b5nh">แจ้งให้ทราบ ${NG.length} เรื่อง<small>ระบบตั้งใจทำแบบนี้ ไม่ต้องแก้</small></h2>${nHTML}${NGs.length > 40 ? `<p class="hint">และอีก ${NGs.length - 40} เรื่อง ดูได้ในรายละเอียดทีละไฟล์ด้านล่าง</p>` : ''}</section>`
+    : '';
+  const FL = new Map();
+  last.res.forEach(r =>
+    r.rep.filter(isFilled).forEach(x => {
+      const k = b5pack(x[0], x[1]);
+      FL.set(k, (FL.get(k) || 0) + 1);
+    }),
+  );
+  const fSec = tot
+    ? `<section class="b5pn" aria-labelledby="b5fh"><h2 id="b5fh">เติมแล้ว ${tot.toLocaleString()} จอ<small>${last.W ? `หนังใหม่ลงใต้แถบวันที่ ${new Date(last.W).getUTCDate()}` : ''}</small></h2><ul class="b5fl">${[
+        ...FL,
+      ]
+        .sort((a, b) => b5ord(a[0]) - b5ord(b[0]))
+        .map(
+          ([k, n]) => `<li style="--c:${b5c(k)}"><b>${esc(k)}</b><span>${n.toLocaleString()} จอ</span></li>`,
+        )
+        .join('')}</ul></section>`
+    : '';
+  const nx = `<section class="b5pn b5next" aria-labelledby="b5xh"><h2 id="b5xh">ทำต่อ</h2>${mrtCard()}<div class="b5bt"><button class="btn secondary" data-a="next" ${nf ? '' : 'disabled'}>ใช้ผลนี้เติมวันถัดไป</button>${FSA ? '<button class="btn secondary" data-a="tools" data-k="last" data-tour="tlink">ทำต่อ: โฟลเดอร์และรูป</button>' : ''}<button class="btn secondary" data-a="tab" data-k="fl">กลับไปเติมใหม่</button></div></section>`;
+  return `<div class="b5rh" data-tour="sum"><div><small class="b5sub">ผลการเติม${dtx ? ' · ' + dtx : ''}${last.days ? ` · ${last.days.length} วัน` : ''} · ${nf} ไฟล์</small><h1>${allBad ? 'เติมไม่ได้' : `เติมเสร็จ ${tot.toLocaleString()} จอ`}<span class="b5sv${last.saved ? ' ok' : ''}">${last.saved ? 'บันทึก / ดาวน์โหลดแล้ว' : 'ยังไม่ได้บันทึก'}</span></h1></div><div class="b5act"><div class="b5ab">${btns}</div>${FSA && nf ? r5dst() : ''}</div></div>
+ ${b5route(3)}
+ <div class="stack">${last.sv ? (last.sv.bad.length ? alertHTML('er', `บันทึกไม่ได้ ${last.sv.bad.length} ไฟล์`, `<p>${esc(last.sv.bad.join(', '))} อาจเปิดอยู่ใน Excel ปิดไฟล์ก่อน แล้วกด “บันทึกทับไฟล์เดิม” อีกครั้ง ไฟล์อื่นบันทึกแล้ว ${last.sv.ok} ไฟล์</p>`) : alertHTML('ok', `บันทึกทับ ${last.sv.ok} ไฟล์ในโฟลเดอร์ “${esc(last.sv.dir)}” แล้ว`, `<p>ไฟล์ก่อนเติมเก็บไว้ที่โฟลเดอร์ สำรองก่อนเติม/${last.sv.day} พร้อม รายงาน.txt${last.sv.neu ? ` • ${last.sv.neu} ไฟล์ไม่มีในโฟลเดอร์เดิม จึงสร้างใหม่` : ''} <button class="linkb" data-a="savedir" data-k="pick">บันทึกไปโฟลเดอร์อื่น</button></p>`)) : ''}
+ ${ne ? alertHTML('er', `${ne} ไฟล์ไม่ได้เติม`, '<p>ไฟล์เหล่านี้เสีย หรือไม่ใช่ใบเช็ครูป และไม่อยู่ในไฟล์ zip ไฟล์อื่นเติมตามปกติ ดูเหตุผลในรายการของไฟล์นั้น แล้วใส่ไฟล์ที่ถูกต้องและเติมใหม่</p>') : ''}${amvHTML(last.amv)}${shutHTML(last.shx)}${locHTML(last.loc)}${nwHTML()}</div>
+ <div class="b5rg"><div class="b5rc">${mSec}${!nb ? nSec : ''}</div><div class="b5rc">${nb ? nSec : ''}${fSec}</div></div>
+ ${vArr()}${nx}
+ <h2 class="r5lh">รายละเอียดทีละไฟล์<small>${last.res.length} ไฟล์</small></h2><div class="rlist" data-tour="rlist">${last.res
+   .map((r, i) => {
+     const o = R[i],
+       open = RO.has(i),
+       am = r.arr && r.arr.moves ? r.arr.moves.length : 0;
+     return `<div class="rfile"><div class="rhead"><span class="fn"><b>${esc(r.name)}</b><small>${r.blob ? o.sh + ' ชีต' : 'ไม่ได้เติม'}</small></span>${r.blob ? `<span class="pill ok">เติมแล้ว ${o.ok} จอ</span>` : '<span class="pill er">ไม่ได้เติม</span>'}${am ? `<span class="pill ac">ย้ายจอ ${am}</span>` : ''}${o.bad.length ? `<span class="pill wr">ต้องตรวจ ${o.bad.length}</span>` : ''}${o.nts.length ? `<span class="pill mu">แจ้ง ${o.nts.length}</span>` : ''}
+ <button class="ib" data-a="dlf" data-k="${i}" aria-label="ดาวน์โหลด ${esc(r.name)}" title="ดาวน์โหลดไฟล์นี้" ${r.blob ? '' : 'disabled'}>${IC.dl}</button><button class="ib tog" data-a="rx" data-k="${i}" aria-expanded="${open}" aria-label="ดูรายละเอียด ${esc(r.name)}" title="ดูรายละเอียด">${IC.chev}</button></div>
+ ${
+   open
+     ? `<div class="issues">${o.bad.map(x => (/^ไม่พบจอนี้ใน Playlist/.test(x[2]) && shutOk(x[1]) ? (shutHas(x[1]) ? `<div class="iss shx"><b>${esc(x[1])}</b><span>${esc(x[0])}: จดเป็นจอปิดถาวรแล้ว — กด “กลับไปเติมใหม่” แล้วเติมอีกครั้ง ระบบจะเอาจอนี้ออกจากใบเช็คทั้งช่อง</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}">ยกเลิก</button></div>` : `<div class="iss shx"><b>${esc(x[1])}</b><span>${esc(x[0])}: ${esc(x[2])}</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}" title="จอนี้ปิดถาวรแล้ว — เติมครั้งต่อไปเอาออกจากใบเช็ค">จอนี้ปิดถาวร</button></div>`) : `<div class="iss"><b>${esc(x[1])}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`)).join('')}${o.nts.length ? `<details class="isn"><summary>แจ้งให้ทราบ ${o.nts.length} รายการ <small>ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น / มาช้า — ไม่ต้องแก้</small></summary>${o.nts.map(x => `<div class="iss nt"><b>${esc(x[1])}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`).join('')}</details>` : ''}${
+         o.scr.length
+           ? `<p class="ish">สรุปการจัดแต่ละชีต</p>${[...new Set(o.scr.map(x => x[0]))]
+               .map(sn => {
+                 const L = o.scr.filter(x => x[0] === sn),
+                   f = o.inf.find(x => x[0] === sn),
+                   I = o.info.filter(x => x[0] === sn);
+                 return `<div class="iss inf"><b>${esc(sn)}</b><span><span class="scrs">เติม ${L.length} จอ: ${L.map(
+                   x => {
+                     const m = x[2].match(/จอ (?:Spare ใช้รายการของสื่อ|CITY ใช้รายการ) ([^)]+)/);
+                     return (
+                       esc(String(x[1]).split(' → ')[0]) +
+                       ' (' +
+                       x[3] +
+                       ' เรื่อง' +
+                       (m ? ' จากรายการ ' + esc(m[1]) : '') +
+                       ')'
+                     );
+                   },
+                 ).join(
+                   ', ',
+                 )}</span>${f ? esc(f[2]) : ''}${I.map(x => `<span class="infx"><b>${esc(x[1])}</b> ${esc(x[2].replace(/^ข้อมูล:\s*/, ''))}</span>`).join('')}</span></div>`;
+               })
+               .join('')}`
+           : ''
+       }</div>`
+     : ''
+ }</div>`;
+   })
+   .join('')}</div>
+ <p class="hint r5foot">${FSA ? '“บันทึกทับไฟล์เดิม” เขียนใบเช็คที่เติมแล้วทับไฟล์ในโฟลเดอร์เดิม (เลือกโฟลเดอร์ครั้งแรกครั้งเดียว) และเก็บไฟล์ก่อนเติมไว้ใน สำรองก่อนเติม ส่วน zip มีใบเช็คทุกไฟล์และ รายงาน.txt' : 'ไฟล์ zip มีใบเช็ครูปทุกไฟล์ที่เติมได้ (ชื่อเดิม) และ รายงาน.txt'} ใบเช็คที่ได้วันนี้คือไฟล์ตั้งต้นของวันพรุ่งนี้</p>`;
+}
+function vPl() {
+  if (fm !== 'ทั้งหมด' && !DB.some(s => s.m === fm)) fm = 'ทั้งหมด';
+  const hd = `<div class="b5head"><div><h1>ดู Playlist ทีละจอ</h1><p>ดูอย่างเดียว ระบบเติมตาม Playlist ที่ใส่เสมอ ถ้า Playlist ผิด ให้แก้ที่ไฟล์แล้วใส่ใหม่</p></div><button class="btn secondary" data-a="tab" data-k="fl">${IC.back}กลับไปหน้าเติมใบเช็ค</button></div>`;
+  if (!DB.length)
+    return (
+      hd +
+      `<section class="b5pn"><p class="empty">ยังไม่ได้ใส่ Playlist</p><div class="b5bt"><button class="btn primary" data-a="pick" data-k="pl">${IC.up}เลือกไฟล์ Playlist</button></div></section>`
+    );
+  const ms = [...new Set(DB.map(s => s.m))].sort(
+    (a, b) => b5ord(b5k(DB.find(s => s.m === a))) - b5ord(b5k(DB.find(s => s.m === b))),
+  );
+  const L = DB.map((s, i) => [s, i])
+    .filter(
+      ([s]) =>
+        (fm === 'ทั้งหมด' || s.m === fm) &&
+        (String(s.c) + String(s.n || '')).toLowerCase().includes(q.toLowerCase()),
+    )
+    .sort((a, b) => b5ord(b5k(a[0])) - b5ord(b5k(b[0])) || a[1] - b[1]);
+  const sel = cs != null && DB[cs] && L.some(x => x[1] === cs) ? cs : L.length ? L[0][1] : null,
+    S = sel != null ? DB[sel] : null;
+  const chip = (m, t, n, k) =>
+    `<button class="b5chip${m === fm ? ' on' : ''}" data-a="media" data-k="${esc(m)}" aria-pressed="${m === fm}"${k ? ` style="--c:${b5c(k)}"` : ''}>${k ? '<i aria-hidden="true"></i>' : ''}${esc(t)}<em>${n.toLocaleString()}</em></button>`;
+  const chips =
+    chip('ทั้งหมด', 'ทั้งหมด', DB.length, '') +
+    ms
+      .map(m => {
+        const A = DB.filter(s => s.m === m),
+          K = [...new Set(A.map(b5k))];
+        return chip(m, K.length === 1 ? K[0] : K.join(' / '), A.length, K[0]);
+      })
+      .join('');
+  const stc = t => (/ถอด/.test(t || '') ? 'bad' : /ใหม่/.test(t || '') ? 'new' : '');
+  const on = S ? S.rows.filter(r => !r.off) : [],
+    off = S ? S.rows.filter(r => r.off) : [],
+    MC = !!S && S.rows.some(r => r.cs || r.ce);
+  const tr = r =>
+    `<tr><td class="f">${esc(r.ad || '–')}</td><td class="${stc(r.st)}">${esc(r.st || '–')}</td><td class="n" data-l="วิ">${esc(r.len || '–')}</td><td class="n" data-l="ครั้ง">${esc(r.cnt == null || r.cnt === '' ? '–' : r.cnt)}</td><td class="d" data-l="หมดสัญญา">${esc(r.e || '–')}</td>${MC ? `<td>${esc(r.cs || '-')} – ${esc(r.ce || '-')}</td>` : ''}<td>${esc(r.note || '')}</td></tr>`;
+  const th = `<thead><tr><th>ชื่อหนัง</th><th>สถานะ</th><th class="n">วิ</th><th class="n">ครั้ง</th><th>หมดสัญญา</th>${MC ? '<th>ระยะสัญญา</th>' : ''}<th>หมายเหตุ</th></tr></thead>`;
+  const det = S
+    ? `<section class="b5pn b5dt" aria-labelledby="b5dh"><div class="b5dth"><h2 id="b5dh">${esc(S.c)}</h2>${b5lb(b5k(S))}<span class="b5dtn">${esc(scrName(S))}</span></div>
+  <p class="b5dts">ออนแอร์ <b>${on.length}</b> เรื่อง${off.length ? ` • ปลดแล้ว ${off.length} เรื่อง (ไม่ลงใบเช็ค)` : ''}${S.f ? ` • Format ${esc(S.f)}` : ''}${S.ed ? ' • แก้ไว้ในงานที่บันทึกจากเวอร์ชันก่อน' : ''}</p>
+  ${on.length ? `<div class="b5tw"><table class="b5nt b5pt">${th}<tbody>${on.map(tr).join('')}</tbody></table></div>` : '<p class="empty">จอนี้ไม่มีหนังออนแอร์</p>'}
+  ${off.length ? `<details class="b5off"><summary>ปลดแล้ว ${off.length} เรื่อง</summary><div class="b5tw"><table class="b5nt b5pt">${th}<tbody>${off.map(tr).join('')}</tbody></table></div></details>` : ''}</section>`
+    : '<section class="b5pn"><p class="empty">ไม่พบจอที่ค้นหา ลองพิมพ์คำอื่น หรือเลือก “ทั้งหมด”</p></section>';
+  const list = `<section class="b5pn b5ls"><label class="search">${IC.search}<input id="q" placeholder="ค้นหาจอ เช่น DGT009 หรือ สีลม" value="${esc(q)}" aria-label="ค้นหาจอ"></label><p class="count">${L.length.toLocaleString()} จอ</p>
+  <div class="b5list">${L.slice(0, 400)
+    .map(
+      ([s, i]) =>
+        `<button class="b5sc${i === sel ? ' on' : ''}" data-a="open" data-k="${i}" aria-pressed="${i === sel}" style="--c:${b5c(b5k(s))}"><i aria-hidden="true"></i><b>${esc(s.c)}</b><span>${esc(scrName(s))}</span><em>${s.rows.filter(r => !r.off).length}</em></button>`,
+    )
+    .join(
+      '',
+    )}</div>${L.length > 400 ? '<p class="hint">แสดง 400 จอแรก พิมพ์ค้นหาเพื่อกรองให้แคบลง</p>' : ''}</section>`;
+  return (
+    hd +
+    `<div class="b5chips" role="group" aria-label="เลือกแพค">${chips}</div><div class="b5pv">${list}${det}</div>`
+  );
 }
 
 /* ----- ขั้นที่ 4 ----- */
@@ -14656,7 +15036,7 @@ const fillSum = (res, n, sec) => {
   return [
     '',
     'สรุป',
-    `  เติมแล้ว ${res.filter(r => r.blob).length} จาก ${n} ไฟล์ • ${A.filter(isFilled).length.toLocaleString()} จอ • ควรตรวจ ${A.filter(isWarn).length} รายการ (ต้องแก้ ${A.filter(isMust).length} • แจ้งให้ทราบ ${A.filter(isNote).length})`,
+    `  เติมแล้ว ${res.filter(r => r.blob).length} จาก ${n} ไฟล์ • ${A.filter(isFilled).length.toLocaleString()} จอ • ควรตรวจ ${A.filter(isWarn).length} รายการ (ต้องตรวจ ${A.filter(isMust).length} • แจ้งให้ทราบ ${A.filter(isNote).length})`,
     `  กันตกหล่น ${g.length} จอ (${nl(g)} เรื่อง) • ขึ้นซ้ำ / ต่อสัญญา ใช้แถวเดิม ${m.length} จอ (${nl(m)} เรื่อง)`,
     ...(bk.length ? [`  ⚠ ข้ามชีตที่เติมไปแล้ว ${bk.length} ชีต (Playlist ย้อนหลัง)`] : []),
     `  ⏱ ใช้เวลารวม ${sec} วินาที`,
@@ -14981,7 +15361,7 @@ const vShot = () => {
           })
           .join('')}</ul></details>`
       : '';
-    b = `${D ? (D.bad ? alertHTML('er', 'บันทึกไม่ได้', `<p>${esc(D.bad)}</p>`) : alertHTML('ok', `${D.n && D.ns ? `ใส่วันที่ถ่ายแล้ว ${D.n.toLocaleString()} ช่อง • แก้สี ${D.ns.toLocaleString()} ช่อง` : D.n || !D.ns ? `ใส่วันที่ถ่ายแล้ว ${D.n.toLocaleString()} ช่อง` : `แก้สีช่องวันที่ถ่ายแล้ว ${D.ns.toLocaleString()} ช่อง`} ใน ${D.files.length} ไฟล์`, `<p>${TCS === 'c' ? 'ใบเช็คในขั้นที่ 3 เป็นฉบับที่ใส่แล้วด้วย (ถ้ากดเติมต่อ ระบบใช้ฉบับนี้)' : TCS === 'last' ? 'ผลการเติมในขั้นที่ 4 เป็นฉบับที่ใส่แล้วด้วย' : 'ใบเช็คชุดนี้เป็นฉบับที่ใส่แล้ว'} ${D.saved && D.sv ? `<b>บันทึกลงโฟลเดอร์ “${esc(D.sv.dir)}” แล้ว</b> (ทับ ${D.sv.ok - D.sv.neu} ไฟล์${D.sv.neu ? ` • ไฟล์ใหม่ ${D.sv.neu} ไฟล์ เพราะโฟลเดอร์นี้ไม่มีไฟล์ชื่อเดียวกัน` : ''}) — ไฟล์ก่อนใส่อยู่ในโฟลเดอร์ สำรองก่อนใส่วันที่ถ่าย/${esc(D.sv.day)}` : 'ดาวน์โหลด หรือบันทึกลงโฟลเดอร์ใบเช็คด้านล่าง'}</p>`)) : ''}
+    b = `${D ? (D.bad ? alertHTML('er', 'บันทึกไม่ได้', `<p>${esc(D.bad)}</p>`) : alertHTML('ok', `${D.n && D.ns ? `ใส่วันที่ถ่ายแล้ว ${D.n.toLocaleString()} ช่อง • แก้สี ${D.ns.toLocaleString()} ช่อง` : D.n || !D.ns ? `ใส่วันที่ถ่ายแล้ว ${D.n.toLocaleString()} ช่อง` : `แก้สีช่องวันที่ถ่ายแล้ว ${D.ns.toLocaleString()} ช่อง`} ใน ${D.files.length} ไฟล์`, `<p>${TCS === 'c' ? 'ใบเช็คในหน้าเติมใบเช็คเป็นฉบับที่ใส่แล้วด้วย (ถ้ากดเติมต่อ ระบบใช้ฉบับนี้)' : TCS === 'last' ? 'ผลการเติม เป็นฉบับที่ใส่แล้วด้วย' : 'ใบเช็คชุดนี้เป็นฉบับที่ใส่แล้ว'} ${D.saved && D.sv ? `<b>บันทึกลงโฟลเดอร์ “${esc(D.sv.dir)}” แล้ว</b> (ทับ ${D.sv.ok - D.sv.neu} ไฟล์${D.sv.neu ? ` • ไฟล์ใหม่ ${D.sv.neu} ไฟล์ เพราะโฟลเดอร์นี้ไม่มีไฟล์ชื่อเดียวกัน` : ''}) — ไฟล์ก่อนใส่อยู่ในโฟลเดอร์ สำรองก่อนใส่วันที่ถ่าย/${esc(D.sv.day)}` : 'ดาวน์โหลด หรือบันทึกลงโฟลเดอร์ใบเช็คด้านล่าง'}</p>`)) : ''}
  ${D && !D.saved && (D.pkf || D.pk) ? alertHTML('wr', 'ยังบันทึกลงโฟลเดอร์ไม่ได้ — ลองบันทึกแบบ 2 ขั้น', `<p>ใบเช็คที่ใส่วันที่แล้วยังอยู่ครบ <b>1</b> กดเลือกโฟลเดอร์ใบเช็ค (เช่น 16-31) • <b>2</b> กดอนุญาตให้บันทึก — ถ้า Chrome ถาม ให้กดอนุญาตทั้ง 2 ครั้ง</p>` + `<div class="picb"><button class="btn secondary" data-a="shotpk1">${IC.folder}1. ${D.pk ? 'เลือกโฟลเดอร์ใหม่…' : 'เลือกโฟลเดอร์ใบเช็ค…'}</button><button class="btn ${D.pk ? 'primary' : 'secondary'}" data-a="shotpk2" ${D.pk ? '' : 'disabled'}>2. อนุญาตให้บันทึก${D.pk ? ` ในโฟลเดอร์ “${esc(D.pk.d.name)}”` : ''}</button></div>` + `<p>ถ้ายังไม่ได้ กด <b>ดาวน์โหลดใบเช็คที่ใส่แล้ว (.zip)</b> แล้วแตกไฟล์ไปวางทับในโฟลเดอร์ใบเช็ค (คัดลอกไฟล์เดิมเก็บไว้ก่อน)</p>${D.pkf ? `<p class="hint">รายละเอียด (ส่งภาพนี้ให้ผู้ดูแลได้): ${esc(D.pkf)}</p>` : ''}`) : ''}
  <p class="hint">โฟลเดอร์ “${esc(R.dir)}” • ตรวจ ${R.cells.toLocaleString()} ช่อง${R.read.length ? ` • เปิดไม่ได้: ${esc(R.read.join(', '))}` : ''}</p>
  ${D ? '' : NF ? `<details class="picd" open><summary><b>จะใส่วันที่ถ่าย ${NF.toLocaleString()} ช่อง</b> ใน ${nr} จอ</summary>${lst(FL, x => x.nm + ' = ' + x.day + (x.man === 2 ? ' (วันที่ของไฟล์รูป)' : x.man ? ' (เลือกเอง)' : x.src ? ' (รูปในโฟลเดอร์ ' + x.src + ')' : ''))}</details>` : '<p class="hint">ไม่มีช่องว่างที่มีรูปให้ใส่วันที่</p>'}${D || !NS ? '' : `<p class="hint">ช่องวันที่ถ่ายที่ใส่ไว้แล้ว <b>${NS.toLocaleString()} ช่อง</b> ยังไม่ใช่พื้นดำตัวเลขขาว — กดปุ่มด้านล่าง ระบบแก้สีให้ (เลขเหมือนเดิม)</p>`}
@@ -15378,7 +15758,7 @@ function vTools() {
         ? `<button class="btn quiet" data-a="tcuse" data-k="last">ใช้ใบเช็คที่เพิ่งเติม (${last.res.filter(r => r.blob).length} ไฟล์)</button>`
         : '',
       C.length && !(TCS === 'c' && TCK === sigOf(C))
-        ? `<button class="btn quiet" data-a="tcuse" data-k="c">ใช้ใบเช็คจากขั้นที่ 3 (${C.length} ไฟล์)</button>`
+        ? `<button class="btn quiet" data-a="tcuse" data-k="c">ใช้ใบเช็คจากหน้าเติมใบเช็ค (${C.length} ไฟล์)</button>`
         : '',
     ].join('');
   const srcB = ` ${
@@ -15426,7 +15806,7 @@ function vTools() {
       faq: [
         [
           'ระบบใช้ใบเช็คชุดไหน',
-          'เพิ่งเติมเสร็จ ระบบใช้ใบที่เพิ่งเติมให้เอง ยังไม่ได้เติม ใช้ใบในขั้นที่ 3 หรือกด “เปิดใบเช็คทั้งโฟลเดอร์” เลือกเองได้',
+          'เพิ่งเติมเสร็จ ระบบใช้ใบที่เพิ่งเติมให้เอง ยังไม่ได้เติม ใช้ใบในหน้าเติมใบเช็ค หรือกด “เปิดใบเช็คทั้งโฟลเดอร์” เลือกเองได้',
         ],
         ['อ่านใบเช็คไม่ได้', 'ใช้ได้เฉพาะใบเช็ค (.xlsm / .xlsx) ที่เติมแล้ว หรือใบเปล่า'],
       ],
@@ -16586,7 +16966,7 @@ function vNs() {
   if (!D)
     return pl
       ? vNsMk()
-      : `<div class="nw-card"><h4 class="nw-h">จอใหม่</h4><p class="hint">ใส่ Playlist วันนี้ก่อน (หน้าเติมใบเช็ค ขั้นที่ 1) ระบบจะหาจอใหม่ใน Playlist ที่ยังไม่อยู่ในใบเช็คของใคร และทำฐานข้อมูลจอของทีมให้</p></div>`;
+      : `<div class="nw-card"><h4 class="nw-h">จอใหม่</h4><p class="hint">ใส่ Playlist วันนี้ก่อน (หน้าเติมใบเช็ค) ระบบจะหาจอใหม่ใน Playlist ที่ยังไม่อยู่ในใบเช็คของใคร และทำฐานข้อมูลจอของทีมให้</p></div>`;
   const L = pl ? nsFind() : [];
   return (
     vNsRes() +
@@ -16596,7 +16976,7 @@ function vNs() {
         ? `<p class="hint nw-none">${IC.check}ไม่มีจอใหม่ใน Playlist วันนี้ — จอ DGT / ID ทุกจออยู่ในใบเช็ค หรือในฐานข้อมูลจอแล้ว</p>`
         : pl
           ? ''
-          : '<p class="hint">ใส่ Playlist วันนี้ (หน้าเติมใบเช็ค ขั้นที่ 1) ระบบจะบอกจอใหม่ที่ยังไม่อยู่ในใบเช็คของใคร</p>') +
+          : '<p class="hint">ใส่ Playlist วันนี้ (หน้าเติมใบเช็ค) ระบบจะบอกจอใหม่ที่ยังไม่อยู่ในใบเช็คของใคร</p>') +
     vNsLoc()
   );
 }
@@ -17002,7 +17382,7 @@ function vHome() {
   const mh = LF
     ? nw
       ? `ต้องแก้ ${nw} เรื่อง`
-      : 'ไม่มีเรื่องต้องแก้'
+      : 'ไม่มีเรื่องต้องตรวจ'
     : C.length
       ? busy
         ? 'กำลังตรวจใบเช็ค…'
@@ -17128,143 +17508,8 @@ function vHome() {
   return `${hero}
  <div class="hrow h5row"><div class="h5main">${mustCard}<section class="hcard htbl" data-tour="htbl" aria-labelledby="htt"><div class="hch"><h2 id="htt">ใบเช็ครูปวันนี้</h2>${C.length ? '<button class="linkb" data-a="tab" data-k="fl">ไปขั้นเติมใบเช็ครูป</button>' : ''}</div>${table}</section></div><div class="hside" data-tour="hside">${logCard}${plCard}${resCard}</div></div>`;
 }
-function vRes() {
-  if (!last) return vFl();
-  const R = last.res.map(r => ({
-    ok: r.rep.filter(isFilled).length,
-    bad: r.rep.filter(isMust),
-    nts: r.rep.filter(isNote),
-    inf: r.rep.filter(x => x[1] === 'รูปแบบ' && !/^ตรวจ/.test(x[2])),
-    info: r.rep.filter(isInfo),
-    scr: r.rep.filter(isFilled),
-    sh: new Set(r.rep.filter(isFilled).map(x => x[0])).size,
-  }));
-  const tot = R.reduce((n, r) => n + r.ok, 0),
-    nb = R.reduce((n, r) => n + r.bad.length, 0),
-    nf = last.res.filter(r => r.blob).length,
-    ne = last.res.length - nf;
-  const nn = R.reduce((n, r) => n + r.nts.length, 0),
-    cut = (t, n) => {
-      t = String(t || '');
-      return t.length > n ? t.slice(0, n - 1) + '…' : t;
-    },
-    g = t => `<span class="g5">${t}</span>`;
-  const dtx =
-    last.W0 && last.W0 !== last.W
-      ? `${thdS(new Date(last.W0))} – ${thd(new Date(last.W))}`
-      : last.W
-        ? thd(new Date(last.W))
-        : '';
-  const MU = last.res.flatMap((r, i) =>
-    R[i].bad.map(x => ({
-      i,
-      t: esc(cut(String(x[2]).replace(/^ตรวจ:\s*/, ''), 170)),
-      p: esc([r.name, x[0], x[1]].filter(Boolean).join(' › ')),
-    })),
-  );
-  const NC = [
-    ['จอใหม่ รอรายการหนัง', /^ตรวจ: จอใหม่ รอรายการหนัง/],
-    ['มาช้า (เพิ่งมีใน Playlist)', /^ตรวจ: มาช้า/],
-    ['ยังไม่ใส่ เพราะวันเริ่ม', /^ตรวจ: ยังไม่ใส่ เพราะวันเริ่ม/],
-    ['กันตกหล่น', /^ตรวจ: กันตกหล่น/],
-    ['ไม่ใส่ตามหมายเหตุ', /^ตรวจ: ไม่ใส่ตามหมายเหตุ/],
-    ['ไม่ใส่เพราะจำนวนครั้ง = 0', /^ตรวจ: ไม่ใส่เพราะจำนวนครั้ง/],
-  ];
-  const AN = R.flatMap(r => r.nts),
-    NG = NC.map(([t, re]) => [t, AN.filter(x => re.test(x[2])).length]).filter(x => x[1]);
-  {
-    const o = nn - NG.reduce((q, x) => q + x[1], 0);
-    if (o > 0) NG.push(['อื่น ๆ', o]);
-  }
-  const allBad = ne > 0 && !nf,
-    pill = (c, t, v) => `<span class="r5p${c ? ' ' + c : ''}">${t} <b>${v}</b></span>`;
-  const btns = FSA
-    ? `<button class="btn secondary" data-a="dlz" data-tour="dlz" ${nf ? '' : 'disabled'}>${IC.dl}ดาวน์โหลด (.zip)</button><button class="btn primary" data-a="savedir" ${nf ? '' : 'disabled'}>${last.dst && (!last.dst.name || last.dst.miss) ? IC.folder + 'เลือกโฟลเดอร์แล้วบันทึก' : IC.save + 'บันทึกทับไฟล์เดิม'}</button>`
-    : `<button class="btn primary" data-a="dlz" data-tour="dlz" ${nf ? '' : 'disabled'}>${IC.dl}ดาวน์โหลดทั้งหมด (.zip)</button>`;
-  const mx = last.days ? Math.max(1, ...last.days.map(x => x.sec || 0)) : Math.max(1, ...R.map(o => o.ok));
-  const bars = last.days
-    ? last.days.map(x => {
-        const D = new Date(x.d);
-        return [
-          `${THW[D.getUTCDay()]} ${thdS(D)}`,
-          `เติม ${x.n.toLocaleString()} จอ${x.m ? ` • ต้องแก้ ${x.m}` : ''} • ${x.sec} วิ`,
-          (x.sec || 0) / mx,
-        ];
-      })
-    : last.res.map((r, i) => [
-        r.name,
-        r.blob
-          ? `เติม ${R[i].ok.toLocaleString()} จอ${R[i].bad.length ? ` • ต้องแก้ ${R[i].bad.length}` : ''}`
-          : 'ไม่ได้เติม',
-        R[i].ok / mx,
-      ]);
-  return `<section class="r5hero" data-tour="sum"><div class="r5h"><span class="r5ring${allBad ? ' er' : nb ? ' wr' : ''}" aria-hidden="true"><span>${allBad ? IC.warn : IC.check}</span></span><div><small>ผลการเติม${dtx ? ' · ' + dtx : ''}${last.days ? ` · ${last.days.length} วัน` : ''}</small><h1>${allBad ? 'เติมไม่ได้' : `เติมเสร็จ ${g(tot.toLocaleString() + ' จอ')}`}</h1></div></div>
- <div class="r5out"><div class="r5act"><span class="r5sv ${last.saved ? 'ok' : 'wr'}">${last.saved ? 'บันทึก / ดาวน์โหลดแล้ว' : 'ยังไม่ได้บันทึก'}</span>${btns}</div>${FSA && nf ? r5dst() : ''}</div></section>
- <div class="stack">${last.sv ? (last.sv.bad.length ? alertHTML('er', `บันทึกไม่ได้ ${last.sv.bad.length} ไฟล์`, `<p>${esc(last.sv.bad.join(', '))} อาจเปิดอยู่ใน Excel ปิดไฟล์ก่อน แล้วกด “บันทึกทับไฟล์เดิม” อีกครั้ง ไฟล์อื่นบันทึกแล้ว ${last.sv.ok} ไฟล์</p>`) : alertHTML('ok', `บันทึกทับ ${last.sv.ok} ไฟล์ในโฟลเดอร์ “${esc(last.sv.dir)}” แล้ว`, `<p>ไฟล์ก่อนเติมเก็บไว้ที่โฟลเดอร์ สำรองก่อนเติม/${last.sv.day} พร้อม รายงาน.txt${last.sv.neu ? ` • ${last.sv.neu} ไฟล์ไม่มีในโฟลเดอร์เดิม จึงสร้างใหม่` : ''} <button class="linkb" data-a="savedir" data-k="pick">บันทึกไปโฟลเดอร์อื่น</button></p>`)) : ''}
- ${ne ? alertHTML('er', `${ne} ไฟล์ไม่ได้เติม`, '<p>ไฟล์เหล่านี้เสีย หรือไม่ใช่ใบเช็ครูป และไม่อยู่ในไฟล์ zip ไฟล์อื่นเติมตามปกติ ดูเหตุผลในรายการของไฟล์นั้น แล้วใส่ไฟล์ที่ถูกต้องและเติมใหม่</p>') : ''}${amvHTML(last.amv)}${shutHTML(last.shx)}${locHTML(last.loc)}${nwHTML()}</div>
- <div class="r5grid"><article class="r5rep" aria-label="สรุปผลการเติม"><div class="r5top"><p class="r5s">เติมรายชื่อหนังลงใบเช็ค <b>${nf} ไฟล์</b>${last.days ? ` (${last.days.length} วัน)` : ''} รวม <b>${tot.toLocaleString()} จอ</b>${last.sec ? ` ใช้เวลา ${last.sec} วินาที` : ''} ${nb ? `มี <b class="wr">${nb} เรื่องที่ต้องแก้</b>` : '<b class="ok">ไม่มีเรื่องต้องแก้</b>'}${nn ? ` และ ${nn} เรื่องแจ้งให้ทราบ` : ''}${ne ? ` • ${ne} ไฟล์ไม่ได้เติม` : ''}</p>
-  <div class="r5ps">${pill('', 'ไฟล์', nf)}${pill('', 'จอ', tot.toLocaleString())}${pill(nb ? 'wr' : '', 'ต้องแก้', nb)}${pill(nn ? 'nt' : '', 'แจ้งให้ทราบ', nn)}${last.sec ? pill('', 'เวลา', last.sec + ' วินาที') : ''}</div></div>
-  ${
-    nb
-      ? `<div class="r5sec"><h2><i class="h5d wr" aria-hidden="true"></i>ต้องแก้ ${nb} เรื่อง</h2><ol class="r5ml">${MU.slice(
-          0,
-          8,
-        )
-          .map(
-            (x, k) =>
-              `<li><span class="r5n">${k + 1}</span><span class="r5mt"><b>${x.t}</b><small>${x.p}</small></span><button class="r5go" data-a="rx5" data-k="${x.i}">ดูในไฟล์</button></li>`,
-          )
-          .join(
-            '',
-          )}</ol>${MU.length > 8 ? `<p class="hint">และอีก ${MU.length - 8} เรื่อง — เปิดดูในแต่ละไฟล์ด้านล่าง</p>` : ''}<p class="hint">แก้ในใบเช็คก่อนใช้งาน (จอที่เติมไม่ได้ จอที่เติมจากรายการอื่นแทน จอที่ขาดตามฐานข้อมูล หรือชีตที่ระบบข้าม)</p></div>`
-      : `<div class="r5sec"><h2><i class="h5d ok" aria-hidden="true"></i>ไม่มีเรื่องต้องแก้</h2><p class="hint">เปิดใบเช็คใน Excel ดูความถูกต้องอีกครั้งก่อนใช้งาน</p></div>`
-  }
-  ${nn ? `<div class="r5sec"><h2><i class="h5d nt" aria-hidden="true"></i>แจ้งให้ทราบ ${nn} เรื่อง<small>· ไม่ต้องแก้</small></h2><div class="r5ng">${NG.map(([t, v]) => `<span class="r5nc">${t}<b>${v}</b></span>`).join('')}</div><p class="hint">ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น — ดูทีละจอได้ในแต่ละไฟล์ด้านล่าง</p></div>` : ''}</article>
- <aside class="r5side"><section class="hcard r5do"><h2>${last.days ? 'เติมทีละวัน' : 'เติมแต่ละไฟล์'}</h2><small class="h5lt">${last.sec ? 'รวม ' + last.sec + ' วินาที' : ''}</small><ol class="r5bars">${bars.map(([q, b, w]) => `<li><span class="r5bl"><b title="${esc(q)}">${esc(q)}</b><small>${b}</small></span><span class="r5bt"><i style="width:${Math.max(3, Math.round(w * 100))}%"></i></span></li>`).join('')}</ol></section>
-  <section class="hcard r5next"><h2>ทำต่อ</h2>${mrtCard()}<div class="r5nx"><button class="h5s" data-a="next" ${nf ? '' : 'disabled'}>ใช้ผลนี้เติมวันถัดไป</button>${FSA ? '<button class="h5s" data-a="tools" data-k="last" data-tour="tlink">งานโฟลเดอร์และรูป</button>' : ''}<button class="h5s" data-a="tab" data-k="fl">กลับไปเติมใหม่</button></div></section></aside></div>
- ${vArr()}<h2 class="r5lh">ไฟล์ทั้งหมด<small>${last.res.length} ไฟล์</small></h2><div class="rlist" data-tour="rlist">${last.res
-   .map((r, i) => {
-     const o = R[i],
-       open = RO.has(i),
-       am = r.arr && r.arr.moves ? r.arr.moves.length : 0;
-     return `<div class="rfile"><div class="rhead"><span class="fn"><b>${esc(r.name)}</b><small>${r.blob ? o.sh + ' ชีต' : 'ไม่ได้เติม'}</small></span>${r.blob ? `<span class="pill ok">เติมแล้ว ${o.ok} จอ</span>` : '<span class="pill er">ไม่ได้เติม</span>'}${am ? `<span class="pill ac">ย้ายจอ ${am}</span>` : ''}${o.bad.length ? `<span class="pill wr">ต้องแก้ ${o.bad.length}</span>` : ''}${o.nts.length ? `<span class="pill mu">แจ้ง ${o.nts.length}</span>` : ''}
- <button class="ib" data-a="dlf" data-k="${i}" aria-label="ดาวน์โหลด ${esc(r.name)}" title="ดาวน์โหลดไฟล์นี้" ${r.blob ? '' : 'disabled'}>${IC.dl}</button><button class="ib tog" data-a="rx" data-k="${i}" aria-expanded="${open}" aria-label="ดูรายละเอียด ${esc(r.name)}" title="ดูรายละเอียด">${IC.chev}</button></div>
- ${
-   open
-     ? `<div class="issues">${o.bad.map(x => (/^ไม่พบจอนี้ใน Playlist/.test(x[2]) && shutOk(x[1]) ? (shutHas(x[1]) ? `<div class="iss shx"><b>${esc(x[1])}</b><span>${esc(x[0])}: จดเป็นจอปิดถาวรแล้ว — กด “กลับไปเติมใหม่” แล้วเติมอีกครั้ง ระบบจะเอาจอนี้ออกจากใบเช็คทั้งช่อง</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}">ยกเลิก</button></div>` : `<div class="iss shx"><b>${esc(x[1])}</b><span>${esc(x[0])}: ${esc(x[2])}</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}" title="จอนี้ปิดถาวรแล้ว — เติมครั้งต่อไปเอาออกจากใบเช็ค">จอนี้ปิดถาวร</button></div>`) : `<div class="iss"><b>${esc(x[1])}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`)).join('')}${o.nts.length ? `<details class="isn"><summary>แจ้งให้ทราบ ${o.nts.length} รายการ <small>ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น / มาช้า — ไม่ต้องแก้</small></summary>${o.nts.map(x => `<div class="iss nt"><b>${esc(x[1])}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`).join('')}</details>` : ''}${
-         o.scr.length
-           ? `<p class="ish">สรุปการจัดแต่ละชีต</p>${[...new Set(o.scr.map(x => x[0]))]
-               .map(sn => {
-                 const L = o.scr.filter(x => x[0] === sn),
-                   f = o.inf.find(x => x[0] === sn),
-                   I = o.info.filter(x => x[0] === sn);
-                 return `<div class="iss inf"><b>${esc(sn)}</b><span><span class="scrs">เติม ${L.length} จอ: ${L.map(
-                   x => {
-                     const m = x[2].match(/จอ (?:Spare ใช้รายการของสื่อ|CITY ใช้รายการ) ([^)]+)/);
-                     return (
-                       esc(String(x[1]).split(' → ')[0]) +
-                       ' (' +
-                       x[3] +
-                       ' เรื่อง' +
-                       (m ? ' จากรายการ ' + esc(m[1]) : '') +
-                       ')'
-                     );
-                   },
-                 ).join(
-                   ', ',
-                 )}</span>${f ? esc(f[2]) : ''}${I.map(x => `<span class="infx"><b>${esc(x[1])}</b> ${esc(x[2].replace(/^ข้อมูล:\s*/, ''))}</span>`).join('')}</span></div>`;
-               })
-               .join('')}`
-           : ''
-       }</div>`
-     : ''
- }</div>`;
-   })
-   .join('')}</div>
- <p class="hint r5foot">${FSA ? '“บันทึกทับไฟล์เดิม” เขียนใบเช็คที่เติมแล้วทับไฟล์ในโฟลเดอร์เดิม (เลือกโฟลเดอร์ครั้งแรกครั้งเดียว) และเก็บไฟล์ก่อนเติมไว้ใน สำรองก่อนเติม ส่วน zip มีใบเช็คทุกไฟล์และ รายงาน.txt' : 'ไฟล์ zip มีใบเช็ครูปทุกไฟล์ที่เติมได้ (ชื่อเดิม) และ รายงาน.txt'} ใบเช็คที่ได้วันนี้คือไฟล์ตั้งต้นของวันพรุ่งนี้</p>`;
-}
 
-/* ----- จัดจอเข้าชีตตามแพค (4.1): สรุปในผลการเติม และในรายงาน.txt ----- */
+/* ----- จอย้ายแพค ย้ายชีตให้ (4.1): สรุปในผลการเติม และในรายงาน.txt ----- */
 const arrHas = a =>
   !!a &&
   (a.err ||
@@ -17283,7 +17528,7 @@ const arrLab = a => {
 };
 const arrTxt = a => {
   if (!arrHas(a)) return [];
-  const L = ['  จัดจอเข้าชีตตามแพค:'];
+  const L = ['  จอย้ายแพค ย้ายชีตให้:'];
   if (a.err) L.push('    จัดจอไม่สำเร็จ — เติมแบบเดิม ไม่ได้ย้ายจอ');
   for (const m of a.moves) L.push(`    ย้าย ${m.code}: ${m.from} → ${m.to}${m.created ? ' (ชีตใหม่)' : ''}`);
   for (const x of arrLab(a))
@@ -17336,9 +17581,9 @@ const vArr = () => {
     nm
       ? 'ปุ่มในใบเช็ค (คัดลอกชื่อหนัง / สร้างโฟลเดอร์) ของจอที่ย้ายไม่ได้ย้ายตาม เพราะปุ่มผูกกับโค้ดของชีตเดิม'
       : '',
-    'ปิดได้ที่ “จัดจอเข้าชีตตามแพค” ในขั้นที่ 3',
+    'ปิดได้ที่ “จอย้ายแพค ย้ายชีตให้” ใน “ตั้งค่าอื่น”',
   ].filter(Boolean);
-  return `<section class="panel arr" aria-labelledby="arrt"><h3 class="sec-t" id="arrt">จัดจอเข้าชีตตามแพค<small>ตาม Playlist วันนี้</small></h3>
+  return `<section class="panel arr" aria-labelledby="arrt"><h3 class="sec-t" id="arrt">จอย้ายแพค ย้ายชีตให้<small>ตาม Playlist วันนี้</small></h3>
  <div class="arrk">${k(nm, 'จอย้ายชีต')}${k(ns, 'ชีตใหม่')}${k(nl, 'แก้ป้ายแพค')}${k(nso, 'ชีตที่เรียงใหม่')}${!nm && !nl && !nso && !grp ? '<span>ไม่มีจอที่ต้องย้าย</span>' : ''}</div>
  ${grp ? `<div class="arg">${grp}</div>` : ''}
  ${nt.length ? `<details class="arrd"><summary>ไม่ได้ย้าย ${nt.length} จอ</summary><ul>${nt.map(x => `<li>${esc(x.f)} • ชีต ${esc(x.sn)} • ${esc(x.t)}</li>`).join('')}</ul></details>` : ''}
@@ -17349,17 +17594,17 @@ const vHelp =
   () => `<div class="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="hlt"><div class="dlgh"><h2 id="hlt">วิธีใช้ประจำวัน</h2><button class="ib" data-a="help" aria-label="ปิด" data-focus>${IC.x}</button></div>
 <ol class="hs">
 <li><b>เตรียมไฟล์</b><span>Playlist ของวันนี้ 11 แบบ (สรุปรายการหนังแยกจอ 40Blue, 40Red, 80Blue, 80Red, CITY, Spare และ Signature Max, Show DC, BKJ1, BKJ2, Metro LED) กับใบเช็ครูปที่เติมแล้วของวันก่อนหน้า • ถ้ามีใบเช็ค CCTV / MRT ใส่ Playlist เพิ่มเติม Rama9 Connect, Digital MRT, Gateway X, Air Traveller, The 20 ด้วย (ไม่นับใน 11 แบบ)</span></li>
-<li><b>ขั้นที่ 1 ใส่ Playlist</b><span>ถ้ามีงานของวันก่อนค้างอยู่ กด “ล้าง Playlist (เริ่มวันใหม่)” แล้วลากไฟล์ทั้งหมดลงกล่อง (ไฟล์ .zip เช่น จากหน้า PLAYLIST INBOX หรือดาวน์โหลดทั้งโฟลเดอร์จาก Google Drive ลากลงได้เลย ไม่ต้องแตกไฟล์) ดูว่าช่องในเช็กลิสต์สว่างครบ และ “Playlist วันที่” ถูกต้อง</span></li>
+<li><b>1 ใส่ Playlist</b><span>ที่หน้า “เติมใบเช็ค” ลากไฟล์ Playlist ทั้งหมดมาวาง (ไฟล์ .zip เช่น จากหน้า PLAYLIST INBOX หรือดาวน์โหลดทั้งโฟลเดอร์จาก Google Drive ลากได้เลย ไม่ต้องแตกไฟล์) ดูว่าแผง “Playlist ทุกแพค” มีจอครบทุกแพคที่ใช้ และวันที่ด้านบนถูกต้อง • ถ้ามีงานของวันก่อนค้างอยู่ กด “ล้าง Playlist (เริ่มวันใหม่)” ที่ “จัดการไฟล์ Playlist”</span></li>
 <li><b>หยุดหลายวัน (เช่น เสาร์–อาทิตย์)</b><span>วันทำงานถัดไป ลากไฟล์ .zip (หรือ Playlist) ของทุกวันที่หยุดลงขั้นที่ 1 พร้อมกัน ระบบเรียงวันให้ในกล่อง “ใส่ Playlist ไว้ … วัน” ตอนกดเติม ระบบเติมต่อกันทีละวันเอง (ใบเช็คที่ได้ของวันหนึ่งเป็นไฟล์ตั้งต้นของวันถัดไป) กดเติมครั้งเดียว บันทึกครั้งเดียว ผลเหมือนเติมทีละวัน • ถ้าขาดวันไหน หรือใบเช็คเติมล่าสุดไม่ถึงวันก่อนหน้า ระบบเตือนก่อนเติม</span></li>
 <li><b>ใบเช็คจอในห้าง / อาคาร (ตั้งแต่ 4.4)</b><span>Siam Paragon (In Mall, Facade, Nextopia), Paragon Max, Parc Paragon / Interchange, Central Network (CTW 360), The District EM, The Panoramix, EMS 5M, UOB Live และ LIDO Connect — ใส่ Playlist ของสื่อเหล่านี้ในขั้นที่ 1 พร้อมไฟล์อื่น (ลาก .zip ได้) ระบบจับคู่ชีตในใบเช็คกับกลุ่มจอเอง ชื่อหนังตัดคำหน้าแบบที่ทีมเขียน (เช่น PRGFC_, EMS_5M_, UOB_LIVE_) • หนัง Content ของห้างใส่ # หรือไม่ใส่ตามแบบที่ทีมทำในแต่ละสื่อ • ไฟล์ที่ไม่ได้ส่งทุกวันใช้ฉบับล่าสุดที่มี • Playlist NTW (Nationwide) และ Customize Looker ระบบอ่านได้แล้ว แต่ยังไม่มีใบเช็คให้เติม</span></li>
-<li><b>ขั้นที่ 2 ตรวจ / แก้ไข (ไม่บังคับ)</b><span>ใช้เมื่อต้องปลด เพิ่ม หรือเปลี่ยนชื่อหนังก่อนเติม</span></li>
-<li><b>ขั้นที่ 3 เติมใบเช็ครูป</b><span>ลากใบเช็ครูปลงกล่อง ดูว่าแต่ละไฟล์ขึ้น “พร้อมเติม” วันที่ทำงานและรอบถูกต้อง แล้วกด “เติมใบเช็ครูป”</span></li>
-<li><b>ขั้นที่ 4 ผลการเติม</b><span>เปิดดูรายการ “ควรตรวจ” ของแต่ละไฟล์ แล้วกด “ดาวน์โหลดทั้งหมด (.zip)” ใบเช็คที่ได้คือไฟล์ตั้งต้นของวันพรุ่งนี้</span></li></ol>
+<li><b>ดู Playlist ทีละจอ (ดูอย่างเดียว)</b><span>กด “ดูทีละจอ” ในแผง Playlist เพื่อดูหนังของแต่ละจอ เลือกแพคด้านบนหรือค้นรหัสจอได้ • ระบบเติมตาม Playlist ที่ใส่เสมอ ถ้า Playlist ผิด ให้แก้ที่ไฟล์แล้วใส่ใหม่</span></li>
+<li><b>2 ใส่ใบเช็ครูป แล้วกดเติม</b><span>ลากใบเช็คของวันก่อนหน้าลงแผง “ใบเช็ครูป” ดูว่าแต่ละไฟล์ขึ้น “พร้อมเติม” วันที่ทำงานและรอบถูกต้อง แล้วกด “เติมใบเช็ค” • การตั้งค่าอยู่ที่ “ตั้งค่าอื่น” ปกติไม่ต้องเปลี่ยน</span></li>
+<li><b>3 ดูผล แล้วบันทึก</b><span>ดู “ต้องตรวจ” (ระบบใส่ให้แล้ว แค่ดูว่าถูกไหม จัดกลุ่มตามหนัง) แล้วกด “บันทึกทับไฟล์เดิม” หรือ “ดาวน์โหลด (.zip)” • ใบเช็คที่ได้คือไฟล์ตั้งต้นของวันถัดไป</span></li></ol>
 <h3>หน้าตาและผู้ช่วย</h3><ul class="hr2"><li>PHOTO CHECK STUDIO: แท็บด้านบนสลับ “เติมใบเช็ครูป” / “งานโฟลเดอร์และรูป” / “วิธีใช้” • เมนูด้านซ้ายคือขั้นของส่วนนั้น • “หน้าหลัก” สรุปงานของวันนี้และพาไปสิ่งที่ควรทำต่อ (ลากไฟล์ Playlist และใบเช็คมาวางที่หน้าหลักได้ ระบบแยกให้เอง)</li><li>โหมดมืดเป็นค่าเริ่มต้น สลับเป็นโหมดสว่างได้ที่ปุ่มมุมขวาบน (ระบบจำไว้ในเครื่อง)</li><li>“น้องโฟกัส” ผู้ช่วยตัวการ์ตูน โผล่มุมขวาล่างตอนรับไฟล์ ตอนทำงานเสร็จ และตอนมีเรื่องต้องดู แล้วหายไปเอง (กด “ปิด” ให้หายทันทีได้) และอยู่ในกล่องรอระหว่างทำงาน • ปิด / เปิดได้ที่ปุ่มหน้ายิ้มมุมขวาบน • เครื่องที่ตั้งค่าลดการเคลื่อนไหวไว้ ตัวการ์ตูนจะไม่ขยับ</li></ul>
 <h3>งานโฟลเดอร์และรูป (หน้าแยก, Chrome / Edge)</h3><ul class="hr2"><li>กดปุ่ม “งานโฟลเดอร์และรูป” ด้านบน (กลับมาเติมใบเช็ค กด “เติมใบเช็ครูป” งานที่ค้างไว้ไม่หาย) • แถบ 3 ขั้นด้านบน (5.5.82): ใบเช็คที่ใช้ → สร้างโฟลเดอร์แยกรูป → ใส่วันที่ถ่าย กดที่ขั้นเพื่อเปิดแผงวิธีทำ ปุ่มของเครื่องมือ และภาพตัวอย่าง • ขั้น “ใบเช็คที่ใช้” คือชุดที่ทุกเครื่องมือในหน้านี้อ่าน: ถ้าเพิ่งเติม ระบบใช้ใบที่เพิ่งเติมให้เลย ถ้ายังไม่เติม ใช้ใบในขั้นที่ 3 หรือกด “เปิดใบเช็คทั้งโฟลเดอร์” / ลากไฟล์มาวาง ไม่ต้องใส่ Playlist • เครื่องมือต้นเดือนและเครื่องมือที่ใช้เป็นครั้งคราวเป็นการ์ดด้านล่าง บอกสถานะ (เหลือง = รอทำ เขียว = เรียบร้อย แดง = ต้องแก้) กด “เปิด” แล้วเครื่องมือขึ้นในแผงด้านบน</li><li>สร้างโฟลเดอร์แยกรูป (4.2 แบบ Gallary • 5.5 ดาวน์โหลดเป็น .zip ได้): <b>ดาวน์โหลดโครงโฟลเดอร์ (.zip)</b> ไม่ต้องเลือกโฟลเดอร์ ชื่อจอจากใบเช็คของแต่ละคน แล้วคัดลอกโฟลเดอร์ Pic @ ไปวางในโฟลเดอร์ Gallary • หรือเลือกโฟลเดอร์แยกรูปครั้งแรกครั้งเดียว ระบบสร้างโฟลเดอร์ที่ยังไม่มีของรอบปัจจุบัน — แพค (Pic @ …) → รอบ (เช่น 10 Oct 2026 16-31) → จอ (ชื่อตามรอบก่อน จอที่ยังไม่มีโฟลเดอร์ตั้งชื่อจากใบเช็ค) → #Fast Ads, #Module ขาว / ดำ / สี • รอบที่เริ่มแบบเดิมไว้แล้ว (จอ → 10 OCT 26 → 16-31) สร้างต่อแบบเดิมจนจบรอบ และหนังทุกเรื่องของรอบนั้นตามใบเช็ค (รอบ 16–สิ้นเดือน = หนังใต้แถบ 16 ขึ้นไป) • ตั้งแต่วันที่ 16 เลือกได้ว่าจะสร้างรอบนี้ / รอบ 1–15 (จอที่ยังไม่ได้สร้างรอบแรก) / ทั้ง 2 รอบ • ช่อง “หนังที่ขึ้นจอถึงวันที่” = ทุกเรื่องในรอบ (ค่าปกติ) หรือเลือกวันที่ เพื่อสร้างเฉพาะหนังที่ขึ้นจอ (อยู่ใต้แถบวันที่) ไม่เกินวันนั้น • จับคู่จอจากรหัส DGT / ID, เลขจอ BKJ / METRO หรือชื่อจอ • ไม่ลบ ไม่ย้าย ไม่เปลี่ยนชื่อ และไม่แตะจอปิดถาวร</li><li>ใส่วันที่ถ่าย: ใส่วันที่ถ่ายจากไฟล์รูปลงช่องหลังชื่อหนังที่ยังว่าง ช่องที่มีเลขแล้วไม่แตะ และบอกเรื่องที่น่าจะลืมหรือใส่ผิด ดูรายการก่อนกดใส่ แล้วดาวน์โหลด หรือบันทึกทับในโฟลเดอร์ใบเช็ค (ไฟล์เดิมเก็บไว้ใน สำรองก่อนใส่วันที่ถ่าย) • ง่ายที่สุด: “เปิดใบเช็คทั้งโฟลเดอร์” เลือกโฟลเดอร์ใบเช็คจริงก่อน ระบบบันทึกกลับโฟลเดอร์เดิม</li><li>ตรวจโฟลเดอร์เทียบจอ: กด “เลือกโฟลเดอร์เทียบจอแล้วตรวจ” ระบบหาโฟลเดอร์รอบ (เช่น 10 Oct 16-31) แล้วเทียบว่าจอในชีต 40 BLUE / 40 RED / 80 BLUE / 80 RED / CITY / Spare ของใบเช็ค อยู่ในโฟลเดอร์แพคเดียวกันไหม จอไหนไม่มีโฟลเดอร์ จอไหนมีโฟลเดอร์หลายแพค และชื่อจอในโฟลเดอร์รวม Plan B TV 240 ตรงกับชื่อในโฟลเดอร์แพคไหม • ผลแยกเป็น “ต้องแก้ในใบเช็ค” / “ต้องแก้ในโฟลเดอร์” / “ให้ตรวจเอง” แต่ละจอบอกสิ่งที่ต้องทำ (ใช้ Playlist วันนี้ที่ใส่ไว้ตัดสินว่าฝั่งไหนผิด) • ยังไม่มีโฟลเดอร์รอบใหม่ ระบบตรวจรอบล่าสุดแทน • อ่านอย่างเดียว ไม่ย้าย ไม่สร้าง ไม่เปลี่ยนชื่อ</li><li>ใบเปล่าเดือนใหม่ (4.8): ขึ้นเดือนใหม่ เลือกใบเช็คเดือนล่าสุดของทุกคน (เช่น เปิดทั้งโฟลเดอร์ 10 OCT 26 / 16-30) แล้วกด “ทำใบเปล่าจากใบเช็ค” ระบบทำสำเนาใหม่ทุกไฟล์ (ชื่อเดิม) ล้างตั้งแต่แถบวันที่แถวแรกลงไปในทุกชีตจอ — รายชื่อหนัง แถบวันที่ “ออกวันที่” วันที่ถ่าย และสีพื้น — เก็บหัวตาราง จอ รหัส Format สถานที่ และสูตรไว้ แบบเดียวกับใบเปล่าที่ทำเอง จากนั้น “บันทึกลงโฟลเดอร์ใหม่” (เลือกโฟลเดอร์ว่างของเดือนใหม่ ระบบไม่ยอมบันทึกลงโฟลเดอร์ใบเช็คเดิม) หรือดาวน์โหลด .zip • ไฟล์เดิมไม่ถูกแก้</li><li>จอใหม่ / ฐานข้อมูลจอ (4.8): ใส่ไฟล์ฐานข้อมูลจอ (ชีต Data Base ที่มี Code และ รายชื่อคนรับผิดชอบ) ครั้งเดียว ระบบจำไว้ในเครื่อง แล้วเทียบกับใบเช็คในขั้น “ใบเช็คที่ใช้” ว่าใบของใครขาดจอ (จอนั้นจะไม่ถูกเติม) หรือมีจอที่ฐานข้อมูลบอกว่าเป็นของคนอื่น • จับคู่จากชื่อไฟล์ (คุณปัน.xlsm = ปัน) ตรวจจอ DGT / ID / Bangkok Jams / Metro LED • ตอนเติมใบเช็ค ขั้นที่ 3 ขึ้นเตือนเรื่องเดียวกัน และในรายงานมีบรรทัด “ฐานข้อมูลจอ” • ดูอย่างเดียว ไม่แก้ใบเช็ค</li><li>หน้าแบบเดิม (3.12.3) ยังเปิดได้ชั่วคราวจากลิงก์ “เปิดหน้าเดิม (3.12.3)” ท้ายหน้า (เปิดจากลิงก์ระบบ)</li></ul>
 <h3>ระบบจัดให้อย่างไร</h3><ul class="hr2">
 <li>วันที่ 1 ลงหนังที่ออนอยู่ทั้งหมด หนัง # ขึ้นก่อน (ไฮไลต์เหลือง) แล้วเรียง A–Z</li>
-<li>จัดจอเข้าชีตตามแพค (4.1): จอที่ Playlist วันนี้ย้ายแพค (เช่น อยู่ชีต Spare แต่ Playlist บอกว่า 40 RED) ระบบย้ายบล็อกจอไปชีตของแพคนั้นก่อนเติม หนัง วันที่ถ่าย และ “ออกวันที่” ไปด้วยครบ ไม่มีชีตของแพคนั้น = สร้างชีตใหม่ เรียงจอตามเลขจอ แก้ป้ายแพคที่เขียนผิด และแก้สูตรในชีต Analysis — ย้ายเฉพาะเมื่อใส่ Playlist ของแพคเดิมแล้วและจอไม่อยู่ในแพคเดิม แต่อยู่ในแพคใหม่แพคเดียว ปุ่มคัดลอก / สร้างโฟลเดอร์ของจอที่ย้ายไม่ย้ายตาม ปิดได้ในขั้นที่ 3</li>
+<li>จอย้ายแพค ย้ายชีตให้ (4.1): จอที่ Playlist วันนี้ย้ายแพค (เช่น อยู่ชีต Spare แต่ Playlist บอกว่า 40 RED) ระบบย้ายบล็อกจอไปชีตของแพคนั้นก่อนเติม หนัง วันที่ถ่าย และ “ออกวันที่” ไปด้วยครบ ไม่มีชีตของแพคนั้น = สร้างชีตใหม่ เรียงจอตามเลขจอ แก้ป้ายแพคที่เขียนผิด และแก้สูตรในชีต Analysis — ย้ายเฉพาะเมื่อใส่ Playlist ของแพคเดิมแล้วและจอไม่อยู่ในแพคเดิม แต่อยู่ในแพคใหม่แพคเดียว ปุ่มคัดลอก / สร้างโฟลเดอร์ของจอที่ย้ายไม่ย้ายตาม ปิดได้ในขั้นที่ 3</li>
 <li>ด่านตรวจ Playlist: ระบบอ่านคอลัมน์ตามชื่อหัวตาราง ถ้าเจอสิ่งที่ไม่รู้จัก (หาคอลัมน์ไม่เจอ สถานะใหม่ วันที่อ่านไม่ได้ สื่อใหม่) จะเตือนในขั้นที่ 1 และถามยืนยันก่อนเติม หมายเหตุที่พูดถึงจอที่กำลังเติมแต่ระบบอ่านไม่ออกจะขึ้นใน “ควรตรวจ”</li>
 <li>วันถัดไป หนังที่ยังไม่มีในใบเช็คและสถานะ “ขึ้นใหม่” จะลงใต้แถบวันที่ของวันนั้น หนังที่มีอยู่แล้วอยู่ที่เดิม ไม่ซ้ำ</li>
 <li>หนังที่ยังอยู่ใน Playlist ถือว่ายังออนอยู่ “ออกวันที่ N” ใส่เมื่อหนังย้ายไปอยู่ในรายการถอด (วันที่ 1 ยังไม่ใส่) • หนังที่หายไปจาก Playlist ของจอนั้นเลย (ไม่อยู่ทั้งรายการออนและรายการถอด) ใส่ “ออกวันที่” = วันที่เติมให้ และบอกในผลการเติม ไฟล์เดิม / ต่อสัญญากลางรอบ ใช้แถวเดิม ไม่เพิ่มแถวซ้ำ</li>
@@ -17369,7 +17614,7 @@ const vHelp =
 <li>Metro LED: สถานะอ่านจากสีแถว (เหลือง = ขึ้นใหม่, ส้ม = ขึ้นใหม่ไฟล์เดิม, ฟ้าอ่อน = ต่อสัญญา) และอ่านระยะสัญญา — วันเริ่มใช้วันที่ช้ากว่าระหว่างเริ่มออกอากาศกับเริ่มสัญญา</li>
 <li>แถว #FAST_ADS / FastAd ไม่ใช่หนังโฆษณา: ไม่ใส่จาก Playlist และลบออกจากใบเช็คตอนเติม</li><li>Playlist Rama9 Connect / Digital MRT / Gateway X (ไม่มีช่องสถานะ): ช่องชื่อหนังสีเหลือง = ขึ้นใหม่ สีชมพู = ขึ้นใหม่ไฟล์เดิม กลุ่ม AD.ออก / Ads ถอด = หนังที่ถอด • Content อาคาร / Content Plan B ไม่ลงใบเช็ค Content อื่น (เช่น Content กทพ.) ลงเป็นหนัง # • MRT ส่วนต่อขยาย 20 สถานี (ท่าพระ–หลักสอง, เตาปูน–ท่าพระ) ใช้รายการส่วนต่อขยาย สถานีอื่นใช้ 18 สถานีเดิม</li><li>Air Traveller (IN = To Airport, OUT = To City) และ The 20 อ่านแบบ Signature Max แต่แยกเป็นสื่อของตัวเอง ไม่ใส่โฆษณา Programmatic (Vistar)</li><li>ใบเช็คแบบใหม่ (CCTV / MRT / Gateway X / Rama9 Connect / Air Traveller / THE 20): ช่องหมายเหตุต่อท้ายจอสุดท้ายย้ายตามชื่อหนัง และ “ออก N” เขียนแบบเดียวกับที่ชีตใช้อยู่</li><li>LA PlanB: Playlist ส่งเฉพาะวันที่รายการเปลี่ยน ใส่ฉบับล่าสุดที่มีได้ทุกวัน (เช็กลิสต์ขึ้น “ใช้ฉบับล่าสุดที่มี”) • ชีต LA PLANB จอ LA PlanB 1 และ 2 ใช้รายการเดียวกัน หนังใน “รายการปลด” ใส่ออกวันที่เป็นวันที่ไฟล์ใหม่เริ่ม หนังใหม่ลงใต้แถบวันนั้น</li><li>แถบวันที่ทำตามแบบของแต่ละใบ: ใบที่ใส่แถบวันถัดไปรอไว้ท้ายตาราง ระบบใส่ให้ ใบที่ไม่ใส่ ระบบก็ไม่ใส่ • วันที่ในแถบของจอที่ 2 เป็นต้นไปเป็นสูตร (=C25) หรือตัวเลขตามที่ใบนั้นใช้ • หนังต่อสัญญาวันที่ 16 ปกติแถวเดิมเขียน “ออก 16” ถ้าใบไหนไม่เขียน เลือก “ไม่ต้องเขียน” ที่ช่อง “แถวเดิมของหนังต่อสัญญาวันที่ 16” ใต้ชื่อไฟล์ในขั้นที่ 3 (ระบบจำไว้ตามชื่อไฟล์)</li><li>สีช่องว่างเหนือแถบวันที่ (แถบสีฟ้าอ่อนใต้รายการของจอที่หนังน้อยกว่า): เลือกได้ในขั้นที่ 3 ข้างสีแถบวันที่ และเลือกแยกรายไฟล์ได้ในรายการใบเช็ค • “ตามชีต” = ใช้สีที่ชีตใช้อยู่ (ปกติฟ้าอ่อน) ใบที่ไม่ได้เลือกสีได้ผลเหมือนเดิม</li><li>คำในช่องออกเขียนแบบเดียวกับที่ใบเช็คใช้อยู่ (“ออก 5” หรือ “ออกวันที่ 5”) ชีตที่ยังไม่มีหมายเหตุใช้แบบของชีตอื่นในไฟล์เดียวกัน • รหัสจอที่ขีดต่างจาก Playlist (ใบเช็ค DGT-174 / Playlist DGT174) จับคู่ให้ในสื่อเดียวกัน • หนัง Content ที่ใบเช็คเขียนไว้แบบไม่มี # ใช้แถวเดิม ไม่เพิ่มแถว # ซ้ำ</li></ul>
 <h3>ข้อความ “ควรตรวจ” ที่พบบ่อย</h3><ul class="hr2">
-<li><b>ต้องแก้ / แจ้งให้ทราบ</b> (4.9) ผลการเติมแบ่งรายการควรตรวจเป็น 2 กลุ่ม: <b>ต้องแก้</b> = จอที่เติมไม่ได้ เติมจากรายการอื่นแทน จอที่ขาดตามฐานข้อมูล หรือชีตที่ระบบข้าม (ต้องดูทุกครั้ง) • <b>แจ้งให้ทราบ</b> = หนังที่ระบบตั้งใจไม่ใส่ (จำนวนครั้ง = 0 / ไม่ออน / ยกเว้น) ยังไม่ถึงวันเริ่ม หรือกันตกหล่น (พับไว้ ไม่ต้องแก้)</li>
+<li><b>ต้องตรวจ / แจ้งให้ทราบ</b> (4.9) ผลการเติมแบ่งรายการควรตรวจเป็น 2 กลุ่ม: <b>ต้องตรวจ</b> = จอที่เติมไม่ได้ เติมจากรายการอื่นแทน จอที่ขาดตามฐานข้อมูล หรือชีตที่ระบบข้าม (ต้องดูทุกครั้ง) • <b>แจ้งให้ทราบ</b> = หนังที่ระบบตั้งใจไม่ใส่ (จำนวนครั้ง = 0 / ไม่ออน / ยกเว้น) ยังไม่ถึงวันเริ่ม หรือกันตกหล่น (พับไว้ ไม่ต้องแก้)</li>
 <li><b>ไม่พบจอนี้ใน Playlist</b> ยังไม่ได้ใส่ Playlist ของสื่อนั้น หรือรหัสจอไม่ตรง ใส่ Playlist ให้ครบแล้วเติมใหม่</li>
 <li><b>ใช้รายการของสื่ออื่น</b> ระบบเติมจากรายการใกล้เคียงให้ เทียบกับ Playlist อีกครั้ง (จอ Spare ที่ใช้รายการสื่ออื่น และจอ CITY ที่ใช้รายการ THE CITY เป็นเรื่องปกติ ไม่ขึ้นใน “ควรตรวจ”)</li>
 <li><b>รหัสนี้อยู่ในหลายสื่อ</b> ตั้งชื่อชีตในใบเช็คให้มี 40/80 + Blue/Red, CITY หรือ Spare แล้วเติมใหม่</li>
@@ -17377,7 +17622,7 @@ const vHelp =
 <li><b>บอกโฟลเดอร์ที่จะบันทึก</b> (5.5.96) ใต้ปุ่มบันทึกในหน้าผลการเติมบอกว่าจะบันทึกลงโฟลเดอร์ไหน พร้อมลิงก์ “เลือกโฟลเดอร์อื่น” • ถ้าโฟลเดอร์ที่จำไว้ไม่มีใบที่เติม (เช่น ยังจำโฟลเดอร์รอบก่อน) ปุ่มเปลี่ยนเป็น “เลือกโฟลเดอร์แล้วบันทึก” และขึ้นเตือนสีส้ม ระบบไม่บันทึกลงโฟลเดอร์นั้นเอง • ยังไม่เคยเลือกโฟลเดอร์ ปุ่มเป็น “เลือกโฟลเดอร์แล้วบันทึก” เลือกครั้งแรกแล้วระบบจำไว้</li>
 <li><b>บันทึกทับไฟล์เดิมไม่ค้างแล้ว</b> (5.5.95) บางเครื่องกดบันทึกแล้วค้างที่ “ยังไม่ได้คำตอบจาก Chrome” เพราะกล่องถามสิทธิ์เล็ก ๆ ของ Chrome ไม่ขึ้น — ตอนนี้ถ้า Chrome ยังไม่ให้สิทธิ์ ระบบเปิดหน้าต่างเลือกโฟลเดอร์ที่โฟลเดอร์เดิมให้เลย กด “เลือกโฟลเดอร์” แล้วกด “แก้ไขไฟล์” ที่ Chrome ถามกลางจอ (ถ้ามีตัวเลือก “อนุญาตทุกครั้งที่เข้าชม” เลือกอันนั้น ครั้งหน้าไม่ต้องเลือกอีก) • ใช้กับบันทึกผลการเติม ใส่วันที่ถ่าย ใบเปล่าเดือนใหม่ จอใหม่ และการอ่านโฟลเดอร์รูป</li>
 <li><b>หน้ามือถือ: ดู Playlist ของจอ</b> (5.5.94) กดจอแล้วกด “ดู Playlist ของจอนี้” เห็น Playlist ของจอนั้นตามลำดับในไฟล์ เรื่องที่ยังไม่ถ่ายเป็นแถบสีเหลือง (มีปุ่ม “ตัวถัดไป” และดูเฉพาะที่ยังไม่ถ่ายได้) • ท้ายรายการบอกเรื่องที่ Playlist ถอดแล้ว และชื่อในใบเช็คที่หาใน Playlist ไม่เจอ • ต้องใส่ Playlist ไว้ตอนกดส่งเข้าหน้ามือถือ • แก้รหัสจอในหน้ามือถือที่ขึ้นเป็นตัวเลข (เช่น 46.19…) และใบ MRT ที่ทุกจอขึ้นซ้ำกัน — อ่านหัวจอได้ทุกแบบใบ</li>
-<li><b>จอใหม่ รอรายการหนัง</b> (5.5.93) ช่องจอที่ยังไม่มีหนัง และ Playlist ยังไม่มีจอนั้น (ใส่ Playlist ของแพคแล้ว ใบนี้เติมจออื่นแล้ว) ขึ้นเป็นแจ้งให้ทราบ ไม่ใช่ต้องแก้ — ไม่ต้องทำอะไร วันที่ Playlist มีจอนั้น กดเติมตามปกติ หนังลงให้เอง • อย่ากด “จอปิดถาวร”</li><li><b>ชื่อจอให้ตรงกับโฟลเดอร์</b> (5.5.92) ใส่จอใหม่ใช้ชื่อสถานที่และ Format จากชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) • Format จาก Playlist แปลงเป็นแบบโฟลเดอร์ (_43 → 43) • การ์ด “ชื่อจอในใบเช็ค” › “ไม่ตรงกับชื่อโฟลเดอร์จอ” ติ๊กแล้วกด “แก้ให้ตรงโฟลเดอร์”</li><li><b>ชื่อสถานที่ของจอ</b> (5.5.91) ระบบหาชื่อจาก Playlist → ฐานข้อมูลจอ → ชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) → พิมพ์เอง • จอที่ช่องสถานที่ยังว่าง ใส่ได้ที่ จอใหม่ / ฐานข้อมูลจอ › “จอที่ยังไม่มีชื่อสถานที่” • ตอนเติม (มีฐานข้อมูลจอ) ระบบใส่ชื่อในช่องที่ยังว่างให้เอง ไม่ทับชื่อเดิม</li><li><b>จอใหม่</b> (5.5.90) จอ DGT / ID ใน Playlist ที่ยังไม่อยู่ในใบเช็คของใคร และไม่มีในฐานข้อมูลจอ — ไปที่งานโฟลเดอร์และรูป › จอใหม่ / ฐานข้อมูลจอ แล้วโยนใบเช็คของคนที่ดูแลจอนั้น (ใบที่เติมแล้วก็ได้) ครั้งแรกกด “บันทึกฐานข้อมูลจอของเรา” ระบบจดจอของทีมจากใบเช็คที่ใส่ไว้ ไม่ต้องรอไฟล์จากบริษัท • เติมครั้งถัดไป หนังของจอใหม่ลงให้ตั้งแต่ต้นรอบ</li><li><b>มาช้า</b> (5.5.89) หนังที่เพิ่งมีใน Playlist แต่วันเริ่มสัญญาเป็นวันที่ใบเช็คเติมไปแล้ว (เช่น ทีม Playlist ลืมใส่แล้วมาใส่ทีหลัง หรือไม่ได้เขียน “ขึ้นใหม่”) ระบบลงใต้แถบวันที่ในชื่อหนัง เช่น …_24Nov26_… ลงใต้ 24 พ.ย. ไม่ย้อนไปแถบวันเริ่มสัญญา • ชื่อไม่มีวันที่ หรือวันที่ในชื่อก่อนวันเริ่มสัญญา / หลังวันที่เติม → ลงใต้แถบวันที่เติม • ครึ่งเดือนหลัง ชื่อที่เป็นวันที่ 1–15 ลงใต้แถบ 16 • งาน Freeze Screen ลงตามวันเริ่มเหมือนเดิม • วงเล็บท้ายชื่อบอกว่าลงใต้วันไหน ไม่ต้องแก้</li><li><b>กันตกหล่น</b> (4.2.1) หนังที่มีใน Playlist แต่ยังไม่เคยลงใบเช็คของจอนี้ และวันนี้ไม่ได้ “ขึ้นใหม่” ระบบจึงไม่เพิ่มให้ (วงเล็บบอกวันเริ่มในไฟล์) ดูว่าลืมลงไปหรือเปล่า ถ้าต้องมี ลงเองในใบเช็ค หรือเปิด “เพิ่มหนังกันตกหล่นให้เอง” ในขั้นที่ 3 (4.5) ระบบจะลงให้ใต้แถบวันที่ที่เติม • ส่วน “ขึ้นซ้ำ / ต่อสัญญา ใช้แถวเดิม” อยู่ในสรุปของชีต เป็นข้อมูลเฉย ๆ ไม่ต้องแก้</li>
+<li><b>จอใหม่ รอรายการหนัง</b> (5.5.93) ช่องจอที่ยังไม่มีหนัง และ Playlist ยังไม่มีจอนั้น (ใส่ Playlist ของแพคแล้ว ใบนี้เติมจออื่นแล้ว) ขึ้นเป็นแจ้งให้ทราบ ไม่ใช่ต้องแก้ — ไม่ต้องทำอะไร วันที่ Playlist มีจอนั้น กดเติมตามปกติ หนังลงให้เอง • อย่ากด “จอปิดถาวร”</li><li><b>ชื่อจอให้ตรงกับโฟลเดอร์</b> (5.5.92) ใส่จอใหม่ใช้ชื่อสถานที่และ Format จากชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) • Format จาก Playlist แปลงเป็นแบบโฟลเดอร์ (_43 → 43) • การ์ด “ชื่อจอในใบเช็ค” › “ไม่ตรงกับชื่อโฟลเดอร์จอ” ติ๊กแล้วกด “แก้ให้ตรงโฟลเดอร์”</li><li><b>ชื่อสถานที่ของจอ</b> (5.5.91) ระบบหาชื่อจาก Playlist → ฐานข้อมูลจอ → ชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) → พิมพ์เอง • จอที่ช่องสถานที่ยังว่าง ใส่ได้ที่ จอใหม่ / ฐานข้อมูลจอ › “จอที่ยังไม่มีชื่อสถานที่” • ตอนเติม (มีฐานข้อมูลจอ) ระบบใส่ชื่อในช่องที่ยังว่างให้เอง ไม่ทับชื่อเดิม</li><li><b>จอใหม่</b> (5.5.90) จอ DGT / ID ใน Playlist ที่ยังไม่อยู่ในใบเช็คของใคร และไม่มีในฐานข้อมูลจอ — ไปที่งานโฟลเดอร์และรูป › จอใหม่ / ฐานข้อมูลจอ แล้วโยนใบเช็คของคนที่ดูแลจอนั้น (ใบที่เติมแล้วก็ได้) ครั้งแรกกด “บันทึกฐานข้อมูลจอของเรา” ระบบจดจอของทีมจากใบเช็คที่ใส่ไว้ ไม่ต้องรอไฟล์จากบริษัท • เติมครั้งถัดไป หนังของจอใหม่ลงให้ตั้งแต่ต้นรอบ</li><li><b>มาช้า</b> (5.5.89) หนังที่เพิ่งมีใน Playlist แต่วันเริ่มสัญญาเป็นวันที่ใบเช็คเติมไปแล้ว (เช่น ทีม Playlist ลืมใส่แล้วมาใส่ทีหลัง หรือไม่ได้เขียน “ขึ้นใหม่”) ระบบลงใต้แถบวันที่ในชื่อหนัง เช่น …_24Nov26_… ลงใต้ 24 พ.ย. ไม่ย้อนไปแถบวันเริ่มสัญญา • ชื่อไม่มีวันที่ หรือวันที่ในชื่อก่อนวันเริ่มสัญญา / หลังวันที่เติม → ลงใต้แถบวันที่เติม • ครึ่งเดือนหลัง ชื่อที่เป็นวันที่ 1–15 ลงใต้แถบ 16 • งาน Freeze Screen ลงตามวันเริ่มเหมือนเดิม • วงเล็บท้ายชื่อบอกว่าลงใต้วันไหน ไม่ต้องแก้</li><li><b>กันตกหล่น</b> (4.2.1) หนังที่มีใน Playlist แต่ยังไม่เคยลงใบเช็คของจอนี้ และวันนี้ไม่ได้ “ขึ้นใหม่” ระบบจึงไม่เพิ่มให้ (วงเล็บบอกวันเริ่มในไฟล์) ดูว่าลืมลงไปหรือเปล่า ถ้าต้องมี ลงเองในใบเช็ค หรือเปิด “ลงหนังที่ยังไม่เคยลงให้เอง” ในขั้นที่ 3 (4.5) ระบบจะลงให้ใต้แถบวันที่ที่เติม • ส่วน “ขึ้นซ้ำ / ต่อสัญญา ใช้แถวเดิม” อยู่ในสรุปของชีต เป็นข้อมูลเฉย ๆ ไม่ต้องแก้</li>
 <li><b>ไม่ใส่ตามหมายเหตุ / จำนวนครั้ง = 0</b> บอกหนังที่ระบบตั้งใจไม่ใส่ ดูว่าตรงกับ Playlist • งาน Freeze Screen (จำนวนครั้ง = 0) ติ๊กให้ใส่ได้ที่ขั้นที่ 3 ในการตั้งค่า</li>
 <li><b>ยังไม่ใส่ เพราะวันเริ่มในไฟล์ยังไม่ถึง</b> หนังที่เริ่มหลังวันที่ทำงาน ระบบจะใส่ให้เองเมื่อถึงวันเริ่ม</li>
 
@@ -17474,7 +17719,7 @@ const TOURS = {
     {
       t: 'plnext',
       h: 'ขั้นนี้ไม่บังคับ',
-      p: 'ถ้า Playlist ถูกต้องแล้ว กด “ไปเติมใบเช็ครูป” ได้เลย ถ้าแก้ไว้และจะเก็บไว้ใช้ต่อ กด “บันทึกโปรเจกต์” ในขั้นที่ 1',
+      p: 'ถ้า Playlist ถูกต้องแล้ว กด “ไปเติมใบเช็ครูป” ได้เลย ถ้าแก้ไว้และจะเก็บไว้ใช้ต่อ กด “บันทึกโปรเจกต์” ในหน้า “จัดการไฟล์ Playlist”',
     },
   ],
   ed: [
@@ -17505,7 +17750,7 @@ const TOURS = {
     {
       t: 'settings',
       h: 'วันที่และรอบ',
-      p: 'ปกติเว้นว่างไว้ ระบบใช้วันที่จากชื่อไฟล์ Playlist ถ้าพิมพ์เอง ระบบจะบอกวันที่ที่อ่านได้ใต้ช่อง ดูว่ารอบถูกต้อง เปิด “จัดรูปแบบตามใบเช็คจริง” ไว้เสมอ และเลือกสีแถบวันที่ได้ (ปกติใช้ “ตามชีต”) ตัวเลือกเพิ่มเติมทุกตัวมีคำอธิบายใต้ตัวเลือก',
+      p: 'ปกติเว้นว่างไว้ ระบบใช้วันที่จากชื่อไฟล์ Playlist ถ้าพิมพ์เอง ระบบจะบอกวันที่ที่อ่านได้ใต้ช่อง ดูว่ารอบถูกต้อง เปิด “เติมแบบที่ทีมทำมือ” ไว้เสมอ และเลือกสีแถบวันที่ได้ (ปกติใช้ “ตามชีต”) ตัวเลือกเพิ่มเติมทุกตัวมีคำอธิบายใต้ตัวเลือก',
     },
     { t: 'fill', h: 'กดเติม', p: 'ระบบเติมทุกไฟล์ในครั้งเดียว ใช้เวลาไม่กี่วินาที แล้วพาไปหน้าผลการเติม' },
   ],
@@ -17788,13 +18033,15 @@ function logTick() {
         `เสร็จ ${f} ไฟล์ · ${n.toLocaleString()} จอ${S.L.sec != null ? ' · ' + S.L.sec + ' วินาที' : ''}`,
         'ok',
       );
-      add('พบ', w ? `ต้องแก้ ${w} รายการ` : 'ไม่มีเรื่องต้องแก้', w ? 'wr' : 'ok');
+      add('พบ', w ? `ต้องตรวจ ${w} รายการ` : 'ไม่มีเรื่องต้องตรวจ', w ? 'wr' : 'ok');
     }
     if (S.sv && !P.sv) add('บันทึก', 'ใบเช็คที่เติมแล้ว', 'ok');
     LOGS = S;
   } catch (_) {}
 }
 function view() {
+  if (tab === 'home') tab = 'fl';
+  else if (tab === 'tl') tab = 'pl';
   logTick();
   const ae = document.activeElement,
     fk = focusKey(ae);
@@ -17808,7 +18055,11 @@ function view() {
     tbs = tb ? [tb.scrollTop, tb.scrollLeft] : null;
   $('#hnav').innerHTML = vNav();
   $('#sect').innerHTML = vSect();
-  $('#side').innerHTML = vSide();
+  $('#side').innerHTML = tab === 'tools' ? vSide() : '';
+  {
+    const sh = $('.shell');
+    if (sh) sh.classList.toggle('b5w', tab !== 'tools');
+  }
   $('#steps').innerHTML = vSteps();
   $('#steps').style.display = tab === 'tools' ? 'none' : '';
   $('#ver').textContent = VERTXT;
@@ -18700,10 +18951,10 @@ function findRes(q) {
     );
   const P = [
     ['home', 'หน้าหลัก', IC.homeI],
-    ['dat', 'ใส่ Playlist (ขั้นที่ 1)', IC.up],
+    ['dat', 'ใส่ Playlist', IC.up],
     ['pl', 'ตรวจ / แก้ไข Playlist (ขั้นที่ 2)', IC.editI],
-    ['fl', 'เติมใบเช็ครูป (ขั้นที่ 3)', IC.fillI],
-    ['res', 'ผลการเติม (ขั้นที่ 4)', IC.resI],
+    ['fl', 'เติมใบเช็ค', IC.fillI],
+    ['res', 'ผลการเติม', IC.resI],
   ].filter(p => p[0] !== 'res' || last);
   const T = [
     ['pic', 'สร้างโฟลเดอร์แยกรูป'],
@@ -18716,7 +18967,7 @@ function findRes(q) {
   T.filter(p => m(p[1])).forEach(([k, t]) => it('x:' + k, IC.folder, t, 'งานโฟลเดอร์และรูป'));
   if (!q) return out.join('');
   C.forEach(f => {
-    if (m(f.name)) it('t:fl', IC.clip, esc(f.name), 'ใบเช็ครูป · ขั้นที่ 3');
+    if (m(f.name)) it('t:fl', IC.clip, esc(f.name), 'ใบเช็ครูป · หน้าเติมใบเช็ค');
   });
   const CM = new Map();
   for (const f of C)
@@ -18787,6 +19038,11 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const b = document.querySelector('#fres .fr');
     if (b) b.click();
+    return;
+  }
+  if (e.key === 'Escape' && B5SET && !TOUR) {
+    B5SET = false;
+    view();
     return;
   }
   if (e.key === 'Escape') {
@@ -19097,7 +19353,7 @@ async function addAny(kind, files) {
     if (mv2.length) {
       const nm = new Set(mv2.map(f => f.name));
       PLX = PLX.filter(x => !nm.has(x.f));
-      await addChecks(mv2, `${mv2.length} ไฟล์เป็นใบเช็ครูป ใส่ไว้ในขั้นที่ 3 ให้แล้ว`);
+      await addChecks(mv2, `${mv2.length} ไฟล์เป็นใบเช็ครูป ใส่ไว้ในหน้าเติมใบเช็คให้แล้ว`);
     }
     FOCUSSEL = '[data-dz="pl"]';
     view();
@@ -19105,7 +19361,7 @@ async function addAny(kind, files) {
   if (ck.length)
     await addChecks(
       ck,
-      kind !== 'ck' ? `ไฟล์ .xlsm ${ck.length} ไฟล์เป็นใบเช็ครูป ใส่ไว้ในขั้นที่ 3 ให้แล้ว` : '',
+      kind !== 'ck' ? `ไฟล์ .xlsm ${ck.length} ไฟล์เป็นใบเช็ครูป ใส่ไว้ในหน้าเติมใบเช็คให้แล้ว` : '',
     );
 }
 async function addChecks(ck, msg) {
@@ -19182,7 +19438,7 @@ async function fillRun(list, o, L, out, bt) {
           if (A.buf !== f.buf) g = { ...f, buf: A.buf };
         } catch (e) {
           A = { err: 1, moves: [], notes: [], relabeled: [], sorted: [], ana: 0 };
-        } /* จัดจอเข้าชีตตามแพค (4.1) ก่อนเติม • 5.5.50: r10 = ชีตที่รหัสจออยู่แถว 10 ก็จัดด้วย (เดิมข้ามเงียบ ๆ จอ Spare ที่ Playlist ย้ายไป CITY / 40 Red จึงค้างชีต Spare) */
+        } /* จอย้ายแพค ย้ายชีตให้ (4.1) ก่อนเติม • 5.5.50: r10 = ชีตที่รหัสจออยู่แถว 10 ก็จัดด้วย (เดิมข้ามเงียบ ๆ จอ Spare ที่ Playlist ย้ายไป CITY / 40 Red จึงค้างชีต Spare) */
       try {
         r = await fillWb(g, on, metro, fo);
       } catch (e) {
@@ -19402,7 +19658,7 @@ async function fillDays(G, list) {
   L.push(
     '',
     `สรุปรวม ${D.length} วัน (${rngTxt(D)})`,
-    `  เติมแล้ว ${res.filter(r => r.blob).length} จาก ${list.length} ไฟล์ • ควรตรวจ ${A.filter(isWarn).length} รายการ (ต้องแก้ ${A.filter(isMust).length} • แจ้งให้ทราบ ${A.filter(isNote).length} • เรื่องเดียวกันหลายวันนับครั้งเดียว)`,
+    `  เติมแล้ว ${res.filter(r => r.blob).length} จาก ${list.length} ไฟล์ • ควรตรวจ ${A.filter(isWarn).length} รายการ (ต้องตรวจ ${A.filter(isMust).length} • แจ้งให้ทราบ ${A.filter(isNote).length} • เรื่องเดียวกันหลายวันนับครั้งเดียว)`,
     ...dd.map(
       x =>
         `  ${thd(new Date(x.d))}: ${x.f} ไฟล์ • ${x.n.toLocaleString()} จอ • ควรตรวจ ${x.w} • ${x.sec} วินาที`,
@@ -19429,7 +19685,7 @@ async function fillDays(G, list) {
       const _b = A.filter(x => /^ตรวจ: ข้ามวันย้อนหลัง/.test(x[2])).length;
       note =
         `เติมเสร็จแล้ว ${_f} ไฟล์ ${D.length} วัน` +
-        (_w ? ` • ต้องแก้ ${_w} รายการ` : ' • ไม่มีเรื่องต้องแก้') +
+        (_w ? ` • ต้องตรวจ ${_w} รายการ` : ' • ไม่มีเรื่องต้องตรวจ') +
         (_b ? ` • ข้ามชีตที่เติมไปแล้ว ${_b} ชีต` : '');
     }
   }
@@ -19438,9 +19694,8 @@ async function fillDays(G, list) {
   cs = null;
   RO.clear();
   window.scrollTo(0, 0);
-  const fi = res.findIndex(r => r.rep.some(isMust));
-  if (fi >= 0) RO.add(fi);
-}
+  RO.clear();
+} /* 5.5.98: “ต้องตรวจ” ขึ้นเป็นกลุ่มด้านบนแล้ว รายละเอียดทีละไฟล์ปิดไว้ก่อน */
 const ACT = {
   fb: () => {
     FBK = !FBK;
@@ -19847,7 +20102,14 @@ const ACT = {
     fm = k;
   },
   open: k => {
-    if (DB[+k]) cs = +k;
+    if (DB[+k]) {
+      cs = +k;
+      if (innerWidth < 860)
+        setTimeout(() => {
+          const d = $('.b5dt');
+          if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+    }
   },
   back: () => {
     cs = null;
@@ -21674,6 +21936,28 @@ const ACT = {
     cs = null;
     window.scrollTo(0, 0);
   },
+  b5set: () => {
+    B5SET = !B5SET;
+    if (B5SET)
+      setTimeout(() => {
+        const e = $('.b5dwp .ib');
+        if (e) e.focus({ preventScroll: true });
+      }, 40);
+  },
+  b5dt: () => {
+    B5DT = !B5DT;
+  },
+  b5col: () => {
+    B5COL = !B5COL;
+  } /* 5.5.98 */,
+  b5fold: async () => {
+    await ACT.tools();
+    if (B5TK.includes(TOOLV)) TOOLV = 'pic';
+  },
+  b5tool: async () => {
+    await ACT.tools();
+    if (!B5TK.includes(TOOLV)) ACT.toolv('blank');
+  },
   tooltop: () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },
@@ -22226,7 +22510,7 @@ const ACT = {
           );
           note =
             `เติมเสร็จแล้ว ${_f} ไฟล์` +
-            (_w ? ` • ต้องแก้ ${_w} รายการ` : ' • ไม่มีเรื่องต้องแก้') +
+            (_w ? ` • ต้องตรวจ ${_w} รายการ` : ' • ไม่มีเรื่องต้องตรวจ') +
             (_b ? ` • ข้ามชีตที่เติมไปแล้ว ${_b} ชีต` : '');
         }
       }
@@ -22235,9 +22519,9 @@ const ACT = {
       cs = null;
       RO.clear();
       window.scrollTo(0, 0);
-      const fi = res.findIndex(r => r.rep.some(isMust));
-      if (fi >= 0) RO.add(fi);
+      RO.clear();
     } finally {
+      /* 5.5.98: “ต้องตรวจ” ขึ้นเป็นกลุ่มด้านบนแล้ว รายละเอียดทีละไฟล์ปิดไว้ก่อน */
       FILLING = false;
       BUSY = null;
       $('.wrap').inert = false;
@@ -22532,7 +22816,7 @@ document.addEventListener('drop', e => {
   let k = z
     ? z.dataset.dz
     : tab === 'fl'
-      ? 'ck'
+      ? 'any'
       : tab === 'dat'
         ? 'pl'
         : tab === 'tools'
@@ -22543,7 +22827,7 @@ document.addEventListener('drop', e => {
   if (!k) {
     if (fs.every(f => /\.json$/i.test(f.name))) k = 'pj';
     else {
-      say('ลากไฟล์ไปวางที่หน้าหลัก ขั้นที่ 1 (Playlist) ขั้นที่ 3 (ใบเช็ครูป) หรือหน้างานโฟลเดอร์และรูป');
+      say('ลากไฟล์ไปวางที่หน้าเติมใบเช็ค หรือหน้าโฟลเดอร์และรูป');
       return;
     }
   }
