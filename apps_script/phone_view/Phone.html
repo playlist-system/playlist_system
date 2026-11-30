@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  /* หน้ามือถือคนถ่ายรูป (5.5.88) — แบบ B: แถบหัวน้ำเงินเข้ม (สีหลักใบเช็ค) รหัสจอพื้นฟ้า (สีแถบรหัสจอในใบเช็ค)
+  /* หน้ามือถือคนถ่ายรูป (5.5.88 • ดู Playlist ของจอ 5.5.94) — แบบ B: แถบหัวน้ำเงินเข้ม (สีหลักใบเช็ค) รหัสจอพื้นฟ้า (สีแถบรหัสจอในใบเช็ค)
      ตามหลัก Arc UI: ตัวอักษร 400 / 500 • ขนาด 12 13 15 17 22 28 34 • มุมโค้ง 14 / 20 / 24 • สีใช้เฉพาะที่มีความหมาย
      โหมดกลางแดด (ปุ่มรูปพระอาทิตย์): พื้นขาวล้วน ตัวดำ เส้นเข้ม ตัวใหญ่ขึ้น — จำไว้ในเครื่อง */
   :root {
@@ -118,6 +118,37 @@
   .note { margin: 16px; padding: 20px; background: var(--sf); border: var(--bw) solid var(--ln); border-radius: 24px; color: var(--tx2); }
   .note b { display: block; font-size: 17px; font-weight: 500; color: var(--fg); margin-bottom: 4px; }
   .busy { opacity: .5; pointer-events: none; }
+
+  /* ดู Playlist ของจอ: ไฮไลท์หนังที่ยังไม่ถ่าย */
+  :root { --hl: #FFEC99; --hlb: #D9A400; --hlt: #5C4300; }
+  @media (prefers-color-scheme: dark) { :root:not([data-sun]) { --hl: #3D3313; --hlb: #F0C437; --hlt: #F6D774; } }
+  :root[data-sun] { --hl: #FFE45C; --hlb: #000000; --hlt: #000000; }
+  .plgo { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 0 16px; padding: 14px 14px 14px 16px; background: var(--sf); border: var(--bw) solid var(--ln); border-radius: 20px; }
+  .plgo .m { flex: 1; min-width: 0; }
+  .plgo b { display: block; font-size: var(--fs); font-weight: 500; }
+  .plgo small { display: block; font-size: 13px; color: var(--tx2); margin-top: 2px; }
+  .plgo .sw { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--hl); box-shadow: inset 0 0 0 var(--bw) var(--hlb); display: flex; align-items: center; justify-content: center; color: var(--hlt); font-size: 13px; font-weight: 500; }
+  .pls { margin: 0 16px; background: var(--sf); border: var(--bw) solid var(--ln); border-radius: 20px; overflow: hidden; }
+  .pls h3 { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 500; color: var(--tx2); padding: 12px 16px 10px; background: var(--muted); }
+  .pls h3 span { font-weight: 400; }
+  .pr { display: flex; gap: 10px; padding: 11px 16px 11px 12px; border-top: var(--bw) solid var(--ln); }
+  .pls h3 + .pr { border-top: 0; }
+  .pr .no { flex: none; width: 26px; text-align: right; font-size: 13px; color: var(--mu); padding-top: 1px; }
+  .pr .m { flex: 1; min-width: 0; }
+  .pr .fn { display: block; }
+  .pr .meta { display: block; font-size: 12px; color: var(--mu); margin-top: 2px; }
+  .pr .nt { display: block; font-size: 12px; color: var(--tx2); margin-top: 2px; overflow-wrap: anywhere; }
+  .pr.hl { background: var(--hl); box-shadow: inset 4px 0 0 var(--hlb); }
+  .pr.hl .no, .pr.hl .meta { color: var(--hlt); }
+  .pr .tag { align-self: flex-start; }
+  .pr.hl .tag { color: var(--hlt); background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px var(--hlb); }
+  @media (prefers-color-scheme: dark) { :root:not([data-sun]) .pr.hl .tag { background: rgba(0,0,0,.25); } }
+  .pr.off .fn { color: var(--tx2); }
+  .nf { padding: 12px 16px 14px; font-size: 13px; color: var(--tx2); border-top: var(--bw) solid var(--ln); }
+  .dock { position: sticky; bottom: 12px; margin: 0 16px; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; background: var(--navy); color: var(--on-navy); border-radius: 18px; box-shadow: 0 6px 20px rgba(11,39,102,.28); }
+  .dock span { flex: 1; font-size: 13px; color: var(--on-navy2); }
+  .dock span b { color: var(--on-navy); font-weight: 500; font-size: 15px; }
+  .dock button { height: 40px; padding: 0 14px; border-radius: 12px; background: var(--cyan); color: #0B2766; font-size: 15px; font-weight: 500; }
 </style>
 </head>
 <body>
@@ -229,9 +260,62 @@ function vScreen() {
     '<button data-t="gone" aria-pressed="' + (ST.tab === 'gone') + '">ออกแล้ว<em class="num">' + fmt(x.g.length) + '</em></button></div>' +
     '<label class="search">' + ICON.search + '<input id="q" type="search" placeholder="ค้นหาชื่อหนัง" aria-label="ค้นหาชื่อหนัง" autocomplete="off" value="' + esc(ST.q) + '">' +
     '<button class="clr" data-a="clr" aria-label="ล้างคำค้น"' + (ST.q ? '' : ' hidden') + '>' + ICON.x + '</button></label></div>';
+  if (plOf(x)) { var m0 = plMap(x); h = h.replace('<div class="ctl">', '<button class="plgo" data-a="pl"><span class="sw num" aria-hidden="true">' + fmt(m0.hit + m0.nf.length) + '</span><span class="m"><b>ดู Playlist ของจอนี้</b><small>ไฮไลท์สีเหลือง = ยังไม่ถ่าย</small></span>' + ICON.chev + '</button><div class="ctl">'); }
   h += '<div id="films">' + filmRows() + '</div>';
   var tip = { todo: 'ใกล้ออกอยู่บน', done: '', gone: 'หนังที่วันที่ออกผ่านไปแล้ว ไม่นับใน % • ออกล่าสุดอยู่บน' }[ST.tab];
   return h + (tip ? '<p class="foot2">' + tip + '</p>' : '');
+}
+
+// 5.5.94: Playlist ของจอ (PHOTO CHECK STUDIO ส่งมาพร้อมใบเช็ค) — data.pls[k] = {d: วันที่ Playlist, r: [ชื่อ, วินาที, ครั้ง, วันเริ่ม, วันสิ้นสุด, หมายเหตุ, ถอด, ชื่อในใบเช็ค]}
+// เรื่องที่ยังไม่ถ่าย (แถบ “ยังไม่ถ่าย” ของจอ) ไฮไลท์สีเหลืองในลำดับเดียวกับ Playlist • ชื่อที่หาใน Playlist ไม่เจอ แยกไว้ท้ายรายการ
+var EN_MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function plOf(x) { var P = B.data && B.data.pls, k = x && x.c && x.c.k; return P && k && P[k] && P[k].r && P[k].r.length ? P[k] : null; }
+function fk(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function pd(s) { var m = String(s || '').match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2})$/); return m && EN_MON[m[2].toLowerCase()] != null ? { d: +m[1], m: EN_MON[m[2].toLowerCase()], y: +m[3] } : null; }
+function span(a, b, y0) {
+  var A = pd(a), Z = pd(b); if (!A && !Z) return '';
+  var yy = function (q) { return q.y !== y0 ? ' ' + (q.y + 43) : ''; };
+  if (A && Z && A.m === Z.m && A.y === Z.y) return A.d + '–' + Z.d + ' ' + TH_MON[Z.m] + yy(Z);
+  return (A ? A.d + ' ' + TH_MON[A.m] + yy(A) : '') + '–' + (Z ? Z.d + ' ' + TH_MON[Z.m] + yy(Z) : '');
+}
+function plMap(x) {
+  var todo = {}, seen = {}, hit = 0;
+  x.t.forEach(function (r) { todo[fk(r[0])] = r[0]; });
+  var rows = plOf(x).r.map(function (r, i) { var k = fk(r[7] || r[0]), h = !!todo[k]; if (h && !seen[k]) { seen[k] = 1; hit++; } return { r: r, i: i, h: h }; });
+  var nf = x.t.filter(function (r) { return !seen[fk(r[0])] && !/^#/.test(String(r[0]).trim()); }).map(function (r) { return r[0]; });   // แถว # (รายการประจำจอ) ไม่ใช่โฆษณา
+  return { rows: rows, nf: nf, hit: hit };
+}
+function plRow(o, n, y0) {
+  var r = o.r, meta = [r[1] ? r[1] + ' วิ' : '', r[2] ? r[2] + ' ครั้ง' : '', span(r[3], r[4], y0)].filter(Boolean).join(' • ');
+  return '<div class="pr' + (o.h ? ' hl' : '') + (r[6] ? ' off' : '') + '"><span class="no num">' + n + '</span><span class="m"><span class="fn">' + esc(r[0]) + '</span>' +
+    (meta ? '<span class="meta num">' + esc(meta) + '</span>' : '') + (r[5] ? '<span class="nt">' + esc(r[5]) + '</span>' : '') + '</span>' + (o.h ? '<em class="tag">ยังไม่ถ่าย</em>' : '') + '</div>';
+}
+function vPl() {
+  var x = ST.scr[ST.si], c = x.c, M = plMap(x), only = ST.pf === 'todo', pd0 = plOf(x).d, d0 = pd0 ? new Date(pd0 + 7 * 3600e3) : null, y0 = d0 ? d0.getUTCFullYear() % 100 : 26;
+  var on = M.rows.filter(function (o) { return !o.r[6]; }), off = M.rows.filter(function (o) { return o.r[6]; }), miss = M.hit + M.nf.length;
+  var h = '<section class="hero scr"><div class="bar1"><button class="back" data-a="scr">' + ICON.back + esc(c.c) + '</button>' + sunBtn() + '</div>' +
+    '<div class="id"><span class="code">' + esc(c.c) + '</span>' + chip(c.y) + '</div><p class="nm">Playlist ของจอนี้</p>' +
+    '<p class="pk">' + (d0 ? 'Playlist วันที่ ' + d0.getUTCDate() + ' ' + TH_MON[d0.getUTCMonth()] + ' ' + (d0.getUTCFullYear() + 543) + ' • ' : '') + 'ออน ' + fmt(on.length) + (off.length ? ' • ถอด ' + fmt(off.length) : '') + ' เรื่อง</p>' +
+    '<div class="prog"><div class="t"><span>ยังไม่ถ่าย <b class="num">' + fmt(miss) + '</b> เรื่อง — ไฮไลท์สีเหลือง</span></div></div></section>';
+  h += '<div class="ctl"><div class="seg" role="group" aria-label="แสดง">' +
+    '<button data-f="all" aria-pressed="' + !only + '">ทั้งหมด<em class="num">' + fmt(M.rows.length) + '</em></button>' +
+    '<button data-f="todo" aria-pressed="' + only + '">เฉพาะที่ยังไม่ถ่าย<em class="num">' + fmt(miss) + '</em></button></div></div>';
+  var sec = function (title, sub, L) {
+    var R = L.filter(function (o) { return !only || o.h; }); if (!R.length) return '';
+    return '<section class="pls"><h3>' + title + '<span>' + sub + '</span></h3>' + R.map(function (o) { return plRow(o, o.i + 1, y0); }).join('') + '</section>';
+  };
+  h += sec('รายการออน', 'ตามลำดับใน Playlist', on);
+  h += sec('รายการถอด', 'Playlist บอกว่าถอดแล้ว', off);
+  if (M.nf.length) h += '<section class="pls"><h3>ยังไม่ถ่าย แต่ไม่พบใน Playlist<span>' + fmt(M.nf.length) + ' เรื่อง</span></h3>' +
+    M.nf.map(function (n) { return '<div class="pr hl"><span class="no">–</span><span class="m"><span class="fn">' + esc(n) + '</span></span><em class="tag">ยังไม่ถ่าย</em></div>'; }).join('') +
+    '<p class="nf">ชื่อในใบเช็คไม่ตรงกับ Playlist วันนี้ — ตรวจชื่อหนังในใบเช็ค</p></section>';
+  if (miss) h += '<div class="dock"><span>ยังไม่ถ่าย <b class="num">' + fmt(miss) + '</b> เรื่อง</span><button data-a="next">ตัวถัดไป</button></div>';
+  return h;
+}
+function nextHl() {
+  var L = app.querySelectorAll('.pr.hl'), y = window.scrollY + 140;
+  for (var i = 0; i < L.length; i++) { var t = L[i].getBoundingClientRect().top + window.scrollY; if (t > y) { window.scrollTo({ top: t - 120, behavior: 'smooth' }); return; } }
+  if (L.length) window.scrollTo({ top: L[0].getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
 }
 
 function render() {
@@ -239,7 +323,7 @@ function render() {
   if (B.err) h = vNote('เปิดหน้ามือถือไม่ได้', '<p>' + esc(B.err) + '</p>');
   else if (!B.names || !B.names.length) h = vNote('ยังไม่มีใบเช็คที่เปิดดูได้', '<p>อีเมล ' + esc(B.me || '(ไม่ทราบ)') + ' ยังไม่มีชื่อในแท็บ “ผู้ใช้และสิทธิ์” — ให้ผู้ดูแลใส่อีเมลนี้ที่ใบเช็คของคุณ แล้วเปิดลิงก์นี้อีกครั้ง</p>');
   else if (!B.data) h = '<section class="hero"><div class="bar1"><span></span>' + sunBtn() + '</div>' + picker() + '<header class="head"><h1>' + esc(B.cur) + '</h1></header></section>' + vNote('ยังไม่มีข้อมูล', '<p>รอส่งข้อมูลจาก PHOTO CHECK STUDIO (หน้างานโฟลเดอร์และรูป → ขั้นที่ 4 ส่งเข้าหน้ามือถือ)</p>');
-  else h = ST.view === 'scr' && ST.scr[ST.si] ? vScreen() : vHome();
+  else h = ST.view === 'pl' && ST.scr[ST.si] && plOf(ST.scr[ST.si]) ? vPl() : ST.view === 'scr' && ST.scr[ST.si] ? vScreen() : vHome();
   if (ST.err) h = vNote('โหลดไม่สำเร็จ', '<p>' + esc(ST.err) + '</p>') + h;
   app.innerHTML = h;
   app.classList.toggle('busy', ST.loading);
@@ -266,11 +350,15 @@ function loadPerson(name) {
 }
 
 app.addEventListener('click', function (e) {
-  var t = e.target.closest ? e.target.closest('[data-s],[data-a],[data-t]') : null;
+  var t = e.target.closest ? e.target.closest('[data-s],[data-a],[data-t],[data-f]') : null;
   if (!t) return;
   if (t.hasAttribute('data-s')) return openScreen(+t.getAttribute('data-s'));
   if (t.hasAttribute('data-t')) { ST.tab = t.getAttribute('data-t'); render(); return; }
+  if (t.hasAttribute('data-f')) { ST.pf = t.getAttribute('data-f'); render(); return; }
   var a = t.getAttribute('data-a');
+  if (a === 'pl') { ST.view = 'pl'; ST.pf = 'all'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'scr') { ST.view = 'scr'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'next') { nextHl(); return; }
   if (a === 'home') goHome(false);
   if (a === 'sun') { var el = document.documentElement, on = !el.hasAttribute('data-sun'); if (on) el.setAttribute('data-sun', ''); else el.removeAttribute('data-sun'); LS.set('ph-sun', on ? '1' : '0'); render(); }
   if (a === 'clr') { ST.q = ''; var q = document.getElementById('q'); q.value = ''; document.getElementById('films').innerHTML = filmRows(); t.hidden = true; q.focus(); }

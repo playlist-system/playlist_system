@@ -5527,6 +5527,7 @@ const vHelp=()=>`<div class="ov"><div class="dlg" role="dialog" aria-modal="true
 <li><b>ไม่พบจอนี้ใน Playlist</b> ยังไม่ได้ใส่ Playlist ของสื่อนั้น หรือรหัสจอไม่ตรง ใส่ Playlist ให้ครบแล้วเติมใหม่</li>
 <li><b>ใช้รายการของสื่ออื่น</b> ระบบเติมจากรายการใกล้เคียงให้ เทียบกับ Playlist อีกครั้ง (จอ Spare ที่ใช้รายการสื่ออื่น และจอ CITY ที่ใช้รายการ THE CITY เป็นเรื่องปกติ ไม่ขึ้นใน “ควรตรวจ”)</li>
 <li><b>รหัสนี้อยู่ในหลายสื่อ</b> ตั้งชื่อชีตในใบเช็คให้มี 40/80 + Blue/Red, CITY หรือ Spare แล้วเติมใหม่</li>
+<li><b>หน้ามือถือ: ดู Playlist ของจอ</b> (5.5.94) กดจอแล้วกด “ดู Playlist ของจอนี้” เห็น Playlist ของจอนั้นตามลำดับในไฟล์ เรื่องที่ยังไม่ถ่ายเป็นแถบสีเหลือง (มีปุ่ม “ตัวถัดไป” และดูเฉพาะที่ยังไม่ถ่ายได้) • ท้ายรายการบอกเรื่องที่ Playlist ถอดแล้ว และชื่อในใบเช็คที่หาใน Playlist ไม่เจอ • ต้องใส่ Playlist ไว้ตอนกดส่งเข้าหน้ามือถือ • แก้รหัสจอในหน้ามือถือที่ขึ้นเป็นตัวเลข (เช่น 46.19…) และใบ MRT ที่ทุกจอขึ้นซ้ำกัน — อ่านหัวจอได้ทุกแบบใบ</li>
 <li><b>จอใหม่ รอรายการหนัง</b> (5.5.93) ช่องจอที่ยังไม่มีหนัง และ Playlist ยังไม่มีจอนั้น (ใส่ Playlist ของแพคแล้ว ใบนี้เติมจออื่นแล้ว) ขึ้นเป็นแจ้งให้ทราบ ไม่ใช่ต้องแก้ — ไม่ต้องทำอะไร วันที่ Playlist มีจอนั้น กดเติมตามปกติ หนังลงให้เอง • อย่ากด “จอปิดถาวร”</li><li><b>ชื่อจอให้ตรงกับโฟลเดอร์</b> (5.5.92) ใส่จอใหม่ใช้ชื่อสถานที่และ Format จากชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) • Format จาก Playlist แปลงเป็นแบบโฟลเดอร์ (_43 → 43) • การ์ด “ชื่อจอในใบเช็ค” › “ไม่ตรงกับชื่อโฟลเดอร์จอ” ติ๊กแล้วกด “แก้ให้ตรงโฟลเดอร์”</li><li><b>ชื่อสถานที่ของจอ</b> (5.5.91) ระบบหาชื่อจาก Playlist → ฐานข้อมูลจอ → ชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) → พิมพ์เอง • จอที่ช่องสถานที่ยังว่าง ใส่ได้ที่ จอใหม่ / ฐานข้อมูลจอ › “จอที่ยังไม่มีชื่อสถานที่” • ตอนเติม (มีฐานข้อมูลจอ) ระบบใส่ชื่อในช่องที่ยังว่างให้เอง ไม่ทับชื่อเดิม</li><li><b>จอใหม่</b> (5.5.90) จอ DGT / ID ใน Playlist ที่ยังไม่อยู่ในใบเช็คของใคร และไม่มีในฐานข้อมูลจอ — ไปที่งานโฟลเดอร์และรูป › จอใหม่ / ฐานข้อมูลจอ แล้วโยนใบเช็คของคนที่ดูแลจอนั้น (ใบที่เติมแล้วก็ได้) ครั้งแรกกด “บันทึกฐานข้อมูลจอของเรา” ระบบจดจอของทีมจากใบเช็คที่ใส่ไว้ ไม่ต้องรอไฟล์จากบริษัท • เติมครั้งถัดไป หนังของจอใหม่ลงให้ตั้งแต่ต้นรอบ</li><li><b>มาช้า</b> (5.5.89) หนังที่เพิ่งมีใน Playlist แต่วันเริ่มสัญญาเป็นวันที่ใบเช็คเติมไปแล้ว (เช่น ทีม Playlist ลืมใส่แล้วมาใส่ทีหลัง หรือไม่ได้เขียน “ขึ้นใหม่”) ระบบลงใต้แถบวันที่ในชื่อหนัง เช่น …_24Nov26_… ลงใต้ 24 พ.ย. ไม่ย้อนไปแถบวันเริ่มสัญญา • ชื่อไม่มีวันที่ หรือวันที่ในชื่อก่อนวันเริ่มสัญญา / หลังวันที่เติม → ลงใต้แถบวันที่เติม • ครึ่งเดือนหลัง ชื่อที่เป็นวันที่ 1–15 ลงใต้แถบ 16 • งาน Freeze Screen ลงตามวันเริ่มเหมือนเดิม • วงเล็บท้ายชื่อบอกว่าลงใต้วันไหน ไม่ต้องแก้</li><li><b>กันตกหล่น</b> (4.2.1) หนังที่มีใน Playlist แต่ยังไม่เคยลงใบเช็คของจอนี้ และวันนี้ไม่ได้ “ขึ้นใหม่” ระบบจึงไม่เพิ่มให้ (วงเล็บบอกวันเริ่มในไฟล์) ดูว่าลืมลงไปหรือเปล่า ถ้าต้องมี ลงเองในใบเช็ค หรือเปิด “เพิ่มหนังกันตกหล่นให้เอง” ในขั้นที่ 3 (4.5) ระบบจะลงให้ใต้แถบวันที่ที่เติม • ส่วน “ขึ้นซ้ำ / ต่อสัญญา ใช้แถวเดิม” อยู่ในสรุปของชีต เป็นข้อมูลเฉย ๆ ไม่ต้องแก้</li>
 <li><b>ไม่ใส่ตามหมายเหตุ / จำนวนครั้ง = 0</b> บอกหนังที่ระบบตั้งใจไม่ใส่ ดูว่าตรงกับ Playlist • งาน Freeze Screen (จำนวนครั้ง = 0) ติ๊กให้ใส่ได้ที่ขั้นที่ 3 ในการตั้งค่า</li>
 <li><b>ยังไม่ใส่ เพราะวันเริ่มในไฟล์ยังไม่ถึง</b> หนังที่เริ่มหลังวันที่ทำงาน ระบบจะใส่ให้เองเมื่อถึงวันเริ่ม</li>
@@ -5703,16 +5704,46 @@ const mrtCard=()=>{const fs=mrtFiles();if(!fs.length)return'';const u=mrtUrl(),m
    บล็อกที่หลายจอใช้รายชื่อเดียวกัน (BKJ / Metro / MRT) แยกจอละรายการตามคอลัมน์ • ชื่อคน = ชื่อไฟล์ใบเช็ค • เว็บแอปให้แต่ละคนเห็นเฉพาะของตัวเอง */
 let PHW=null,PHSET=false,PHD=null,PHS=null; /* PHW = {w, t, stage: open / send, iv, snap} • PHD = ผลส่งล่าสุด {sig, at, people, screens, noMail | err} • PHS = ข้อมูลภาพตัวอย่าง {sig, snap} */
 const phUrl=()=>store.get('ps_phurl')||'',phFiles=()=>TC;
+/* 5.5.94: หน้ามือถือ — ระบุจอจากหัวคอลัมน์ได้ทุกแบบใบ: ไม่เอาตัวเลขในแถวผลวิเคราะห์ (เช่น 46.19 = %) มาเป็นรหัสจอ • รหัสจอแถว 9–13 แล้ว Format / สถานที่ในแถวถัดลงไป (บางแบบเว้น 1 แถว)
+   MRT / The 20 / Air Traveller / Gateway X / Rama9: ชื่อจอแถว 14 (แถว 11 ของ MRT = ชื่อคนดูแล ไม่ใช่ชื่อจอ) • BKJ / Metro: เลขจอหัวคอลัมน์ */
+const PHFMT=/^\(.*\)$|^(?:AT\s*)?\d{1,2}\s*[-:x]\s*\d{1,2}$/i,PHERR=/^#(DIV|N\/A|VALUE|REF|NAME|NUM|NULL)/i;
+function phId(ws,sn,P,c,j){const L=n2col(c),g=r=>{const q=ws[L+r];if(!q||q.t==='n'||q.t==='e'||typeof q.v==='number')return'';const t=pzT(q.v);return PHERR.test(t)?'':t},X=P.px||{},nm=(v,ex)=>{const t=pzT(v),m=t.match(/^(\d{1,3}(?:-\d+)?)[_\s]+(.+)$/);return m?{c:m[1],y:'',l:m[2]+(ex?' '+ex:'')}:{c:t||'—',y:'',l:ex||''}};
+ const fk=fxKind({...P,sn});
+ if(fk==='mrt')return nm((X.r14||[])[j]);
+ if(fk==='gwx'){const z=pzT((X.r14||[])[j]);return nm((X.r11||[])[j],z?'@ '+z:'')}
+ if(fk==='the20')return nm((X.r14||[])[0],pzT(X.l11));
+ if(fk==='air'){const t=pzT((X.r14||[])[0]).replace(/^Air\s*Traveller\s*Series\s*/i,'');return{c:t.replace(/[()]/g,'').trim()||'Air Traveller',y:'',l:'Air Traveller Series'}}
+ if(fk==='r9')return{c:'Rama9 Connect',y:'',l:pzT(X.l11)};
+ for(let r=9;r<=13;r++){const t=g(r),cd=t&&codeOf(t);if(!cd)continue;let y='',l='';
+  const B=[];for(let k=r+1;k<=Math.min(r+3,15);k++){const u=g(k);if(u&&!codeOf(u))B.push(u)}
+  if(B.length>1&&PHFMT.test(B[1])&&!PHFMT.test(B[0]))B.splice(0,2,B[1],B[0]); /* สถานที่อยู่บน Format อยู่ล่าง */
+  if(B.length>1){y=B[0];l=B[1]}else if(B.length&&PHFMT.test(B[0]))y=B[0];else l=B[0]||''; /* 2 ช่อง = Format แล้วสถานที่ (เช่น VP37 / แยก…) • ช่องเดียว = สถานที่ ถ้าไม่ใช่ Format */
+  return{c:cd,y:y.replace(/^\(+|\)+$/g,'').trim(),l}}
+ if(P.jam||P.metro){const n=scrNum(g(10)||g(11));if(n!=null){let l='';for(let r=10;r<=14&&!l;r++){const u=g(r);if(u&&scrNum(u)==null&&!codeOf(u))l=u}return{c:P.jam?'BKJ'+P.jam+'_'+p2(n):'METRO_'+p2(n),y:'',l}}}
+ const T=[];for(let r=9;r<=14;r++){const u=g(r);if(u&&!T.includes(u))T.push(u)}
+ return T.length?{c:T[0],y:'',l:T[1]||''}:null}
+/* Playlist ของจอ (ส่งไปพร้อมใบเช็ค ให้หน้ามือถือไฮไลท์เรื่องที่ยังไม่ถ่าย) — จับคู่จอแบบเดียวกับตอนเติม: รหัส + สื่อจากชื่อชีต / BKJ / Metro / ชื่อจอ (MRT ฯลฯ) */
+function phPl(ws,sn,P,cn){if(!DB.length)return null;const media=mediaOf(sn),code=codeOf(P.raw)||'';
+ try{if(code){const md=media||(avRowOf(ws)===10?mediaOf(cl((ws[n2col(cn-1)+'11']||{}).v)):null),nk=c=>String(c).replace(/-/g,'').toUpperCase();
+   let s=md&&DB.find(x=>x.m===md&&x.c===code);if(!s&&md){const h=DB.filter(x=>x.m===md&&nk(x.c)===nk(code));if(h.length===1)s=h[0]}
+   if(!s&&md==='CITY')s=DB.find(x=>x.m==='CITY'&&x.c==='THE CITY');if(!s){const h=DB.filter(x=>x.c===code);if(h.length===1)s=h[0]}return s||null}
+  const U=String(sn).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(/METRO/.test(U))return DB.find(x=>x.m==='MetroLED')||null;
+  if(!media){const jm=U.match(/(?:JAMS?|BKJ)([12])([AB])?/);if(jm)return DB.find(x=>x.m==='Bangkok Jams'&&x.c===(jm[1]==='1'?'BKJ1 ALL':'BKJ2-'+(jm[2]||'A')))||null}
+  if(media)return null;const r10=avRowOf(ws)===10,lc=n2col(cn-1),label=r10?lab10(ws,sn,cn):cl((ws[lc+'10']||{}).v),cd=(cl((ws[n2col(cn)+'11']||{}).v)+cl((ws[n2col(cn)+'12']||{}).v))||cl((ws[n2col(cn)+'10']||{}).v)||cl((ws[n2col(cn)+'13']||{}).v);
+  return(r10&&screen10(ws,sn,cn))||namedScreen(label,cd,sn)||null}catch(_){return null}}
+const phRows=s=>{const jam=s.m==='Bangkok Jams';return(s.rows||[]).filter(r=>r.ad&&!JUNK.test(String(r.ad).trim())&&!codeOf(r.ad)).slice(0,400).map(r=>{const a=String(r.ad).trim(),w=(jam?a.replace(/^BKJ[12]?_/i,''):a).replace(/\s*\((?:O\/A|ออน)[^)]*\)\s*$/i,''); /* ชื่อที่ระบบเขียนลงใบเช็ค (แบบเดียวกับ chkRows) ใช้จับคู่ไฮไลท์ */
+ return[a,+r.len||0,+r.cnt||0,String(r.s||'').slice(0,20),String(r.e||'').slice(0,20),String(r.note||'').slice(0,200),r.off?1:0,...(w!==a?[w]:[])]})};
 async function phSnap(fs){const people=[];
- for(const r of fs){let X;try{X=await chkRead({name:r.name,buf:r.buf?r.buf.slice(0):r.blob.buffer.slice(r.blob.byteOffset,r.blob.byteOffset+r.blob.byteLength)})}catch(_){continue}const screens=[];
-  for(const x of X.sheets){const ws=x.ws,v=(c,rw)=>{const q=ws[c+rw];return q?cl(q.v):''},crow=x.blocks.some(b=>b.cs.some(c=>v(n2col(c),10)))?10:11;
-   for(const b of x.blocks){const its=b.items.filter(i=>i[2]>=21);
-    for(const c of b.cs){const L=n2col(c),code=v(L,crow);if(!code&&!its.length)continue;const r1=v(L,crow+1),r2=v(L,crow+2);
-     let typ='',loc=r1;if(crow===11&&r2){typ=r1.replace(/^\((.*)\)$/,'$1').trim();loc=r2} /* รหัสแถว 11: แถว 12 = TYPE จอ เช่น (4-3) (16-9) AT 4-3 • แถว 13 = ชื่อจอ (แถว 13 ว่าง → แถว 12 เป็นชื่อจอ) • รหัสแถว 10 (BKJ / Metro): แถว 11 = ชื่อจอ ไม่มี TYPE */
+ for(const r of fs){let X;try{X=await chkRead({name:r.name,buf:r.buf?r.buf.slice(0):r.blob.buffer.slice(r.blob.byteOffset,r.blob.byteOffset+r.blob.byteLength)})}catch(_){continue}const screens=[],pls={};
+  for(const x of X.sheets){const ws=x.ws;
+   for(const b of x.blocks){const its=b.items.filter(i=>i[2]>=21),P=picId(ws,x.sn,b.lc),S=phPl(ws,x.sn,P,col2n(b.lc)+1),k=S?S.m+'|'+S.c:'';
+    if(k&&!pls[k]){const rw=phRows(S);if(rw.length)pls[k]={d:S.pd||0,r:rw}}
+    b.cs.forEach((c,j)=>{const id=phId(ws,x.sn,P,c,j);if(!id&&!its.length)return;const L=n2col(c);
      const t=[],d=[];for(const i of its){const q=ws[L+i[2]];if(q&&typeof q.v==='number')d.push([i[0],Number.isInteger(q.v)&&q.v>=1&&q.v<=31?q.v:0,i[3]||0]);else t.push([i[0],i[3]||0])}
-     screens.push({c:code||'—',y:typ,p:x.sn.trim(),l:loc,n:its.length,s:d.length,t,d})}}}
-  people.push({name:r.name.replace(/\.xls[xm]$/i,'').trim(),file:r.name,at:Date.now(),mx:X.mx||0,screens})}
- return{v:1,at:Date.now(),ver:VERTXT,people}}
+     screens.push({c:(id&&id.c)||'—',y:(id&&id.y)||'',p:x.sn.trim(),l:(id&&id.l)||'',n:its.length,s:d.length,t,d,...(k&&pls[k]?{k}:{})})})}}
+  people.push({name:r.name.replace(/\.xls[xm]$/i,'').trim(),file:r.name,at:Date.now(),mx:X.mx||0,screens,pls})}
+ return{v:2,at:Date.now(),ver:VERTXT,people}}
 function phEnd(msg){if(!PHW)return;clearInterval(PHW.iv);PHW=null;if(msg){MQN='warn';note=msg}view()}
 addEventListener('message',e=>{const d=e.data;if(!d||!d.psPH||!PHW||!mrtOrg(e.origin))return;
  if(d.t==='ready'){if(PHW.stage!=='open')return;PHW.stage='send';PHW.t=Date.now();view();const src=e.source,org=e.origin;
@@ -5732,7 +5763,11 @@ const vPh=()=>{const fs=phFiles();if(!fs.length)return'';const u=phUrl(),m=PHD&&
  const ok=m&&!m.err;
  return`${!D&&!ok?alertHTML('wr','ยังไม่ได้ใส่วันที่ถ่ายของใบเช็คชุดนี้','<p>ส่งได้เลย แต่ถ้ามีรูปใหม่ ใส่วันที่ถ่ายในขั้นที่ 3 ก่อน คนถ่ายรูปจะได้เห็นว่าเรื่องไหนถ่ายได้แล้ว</p>'):''}${ok?alertHTML('ok',`ส่งแล้ว ${new Date(m.at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} — ${m.people} คน ${m.screens} จอ`,`<p>คนถ่ายรูปเปิดลิงก์เดิมเห็นข้อมูลใหม่ทันที${m.noMail.length?` • ยังไม่มีอีเมลคนถ่ายรูปของ ${esc(m.noMail.join(', '))} — ใส่ในแท็บ ผู้ใช้และสิทธิ์`:''}${m.skipped.length?` • ไม่ได้ส่ง ${esc(m.skipped.join(', '))} (ไม่ใช่ใบที่คุณเป็นคนคัดรูป)`:''}</p>`):m&&m.err?alertHTML('er','ส่งไม่สำเร็จ',`<p>${esc(m.err)}</p>`):''}
  <div class="picb"><button class="btn ${ok?'secondary':'primary'}" data-a="phsend" ${busy?'disabled':''}>${busy?(PHW.stage==='open'?'กำลังเปิดหน้ามือถือ…':'กำลังส่ง…'):ok?'ส่งอีกครั้ง':`ส่งเข้าหน้ามือถือ (${fs.length} ไฟล์)`}</button><button class="linkb" data-a="phset">เปลี่ยนลิงก์หน้ามือถือ</button></div>
- <p class="hint">ส่งเฉพาะรายชื่อหนังต่อจอ (ถ่ายแล้ว / ยังไม่ถ่าย / วันที่หนังออก) ไม่ส่งไฟล์ใบเช็ค • หน้าต่างเล็กเปิดขึ้นแล้วปิดเอง</p>`};
+ ${phPlTxt()}<p class="hint">ส่งเฉพาะรายชื่อหนังต่อจอ (ถ่ายแล้ว / ยังไม่ถ่าย / วันที่หนังออก) และ Playlist ของจอ ไม่ส่งไฟล์ใบเช็ค • หน้าต่างเล็กเปิดขึ้นแล้วปิดเอง</p>`};
+/* 5.5.94: บอกว่าส่ง Playlist ของจอไปด้วยไหม (หน้ามือถือใช้ทำปุ่ม “ดู Playlist ของจอนี้”) */
+const phPlTxt=()=>{const pd=DB.reduce((m,s)=>Math.max(m,+s.pd||0),0);
+ return DB.length?`<p class="hint">ส่ง Playlist ${pd?'วันที่ '+thd(new Date(pd))+' ':''}ไปด้วย — ในหน้ามือถือ กดจอแล้วกด “ดู Playlist ของจอนี้” เห็นเรื่องที่ยังไม่ถ่ายเป็นแถบสีเหลือง</p>`
+  :alertHTML('info','ยังไม่ได้ใส่ Playlist','<p>ส่งได้ แต่หน้ามือถือจะยังไม่มีปุ่ม “ดู Playlist ของจอนี้” — ใส่ Playlist ของวันนั้นที่หน้าเติมใบเช็ครูปก่อน แล้วกลับมากดส่ง</p>')};
 /* ภาพ “จะได้แบบนี้”: หน้ามือถือของคนแรกในชุด จากใบเช็คจริง (อ่านครั้งเดียวต่อชุด) */
 const phFig=()=>{if(!PHS||PHS.sig!==ckSig()){if(!PHS||!PHS.run||PHS.sig!==ckSig()){const sg=ckSig();PHS={sig:sg,run:true};phSnap(TC).then(sn=>{if(PHS&&PHS.sig===sg){PHS={sig:sg,snap:sn};view()}},()=>{PHS={sig:sg,snap:{people:[]}};view()})}
   return{src:'กำลังอ่านใบเช็ค…',cap:'',n:1,html:'<p class="hint">กำลังอ่านใบเช็ค…</p>'}}
