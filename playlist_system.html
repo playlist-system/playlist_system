@@ -1432,6 +1432,10 @@ h1,h2,h3{font-family:var(--f-ui);letter-spacing:0}
 .b5nls{margin-top:4px}
 .b5nl{display:inline-flex;align-items:center;gap:5px;margin:0 10px 2px 0;font-size:13.5px;font-weight:600}
 @media (max-width:560px){.b5nn thead{display:none}.b5nn tr{display:block;padding:8px 0;border-bottom:1px solid var(--sf3)}.b5nn td{display:block;border:0;padding:2px 0}.b5nn td.f{min-width:0}}
+.b5ntc .b5gp:first-of-type{border-top:0;padding-top:2px}
+.b5nq{margin:0 0 2px;font-size:15px;font-weight:700;color:var(--tx)}
+.b5nf{font-size:14.5px;font-weight:600;overflow-wrap:anywhere;color:var(--tx)}
+.b5nd{display:block;margin-top:2px;font-weight:600;color:var(--tx)}
 .b5fl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .b5fl li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--ln);border-left:6px solid var(--c);border-radius:10px}
 .b5fl b{font-weight:700;font-size:14px}.b5fl span{font-size:14px;color:var(--tx2);white-space:nowrap}
@@ -5148,14 +5152,14 @@ function vFl(){const ms=['ทั้งหมด',...new Set(DB.filter(s=>/^(40|8
  let dmsg;if(BASEERR)dmsg=`<small class="err">อ่านวันที่ “${esc(BASEERR)}” ไม่ได้ พิมพ์แบบ 12-Oct-26, 12/10/2569 หรือ 12 ต.ค. 69 หรือลบออกเพื่อใช้วันที่จาก Playlist</small>`;
  else if(OP.base)dmsg=`<small>ใช้วันที่ ${thd(wd)} ตามที่พิมพ์ ลบออกเพื่อกลับไปใช้วันที่จาก Playlist</small>${PLD&&Math.abs(wd-PLD)>20*864e5?`<small class="wrn">ห่างจากวันของ Playlist (${thd(PLD)}) มาก ตรวจอีกครั้ง</small>`:''}`;
  else dmsg=ab?`<small>เว้นว่าง = ใช้ ${thd(ab)} จากไฟล์ Playlist ถ้าจะเปลี่ยน พิมพ์ เช่น 12-Oct-26 หรือ 12/10/2569</small>`:'<small>ไม่พบวันที่ใน Playlist กรุณาใส่เอง เช่น 12-Oct-26</small>';
- /* แผง 1: Playlist ทุกสาย */
+ /* แผง 1: Playlist ทุกแพค */
  const need=new Set(R.filter(r=>r&&!r.bad&&!r.empty&&r.items).flatMap(r=>r.items.map(q=>q.k))),ready=C.length&&!busy;
  const KS=KINDS.filter(K=>!K.x||DB.some(K.has)),miss=KINDS.filter(K=>!K.x&&!DB.some(K.has)).map(K=>K.k),mN=miss.filter(k=>need.has(k)),mO=miss.filter(k=>!need.has(k));
  const pnote=!miss.length?`<p class="b5note ok">${IC.okc}<span><b>ครบ 11 แบบ</b>${MD?` • ${MD.length} วัน`:''}</span></p>`
   :ready&&mN.length?`<p class="b5note">${IC.warn}<span><b>ขาด ${esc(mN.join(', '))}</b> ใบเช็คที่ใส่ต้องใช้ ใส่ไฟล์นี้ก่อนเติม${mO.length?` • ขาด ${esc(mO.join(', '))} ด้วย แต่ใบเช็คที่ใส่ไม่ได้ใช้`:''}</span></p>`
   :`<p class="b5note in">${IC.info}<span><b>ขาด ${esc(miss.join(', '))}</b> ${ready?'ใบเช็คที่ใส่ไม่ได้ใช้ เติมได้':'ถ้าใบเช็คไม่ได้ใช้ ไม่ต้องใส่'}</span></p>`;
  const lnL=KS.map(K=>{const n=DB.filter(K.has).length,nd=!n&&ready&&need.has(K.k);return`<li class="${n?'':'miss'}${nd?' need':''}" style="--c:${b5c(K.k)}"><span class="b5dot" aria-hidden="true"></span><b>${esc(K.k)}${!n&&K.tip?`<small>${esc(K.tip)}</small>`:''}</b><span class="b5n">${n?n.toLocaleString()+' จอ':nd?'ยังไม่มี • ต้องใช้':'ยังไม่มี'}</span></li>`}).join('');
- const plP=`<section class="b5pn b5pl" data-dz="pl" data-tour="drop-pl" aria-labelledby="b5h1"><h2 id="b5h1">Playlist ทุกสาย<small>1 แพค = 1 สาย</small></h2>
+ const plP=`<section class="b5pn b5pl" data-dz="pl" data-tour="drop-pl" aria-labelledby="b5h1"><h2 id="b5h1">Playlist ทุกแพค<small>แต่ละแพคมีสีประจำ</small></h2>
  ${has?pnote+`<ul class="b5ln">${lnL}</ul>`:`<div class="b5emp">${IC.up}<b>ลาก Playlist มาวางที่นี่</b><span>ไฟล์ .xlsx หรือ .zip ทั้งโฟลเดอร์ก็ได้</span></div>`}
  <div class="b5bt"><button class="btn secondary" data-a="pick" data-k="pl">${IC.up}${has?'เพิ่มไฟล์ Playlist':'เลือกไฟล์ Playlist'}</button>${plpBtn('secondary')}</div>
  ${has?`<div class="b5bt b5lks"><button class="b5lk" data-a="tab" data-k="pl">ดูทีละจอ</button><button class="b5lk" data-a="tab" data-k="dat">จัดการไฟล์ Playlist</button></div>`:''}</section>`;
@@ -5223,10 +5227,20 @@ function vRes(){if(!last)return vFl();
   ${why?`<p class="b5why">${esc(why)}</p>`:''}${lns(g.rows).map(([k,S])=>`<div class="b5lr">${b5lb(k)}<span class="b5sts">${[...S].map(c=>`<span><i style="--c:${b5c(k)}" aria-hidden="true"></i>${esc(c)}</span>`).join('')}</span></div>`).join('')}</div>`}).join('');
  const mSec=nb?`<section class="b5pn b5chk" aria-labelledby="b5mh"><h2 id="b5mh">ต้องตรวจ ${MG.length} เรื่อง<small>${MG.reduce((t,g)=>t+nScr(g.rows),0)} จอ</small></h2><p>ระบบใส่ให้แล้ว แค่ดูว่าถูกไหม ถ้าไม่ถูก แก้ในใบเช็คได้เลย</p>${mHTML}</section>`
   :allBad?'':`<section class="b5pn b5okp"><h2>ไม่มีเรื่องต้องตรวจ</h2><p>เปิดใบเช็คใน Excel ดูความถูกต้องอีกครั้งก่อนส่งงาน</p></section>`;
- const NL=[[/^จอใหม่ รอรายการหนัง/,'จอใหม่ รอรายการหนัง'],[/^มาช้า/,'มาช้า'],[/^ยังไม่ใส่ เพราะวันเริ่ม/,'ยังไม่ถึงวันเริ่ม'],[/^กันตกหล่น/,'กันตกหล่น'],[/^ไม่ใส่ตามหมายเหตุ/,'ไม่ใส่ตามหมายเหตุ'],[/^ไม่ใส่เพราะจำนวนครั้ง/,'ไม่ใส่ (ครั้ง = 0)']];
- const nlab=w=>{const x=NL.find(([re])=>re.test(w));return x?x[1]:w.split(' — ')[0]};
- const nRows=NG.map(g=>{const[f,tag]=fmS(g.fm);return`<tr><td class="b5nk">${esc(nlab(g.why))}</td><td class="f">${esc(f||'–')}${tag?`<small>${esc(tag)}</small>`:''}${multi?`<small>${esc(last.res[g.i].name)}</small>`:''}<div class="b5nls">${lns(g.rows).map(([k,S])=>`<span class="b5nl"><i style="--c:${b5c(k)}" aria-hidden="true"></i>${esc(cutL([...S],12))}</span>`).join('')}</div></td></tr>`});
- const nSec=nn?`<section class="b5pn" aria-labelledby="b5nh"><h2 id="b5nh">แจ้งให้ทราบ ${NG.length} เรื่อง<small>ไม่ต้องแก้</small></h2><div class="b5tw"><table class="b5nt b5nn"><thead><tr><th>เรื่อง</th><th>หนังและจอ</th></tr></thead><tbody>${nRows.slice(0,40).join('')}</tbody></table></div>${nRows.length>40?`<p class="hint">และอีก ${nRows.length-40} เรื่อง ดูได้ในรายละเอียดทีละไฟล์ด้านล่าง</p>`:''}</section>`:'';
+ /* แจ้งให้ทราบ: บอกเป็นประโยคว่าระบบทำอะไร เพราะอะไร แล้วตามด้วยจอ (5.5.98) */
+ const NL=[[/^จอใหม่ รอรายการหนัง/,'จอใหม่ ยังไม่มีหนัง','Playlist ยังไม่มีจอนี้ วันที่ Playlist มีจอนี้ กดเติมตามปกติ หนังจะลงให้เอง'],
+  [/^มาช้า/,'ลงใต้แถบวันที่ที่เติม','หนังเพิ่งมีใน Playlist แต่สัญญาเริ่มก่อนหน้านั้น ระบบจึงลงใต้แถบวันที่ที่เติม ไม่ย้อนไปลงใต้วันเริ่มสัญญา'],
+  [/^ยังไม่ใส่ เพราะวันเริ่ม/,'ยังไม่ลง เพราะยังไม่ถึงวันเริ่ม','วันเริ่มในไฟล์ Playlist ยังไม่ถึง พอถึงวันนั้นกดเติมตามปกติ ระบบจะลงให้เอง'],
+  [/^กันตกหล่น — เพิ่มให้แล้ว/,'ลงให้แล้ว: หนังที่ยังไม่เคยลงในจอนี้','มีใน Playlist แต่ยังไม่เคยลงในใบเช็คของจอนี้ ระบบลงให้แล้วใต้แถบวันที่ที่เติม ถ้าไม่ต้องมี ลบแถวนั้นออก'],
+  [/^กันตกหล่น/,'ยังไม่ได้ลง: หนังที่ยังไม่เคยลงในจอนี้','มีใน Playlist แต่ยังไม่เคยลงในใบเช็คของจอนี้ และวันนี้ไม่ได้ขึ้นใหม่ ระบบจึงไม่ลงให้ ถ้าต้องมี ลงเองได้'],
+  [/^ไม่ใส่ตามหมายเหตุ/,'ไม่ลง ตามหมายเหตุใน Playlist','หมายเหตุในไฟล์ Playlist เขียนว่าไม่ออน ออนเฉพาะบางจอ หรือยกเว้นจอนี้'],
+  [/^ไม่ใส่เพราะจำนวนครั้ง = 0/,'ไม่ลง เพราะ Playlist ให้ออน 0 ครั้ง','ช่องจำนวนครั้งในไฟล์ Playlist ของจอนี้เป็น 0 จึงไม่ลงในใบเช็ค ถ้าหนังออนจริง ลงเองได้'],
+  [/^ไม่ใส่เพราะจำนวนครั้งว่าง/,'ไม่ลง เพราะช่องจำนวนครั้งว่าง','ช่องจำนวนครั้งในไฟล์ Playlist ว่าง แปลว่าจอนี้ไม่ได้ออนหนังเรื่องนี้']];
+ const nOf=w=>{const k=NL.findIndex(([re])=>re.test(w));if(k>=0)return[k,NL[k][1],NL[k][2]];const h=w.split(' — ')[0];return[NL.length,h,w.slice(h.length).replace(/^\s*—\s*/,'')]};
+ const NGs=NG.map(g=>({g,n:nOf(g.why)})).sort((a,b)=>a.n[0]-b.n[0]);
+ const nHTML=NGs.slice(0,40).map(({g,n})=>{const[f,tag]=fmS(g.fm);return`<div class="b5gp b5ng"><p class="b5nq">${esc(n[1])}</p>${g.fm?`<div class="b5nf">${esc(f)}</div>`:''}${multi?`<small class="b5fn">${esc(last.res[g.i].name)}</small>`:''}
+  <p class="b5why">${esc(n[2])}${tag?`<span class="b5nd">${esc(tag)}</span>`:''}</p>${lns(g.rows).map(([k,S])=>`<div class="b5lr">${b5lb(k)}<span class="b5sts">${[...S].slice(0,24).map(c=>`<span><i style="--c:${b5c(k)}" aria-hidden="true"></i>${esc(c)}</span>`).join('')}${S.size>24?`<span>และอีก ${S.size-24} จอ</span>`:''}</span></div>`).join('')}</div>`}).join('');
+ const nSec=nn?`<section class="b5pn b5ntc" aria-labelledby="b5nh"><h2 id="b5nh">แจ้งให้ทราบ ${NG.length} เรื่อง<small>ระบบตั้งใจทำแบบนี้ ไม่ต้องแก้</small></h2>${nHTML}${NGs.length>40?`<p class="hint">และอีก ${NGs.length-40} เรื่อง ดูได้ในรายละเอียดทีละไฟล์ด้านล่าง</p>`:''}</section>`:'';
  const FL=new Map();last.res.forEach(r=>r.rep.filter(isFilled).forEach(x=>{const k=b5pack(x[0],x[1]);FL.set(k,(FL.get(k)||0)+1)}));
  const fSec=tot?`<section class="b5pn" aria-labelledby="b5fh"><h2 id="b5fh">เติมแล้ว ${tot.toLocaleString()} จอ<small>${last.W?`หนังใหม่ลงใต้แถบวันที่ ${new Date(last.W).getUTCDate()}`:''}</small></h2><ul class="b5fl">${[...FL].sort((a,b)=>b5ord(a[0])-b5ord(b[0])).map(([k,n])=>`<li style="--c:${b5c(k)}"><b>${esc(k)}</b><span>${n.toLocaleString()} จอ</span></li>`).join('')}</ul></section>`:'';
  const nx=`<section class="b5pn b5next" aria-labelledby="b5xh"><h2 id="b5xh">ทำต่อ</h2>${mrtCard()}<div class="b5bt"><button class="btn secondary" data-a="next" ${nf?'':'disabled'}>ใช้ผลนี้เติมวันถัดไป</button>${FSA?'<button class="btn secondary" data-a="tools" data-k="last" data-tour="tlink">ทำต่อ: โฟลเดอร์และรูป</button>':''}<button class="btn secondary" data-a="tab" data-k="fl">กลับไปเติมใหม่</button></div></section>`;
@@ -5258,7 +5272,7 @@ function vPl(){if(fm!=='ทั้งหมด'&&!DB.some(s=>s.m===fm))fm='ทั
   ${off.length?`<details class="b5off"><summary>ปลดแล้ว ${off.length} เรื่อง</summary><div class="b5tw"><table class="b5nt b5pt">${th}<tbody>${off.map(tr).join('')}</tbody></table></div></details>`:''}</section>`:'<section class="b5pn"><p class="empty">ไม่พบจอที่ค้นหา ลองพิมพ์คำอื่น หรือเลือก “ทั้งหมด”</p></section>';
  const list=`<section class="b5pn b5ls"><label class="search">${IC.search}<input id="q" placeholder="ค้นหาจอ เช่น DGT009 หรือ สีลม" value="${esc(q)}" aria-label="ค้นหาจอ"></label><p class="count">${L.length.toLocaleString()} จอ</p>
   <div class="b5list">${L.slice(0,400).map(([s,i])=>`<button class="b5sc${i===sel?' on':''}" data-a="open" data-k="${i}" aria-pressed="${i===sel}" style="--c:${b5c(b5k(s))}"><i aria-hidden="true"></i><b>${esc(s.c)}</b><span>${esc(scrName(s))}</span><em>${s.rows.filter(r=>!r.off).length}</em></button>`).join('')}</div>${L.length>400?'<p class="hint">แสดง 400 จอแรก พิมพ์ค้นหาเพื่อกรองให้แคบลง</p>':''}</section>`;
- return hd+`<div class="b5chips" role="group" aria-label="เลือกสาย">${chips}</div><div class="b5pv">${list}${det}</div>`}
+ return hd+`<div class="b5chips" role="group" aria-label="เลือกแพค">${chips}</div><div class="b5pv">${list}${det}</div>`}
 
 /* ----- ขั้นที่ 4 ----- */
 const isFilled=x=>x[2].startsWith('เติมแล้ว');
@@ -5845,10 +5859,10 @@ const vArr=()=>{const F=last.res.filter(r=>r.blob&&arrHas(r.arr));if(!F.length)r
 const vHelp=()=>`<div class="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="hlt"><div class="dlgh"><h2 id="hlt">วิธีใช้ประจำวัน</h2><button class="ib" data-a="help" aria-label="ปิด" data-focus>${IC.x}</button></div>
 <ol class="hs">
 <li><b>เตรียมไฟล์</b><span>Playlist ของวันนี้ 11 แบบ (สรุปรายการหนังแยกจอ 40Blue, 40Red, 80Blue, 80Red, CITY, Spare และ Signature Max, Show DC, BKJ1, BKJ2, Metro LED) กับใบเช็ครูปที่เติมแล้วของวันก่อนหน้า • ถ้ามีใบเช็ค CCTV / MRT ใส่ Playlist เพิ่มเติม Rama9 Connect, Digital MRT, Gateway X, Air Traveller, The 20 ด้วย (ไม่นับใน 11 แบบ)</span></li>
-<li><b>1 ใส่ Playlist</b><span>ที่หน้า “เติมใบเช็ค” ลากไฟล์ Playlist ทั้งหมดมาวาง (ไฟล์ .zip เช่น จากหน้า PLAYLIST INBOX หรือดาวน์โหลดทั้งโฟลเดอร์จาก Google Drive ลากได้เลย ไม่ต้องแตกไฟล์) ดูว่าแผง “Playlist ทุกสาย” มีจอครบทุกสายที่ใช้ และวันที่ด้านบนถูกต้อง • ถ้ามีงานของวันก่อนค้างอยู่ กด “ล้าง Playlist (เริ่มวันใหม่)” ที่ “จัดการไฟล์ Playlist”</span></li>
+<li><b>1 ใส่ Playlist</b><span>ที่หน้า “เติมใบเช็ค” ลากไฟล์ Playlist ทั้งหมดมาวาง (ไฟล์ .zip เช่น จากหน้า PLAYLIST INBOX หรือดาวน์โหลดทั้งโฟลเดอร์จาก Google Drive ลากได้เลย ไม่ต้องแตกไฟล์) ดูว่าแผง “Playlist ทุกแพค” มีจอครบทุกแพคที่ใช้ และวันที่ด้านบนถูกต้อง • ถ้ามีงานของวันก่อนค้างอยู่ กด “ล้าง Playlist (เริ่มวันใหม่)” ที่ “จัดการไฟล์ Playlist”</span></li>
 <li><b>หยุดหลายวัน (เช่น เสาร์–อาทิตย์)</b><span>วันทำงานถัดไป ลากไฟล์ .zip (หรือ Playlist) ของทุกวันที่หยุดลงขั้นที่ 1 พร้อมกัน ระบบเรียงวันให้ในกล่อง “ใส่ Playlist ไว้ … วัน” ตอนกดเติม ระบบเติมต่อกันทีละวันเอง (ใบเช็คที่ได้ของวันหนึ่งเป็นไฟล์ตั้งต้นของวันถัดไป) กดเติมครั้งเดียว บันทึกครั้งเดียว ผลเหมือนเติมทีละวัน • ถ้าขาดวันไหน หรือใบเช็คเติมล่าสุดไม่ถึงวันก่อนหน้า ระบบเตือนก่อนเติม</span></li>
 <li><b>ใบเช็คจอในห้าง / อาคาร (ตั้งแต่ 4.4)</b><span>Siam Paragon (In Mall, Facade, Nextopia), Paragon Max, Parc Paragon / Interchange, Central Network (CTW 360), The District EM, The Panoramix, EMS 5M, UOB Live และ LIDO Connect — ใส่ Playlist ของสื่อเหล่านี้ในขั้นที่ 1 พร้อมไฟล์อื่น (ลาก .zip ได้) ระบบจับคู่ชีตในใบเช็คกับกลุ่มจอเอง ชื่อหนังตัดคำหน้าแบบที่ทีมเขียน (เช่น PRGFC_, EMS_5M_, UOB_LIVE_) • หนัง Content ของห้างใส่ # หรือไม่ใส่ตามแบบที่ทีมทำในแต่ละสื่อ • ไฟล์ที่ไม่ได้ส่งทุกวันใช้ฉบับล่าสุดที่มี • Playlist NTW (Nationwide) และ Customize Looker ระบบอ่านได้แล้ว แต่ยังไม่มีใบเช็คให้เติม</span></li>
-<li><b>ดู Playlist ทีละจอ (ดูอย่างเดียว)</b><span>กด “ดูทีละจอ” ในแผง Playlist เพื่อดูหนังของแต่ละจอ เลือกสายด้านบนหรือค้นรหัสจอได้ • ระบบเติมตาม Playlist ที่ใส่เสมอ ถ้า Playlist ผิด ให้แก้ที่ไฟล์แล้วใส่ใหม่</span></li>
+<li><b>ดู Playlist ทีละจอ (ดูอย่างเดียว)</b><span>กด “ดูทีละจอ” ในแผง Playlist เพื่อดูหนังของแต่ละจอ เลือกแพคด้านบนหรือค้นรหัสจอได้ • ระบบเติมตาม Playlist ที่ใส่เสมอ ถ้า Playlist ผิด ให้แก้ที่ไฟล์แล้วใส่ใหม่</span></li>
 <li><b>2 ใส่ใบเช็ครูป แล้วกดเติม</b><span>ลากใบเช็คของวันก่อนหน้าลงแผง “ใบเช็ครูป” ดูว่าแต่ละไฟล์ขึ้น “พร้อมเติม” วันที่ทำงานและรอบถูกต้อง แล้วกด “เติมใบเช็ค” • การตั้งค่าอยู่ที่ “ตั้งค่าอื่น” ปกติไม่ต้องเปลี่ยน</span></li>
 <li><b>3 ดูผล แล้วบันทึก</b><span>ดู “ต้องตรวจ” (ระบบใส่ให้แล้ว แค่ดูว่าถูกไหม จัดกลุ่มตามหนัง) แล้วกด “บันทึกทับไฟล์เดิม” หรือ “ดาวน์โหลด (.zip)” • ใบเช็คที่ได้คือไฟล์ตั้งต้นของวันถัดไป</span></li></ol>
 <h3>หน้าตาและผู้ช่วย</h3><ul class="hr2"><li>PHOTO CHECK STUDIO: แท็บด้านบนสลับ “เติมใบเช็ครูป” / “งานโฟลเดอร์และรูป” / “วิธีใช้” • เมนูด้านซ้ายคือขั้นของส่วนนั้น • “หน้าหลัก” สรุปงานของวันนี้และพาไปสิ่งที่ควรทำต่อ (ลากไฟล์ Playlist และใบเช็คมาวางที่หน้าหลักได้ ระบบแยกให้เอง)</li><li>โหมดมืดเป็นค่าเริ่มต้น สลับเป็นโหมดสว่างได้ที่ปุ่มมุมขวาบน (ระบบจำไว้ในเครื่อง)</li><li>“น้องโฟกัส” ผู้ช่วยตัวการ์ตูน โผล่มุมขวาล่างตอนรับไฟล์ ตอนทำงานเสร็จ และตอนมีเรื่องต้องดู แล้วหายไปเอง (กด “ปิด” ให้หายทันทีได้) และอยู่ในกล่องรอระหว่างทำงาน • ปิด / เปิดได้ที่ปุ่มหน้ายิ้มมุมขวาบน • เครื่องที่ตั้งค่าลดการเคลื่อนไหวไว้ ตัวการ์ตูนจะไม่ขยับ</li></ul>
