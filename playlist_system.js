@@ -199,6 +199,7 @@
  *   เวอร์ชัน 5.5.94: หน้ามือถือ ดู Playlist ของจอ + อ่านหัวจอทุกแบบใบ
  *   เวอร์ชัน 5.5.95: บันทึกทับไฟล์เดิมไม่ค้าง (เปิดหน้าต่างเลือกโฟลเดอร์แทนกล่องถามสิทธิ์)
  *   เวอร์ชัน 5.5.96: บอกโฟลเดอร์ที่จะบันทึก + เลือกโฟลเดอร์อื่น
+ *   เวอร์ชัน 5.5.97: Bangkok Jam หนังที่ Playlist ออนบางจอ
  * ======================================================================
  */
 
@@ -834,8 +835,10 @@ function chkRows(scr, o, kind) {
       !skipRow(scr, r) &&
       !(SIGAL[scr.c] && r.cnt == null && /^Content/i.test(r.ty || '')) &&
       !(kind === 'jam' && (/^BJ\d*_\d+_/i.test(r.ad) || /weather/i.test(r.ad))) &&
+      !(kind === 'jam' && o.nums && o.nums.size && r.scrs && !r.scrs.some(x => o.nums.has(x))) &&
       !(RMK(r.ad) && (r.off || RM.add(String(r.ad).trim()))),
   ).map(r => ({
+    ...(r.scrs ? { scrs: r.scrs } : {}),
     ad: (kind === 'jam' ? r.ad.replace(/^BKJ[12]?_/i, '') : r.ad).replace(
       /\s*\((?:O\/A|ออน)[^)]*\)\s*$/i,
       '',
@@ -1206,7 +1209,11 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
   ); /* สีช่องว่างเหนือแถบวันที่ (3.9): สีที่เลือก / สีชุดให้เลือก / สีที่เคยเลือกในเครื่องนี้ ถือเป็นสีแถบ */
   const B = jobs.map(j => {
     const kind = j[4],
-      all = kind === 'keep' ? [] : chkRows(j[3], { ...o, off: true }, kind),
+      jc = kind === 'jam' && j[6] instanceof Map && j[6].size ? j[6] : null,
+      all =
+        kind === 'keep'
+          ? []
+          : chkRows(j[3], { ...o, off: true, nums: jc ? new Set(jc.values()) : null }, kind),
       rmk = kind === 'keep' ? [] : all.rmk || [],
       lc = j[1],
       nc = pv(lc),
@@ -1220,6 +1227,8 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
       all,
       rmk,
       scr: j[3],
+      jc,
+      zm: jc ? new Map(all.filter(r => r.scrs).map(r => [r.ad, r.scrs])) : null,
       rows: o.off ? all : all.filter(r => !r.off),
       bl: modeF(sh, lc, hr + 1, hr + 400, true, ST),
       be: modeF(sh, lc, hr + 1, hr + 400, false, ST),
@@ -1991,11 +2000,25 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
           if (cv[L] && !cv[L].has(n0) && !gv[i]) sh.setText(L, row, 'NONE');
         });
     }
-    /* 5.5.47: ช่องจอที่หนังไม่ออน → NONE (แบบที่ทีมทำ เฉพาะหนังที่ยังอยู่ใน Playlist วันนี้ ช่องที่มีค่าแล้วไม่แตะ) */ sh.setText(
-      b.lc,
-      row,
-      r.nm,
-    );
+    /* 5.5.47: ช่องจอที่หนังไม่ออน → NONE (แบบที่ทีมทำ เฉพาะหนังที่ยังอยู่ใน Playlist วันนี้ ช่องที่มีค่าแล้วไม่แตะ) */ {
+      const zs = b.zm && b.zm.get(String(r.nm).replace(/^#/, ''));
+      if (zs)
+        b.pcs.forEach((L, i) => {
+          const nu = b.jc.get(L);
+          if (nu == null || zs.includes(nu) || gv[i] || sh.has(L, row)) return;
+          const s0 = sh.getS(L, row);
+          sh.setNum(L, row, 0);
+          sh.setS(
+            L,
+            row,
+            ST.derive(s0 == null ? (b.bp != null ? b.bp : '0') : s0, 'jam0', {
+              fill: 'FFD9D9D9',
+              color: 'FF808080',
+            }),
+          );
+        });
+    }
+    /* 5.5.97: BKJ ออนเฉพาะบางจอ → 0 พื้นเทาในช่องของจอที่ไม่ออน */ sh.setText(b.lc, row, r.nm);
     if (r.hash) sh.setS(b.lc, row, ST.derive(b.bl, YELk, { fill: YELo }));
     else sh.setS(b.lc, row, b.bl);
     if (b.kind !== 'keep') note(b, r, row);
@@ -4206,7 +4229,7 @@ async function shotScan(root, files, prog, wprog) {
               e = x.sh && x.sh.cell(C.c, r, false),
               hasF = !!(e && e.getElementsByTagNameNS(NS, 'f').length),
               val = xv && xv.v != null && String(xv.v).trim() !== '' ? xv.v : null;
-            if (hasF) continue;
+            if (hasF || val === 0) continue; /* 5.5.97: 0 = จอนี้ไม่ออนหนังเรื่องนี้ ไม่ต้องหารูป */
             const look = async t => {
               const rd = await rdir(C.s, y, m, t),
                 fh = rd && rd.get(fk);
@@ -6356,9 +6379,53 @@ async function fillWb(f, on, metro, o) {
             const c = ws[lc + r];
             if (c && typeof c.v === 'string' && c.v.startsWith('#')) ph.push(c.v);
           }
-          const ads = [...ph, ...base];
-          jobs.push([sn, lc, ads, scr, 'jam']);
+          const jc = jamColsOf(ws, lc),
+            nums = new Set(jc.values()),
+            so = nums.size
+              ? scr.rows.filter(r => r.scrs && !r.off && !/^BJ\d*_\d+_/i.test(r.ad) && !/weather/i.test(r.ad))
+              : [],
+            nm = r =>
+              String(r.ad)
+                .trim()
+                .replace(/^BKJ[12]?_/i, '')
+                .replace(/\s*\((?:O\/A|ออน)[^)]*\)\s*$/i, ''),
+            sc = r => ' (จอ ' + r.scrs.map(p2).join(' ') + ')';
+          const exR = so.filter(r => !r.scrs.some(x => nums.has(x))),
+            ex = new Set(exR.map(r => String(r.ad).trim())),
+            ptR = so.filter(r => r.scrs.some(x => nums.has(x)) && [...nums].some(x => !r.scrs.includes(x)));
+          const ads = [...ph, ...base.filter(a => !ex.has(String(a).trim()))];
+          jobs.push([sn, lc, ads, scr, 'jam', undefined, nums.size ? jc : null]);
           rep.push([sn, key + ' (คอลัมน์ ' + lc + ')', 'เติมแล้ว', ads.length]);
+          if (exR.length)
+            rep.push([
+              sn,
+              key,
+              'ข้อมูล: Playlist ออนเฉพาะบางจอ — ชีตนี้ไม่มีจอที่ออน จึงไม่ใส่ → ' +
+                [...new Set(exR.map(r => nm(r) + sc(r)))].join(', '),
+              0,
+            ]);
+          if (ptR.length)
+            rep.push([
+              sn,
+              key,
+              'ข้อมูล: Playlist ออนเฉพาะบางจอ — ใส่ชื่อหนัง และใส่ 0 (พื้นเทา) ในช่องของจอที่ไม่ออน → ' +
+                [
+                  ...new Set(
+                    ptR.map(
+                      r =>
+                        nm(r) +
+                        ' (ไม่ออนจอ ' +
+                        [...nums]
+                          .filter(x => !r.scrs.includes(x))
+                          .sort((p, q) => p - q)
+                          .map(p2)
+                          .join(' ') +
+                        ')',
+                    ),
+                  ),
+                ].join(', '),
+              0,
+            ]);
         }
       }
     } else if (
@@ -11475,6 +11542,56 @@ function parseSig(wb, media, map, opt) {
 /* Bangkok Jams รายวัน: ชีต BKJ ALL (BKJ1) • BKJ2-A • BKJ2-B
    5.5.57: Playlist BKJ2 ตั้งแต่ 13 พ.ย. 2569 เปลี่ยนชื่อชีต BKJ 2-A → BKJ 2-RED และ BKJ 2-B → BKJ 2-BLUE (จอชุดเดิมทุกจอ เทียบชีต pack แล้ว)
    ใช้รหัสเดิม BKJ2-A / BKJ2-B ต่อ — ใบเช็คชีต …JAM2_A / _R = A, _B = B เหมือนเดิม */
+/* 5.5.97: หนังที่ Playlist ออนบางจอ — ช่อง Type เป็นจอทีละจอ (BKJ-14_… / BKJ2-45_…) ไม่ใช่ทั้งแพค (Bangkok Jams1 / BKJ 2-FULL)
+   → r.scrs = เลขจอที่ออน [14, 15, …] (รวมทุกแถวของหนังเรื่องเดียวกัน เหลือแถวเดียว) • BKJ2: แถวรายจออยู่ในชีตรายการหนังรายวัน (ชีต BKJ 2-RED / BLUE ไม่มี) → เพิ่มให้ทั้ง A และ B
+   ตอนเติม: ชีตที่ไม่มีจอนั้นเลย ไม่ใส่ • มีบางจอ ใส่ชื่อหนัง และใส่ 0 (พื้นเทา) ในช่องของจอที่ไม่ออน (สูตร % ของชีตนับ 0 เป็นตัวเลข จอนั้นจึงไม่ค้าง) */
+const BKJSC = /^BKJ\s*2?\s*-\s*(\d{1,3})(?![\d])/i;
+function bkjSome(L, wb) {
+  const dn = wb.SheetNames.find(n => /รายการหนังรายวัน/.test(n) && /BKJ\s*2/i.test(n));
+  if (dn && L.some(s => /^BKJ2-/.test(s.c))) {
+    let D = [];
+    try {
+      D = parseSig(wb, 'Bangkok Jams', n => (n === dn ? 'BKJ2-D' : null));
+    } catch (_) {
+      D = [];
+    }
+    const per = ((D[0] || {}).rows || []).filter(r => BKJSC.test(String(r.ty || '').trim()));
+    if (per.length)
+      for (const s of L)
+        if (/^BKJ2-/.test(s.c)) {
+          const full = new Set(s.rows.map(r => String(r.ad || '').trim()));
+          s.rows = stable([
+            ...s.rows,
+            ...per.filter(r => !full.has(String(r.ad || '').trim())).map(r => ({ ...r })),
+          ]);
+        }
+  }
+  for (const s of L) {
+    const M = new Map();
+    for (const r of s.rows) {
+      const a = String(r.ad || '').trim();
+      if (!a) continue;
+      const m = String(r.ty || '')
+        .trim()
+        .match(BKJSC);
+      let x = M.get(a);
+      if (!x) M.set(a, (x = { n: new Set(), full: false }));
+      if (m) x.n.add(+m[1]);
+      else x.full = true;
+    }
+    const seen = new Set();
+    s.rows = s.rows.filter(r => {
+      const a = String(r.ad || '').trim(),
+        x = M.get(a);
+      if (!x || x.full || !x.n.size) return true;
+      const k = a + '|' + (r.off ? 1 : 0);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      r.scrs = [...x.n].sort((p, q) => p - q);
+      return true;
+    });
+  }
+}
 const bkjCode = sn => {
   if (/^BKJ\s*1?\s*ALL$/i.test(sn)) return 'BKJ1 ALL';
   const m = sn.match(/^BKJ\s*2\s*-\s*(A|B|R|RED|BLUE)$/i);
@@ -12072,7 +12189,11 @@ function parsePlaylist(f) {
       const V = venOf(f.name);
       if (V) return ret(parseVen(f, wb, V, I));
     } /* 4.4 */
-    if (wb.SheetNames.some(n => bkjCode(n))) return ret(parseSig(wb, 'Bangkok Jams', bkjCode));
+    if (wb.SheetNames.some(n => bkjCode(n))) {
+      const L = parseSig(wb, 'Bangkok Jams', bkjCode);
+      bkjSome(L, wb);
+      return ret(L);
+    }
     if (/BKJ|Bangkok\s*Jam/i.test(f.name) || wb.SheetNames.some(n => /^BKJ\s*\d/i.test(n)))
       return plSkip(
         `ไฟล์ BKJ แต่ชื่อชีตไม่ตรงแบบที่ระบบรู้จัก (${
@@ -12301,6 +12422,23 @@ const plRepOf = I =>
 /* ตอนเติม: หมายเหตุที่พูดถึงจอที่กำลังเติม (ไม่ออน / ยกเว้น / เฉพาะ …) แต่ระบบอ่านกติกาไม่ออก → ขึ้นใน “ควรตรวจ” ไม่เปลี่ยนผลการเติม */
 const RULEW = /ยกเว้น|ไม่ออน|ไม่ขึ้น|ไม่รับ|ฉพาะ|ห้าม|งด/,
   NORMN = t => String(t || '').replace(/([ัิ-ฺ็-๎])\1+/g, '$1');
+const jamColsOf = (ws, lc) => {
+  const m = new Map(),
+    c0 = col2n(lc);
+  if (!ws) return m; /* 5.5.97: คอลัมน์ของแต่ละจอในบล็อก BKJ → เลขจอ (แถวที่มีป้าย BANGKOK / BKJ / JAM) */
+  for (let r = 8; r <= 14; r++) {
+    const x = ws[lc + r];
+    if (!(x && /BANGKOK|BKJ|JAM/i.test(cl(x.v)))) continue;
+    for (let c = c0 + 1; c < c0 + 60; c++) {
+      const y = ws[n2col(c) + r],
+        v = y ? cl(y.v) : '';
+      if (!/^\d{1,3}$/.test(v)) break;
+      m.set(n2col(c), +v);
+    }
+    break;
+  }
+  return m;
+};
 const jamNumsOf = (ws, lc) => {
   const s = new Set(),
     c0 = col2n(lc);
@@ -12806,7 +12944,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.96 (30 พ.ย. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.97 (30 พ.ย. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -17235,6 +17373,7 @@ const vHelp =
 <li><b>ไม่พบจอนี้ใน Playlist</b> ยังไม่ได้ใส่ Playlist ของสื่อนั้น หรือรหัสจอไม่ตรง ใส่ Playlist ให้ครบแล้วเติมใหม่</li>
 <li><b>ใช้รายการของสื่ออื่น</b> ระบบเติมจากรายการใกล้เคียงให้ เทียบกับ Playlist อีกครั้ง (จอ Spare ที่ใช้รายการสื่ออื่น และจอ CITY ที่ใช้รายการ THE CITY เป็นเรื่องปกติ ไม่ขึ้นใน “ควรตรวจ”)</li>
 <li><b>รหัสนี้อยู่ในหลายสื่อ</b> ตั้งชื่อชีตในใบเช็คให้มี 40/80 + Blue/Red, CITY หรือ Spare แล้วเติมใหม่</li>
+<li><b>Bangkok Jam: หนังที่ Playlist ออนบางจอ</b> (5.5.97) ช่อง Type ใน Playlist เป็นจอทีละจอ (เช่น BKJ-14_… / BKJ2-45_…) → ชีตที่ไม่มีจอนั้นเลย ไม่ใส่หนังเรื่องนั้น • ชีตที่มีบางจอ ใส่ชื่อหนัง และใส่ <b>0 พื้นเทา</b> ในช่องของจอที่ไม่ออน (สูตร % นับ 0 เป็นตัวเลข จอนั้นจึงไม่ค้าง • หน้ามือถือและใส่วันที่ถ่ายไม่นับช่อง 0) • BKJ2 อ่านแถวรายจอจากชีตรายการหนังรายวันด้วย (เดิมไม่ลงเลย) • บอกในผลการเติมเป็น “ข้อมูล: Playlist ออนเฉพาะบางจอ”</li>
 <li><b>บอกโฟลเดอร์ที่จะบันทึก</b> (5.5.96) ใต้ปุ่มบันทึกในหน้าผลการเติมบอกว่าจะบันทึกลงโฟลเดอร์ไหน พร้อมลิงก์ “เลือกโฟลเดอร์อื่น” • ถ้าโฟลเดอร์ที่จำไว้ไม่มีใบที่เติม (เช่น ยังจำโฟลเดอร์รอบก่อน) ปุ่มเปลี่ยนเป็น “เลือกโฟลเดอร์แล้วบันทึก” และขึ้นเตือนสีส้ม ระบบไม่บันทึกลงโฟลเดอร์นั้นเอง • ยังไม่เคยเลือกโฟลเดอร์ ปุ่มเป็น “เลือกโฟลเดอร์แล้วบันทึก” เลือกครั้งแรกแล้วระบบจำไว้</li>
 <li><b>บันทึกทับไฟล์เดิมไม่ค้างแล้ว</b> (5.5.95) บางเครื่องกดบันทึกแล้วค้างที่ “ยังไม่ได้คำตอบจาก Chrome” เพราะกล่องถามสิทธิ์เล็ก ๆ ของ Chrome ไม่ขึ้น — ตอนนี้ถ้า Chrome ยังไม่ให้สิทธิ์ ระบบเปิดหน้าต่างเลือกโฟลเดอร์ที่โฟลเดอร์เดิมให้เลย กด “เลือกโฟลเดอร์” แล้วกด “แก้ไขไฟล์” ที่ Chrome ถามกลางจอ (ถ้ามีตัวเลือก “อนุญาตทุกครั้งที่เข้าชม” เลือกอันนั้น ครั้งหน้าไม่ต้องเลือกอีก) • ใช้กับบันทึกผลการเติม ใส่วันที่ถ่าย ใบเปล่าเดือนใหม่ จอใหม่ และการอ่านโฟลเดอร์รูป</li>
 <li><b>หน้ามือถือ: ดู Playlist ของจอ</b> (5.5.94) กดจอแล้วกด “ดู Playlist ของจอนี้” เห็น Playlist ของจอนั้นตามลำดับในไฟล์ เรื่องที่ยังไม่ถ่ายเป็นแถบสีเหลือง (มีปุ่ม “ตัวถัดไป” และดูเฉพาะที่ยังไม่ถ่ายได้) • ท้ายรายการบอกเรื่องที่ Playlist ถอดแล้ว และชื่อในใบเช็คที่หาใน Playlist ไม่เจอ • ต้องใส่ Playlist ไว้ตอนกดส่งเข้าหน้ามือถือ • แก้รหัสจอในหน้ามือถือที่ขึ้นเป็นตัวเลข (เช่น 46.19…) และใบ MRT ที่ทุกจอขึ้นซ้ำกัน — อ่านหัวจอได้ทุกแบบใบ</li>
@@ -18088,7 +18227,8 @@ async function phSnap(fs) {
             d = [];
           for (const i of its) {
             const q = ws[L + i[2]];
-            if (q && typeof q.v === 'number')
+            if (q && q.v === 0) continue;
+            /* 5.5.97: 0 = จอนี้ไม่ออนหนังเรื่องนี้ (BKJ ออนบางจอ) ไม่นับ */ if (q && typeof q.v === 'number')
               d.push([i[0], Number.isInteger(q.v) && q.v >= 1 && q.v <= 31 ? q.v : 0, i[3] || 0]);
             else t.push([i[0], i[3] || 0]);
           }
@@ -18097,7 +18237,7 @@ async function phSnap(fs) {
             y: (id && id.y) || '',
             p: x.sn.trim(),
             l: (id && id.l) || '',
-            n: its.length,
+            n: t.length + d.length,
             s: d.length,
             t,
             d,
