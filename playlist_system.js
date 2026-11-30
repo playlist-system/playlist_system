@@ -197,6 +197,7 @@
  *   เวอร์ชัน 5.5.92: ชื่อจอให้ตรงกับโฟลเดอร์ (สถานที่ + Format)
  *   เวอร์ชัน 5.5.93: จอใหม่ รอรายการหนัง (แจ้งให้ทราบ แทนต้องแก้)
  *   เวอร์ชัน 5.5.94: หน้ามือถือ ดู Playlist ของจอ + อ่านหัวจอทุกแบบใบ
+ *   เวอร์ชัน 5.5.95: บันทึกทับไฟล์เดิมไม่ค้าง (เปิดหน้าต่างเลือกโฟลเดอร์แทนกล่องถามสิทธิ์)
  * ======================================================================
  */
 
@@ -3853,7 +3854,7 @@ const pkStuck = () =>
   SHOTPK || SHOTUP
     ? 'Chrome ยังเปิดโฟลเดอร์ที่เลือกไว้ก่อนหน้านี้ไม่เสร็จ (ไดรฟ์เครือข่ายอ่านช้า) — ระหว่างนี้ Chrome จะไม่เปิดหน้าต่างเลือกไฟล์อื่น รอสักครู่ หรือกด F5 โหลดหน้าใหม่ แล้วเลือกโฟลเดอร์ที่เล็กลง'
     : '';
-async function shotPick() {
+async function shotPick(st) {
   let done = false,
     tm = null;
   const onF = () => {
@@ -3871,7 +3872,7 @@ async function shotPick() {
   SHOTPK = true;
   addEventListener('focus', onF);
   try {
-    return await showDirectoryPicker({ id: 'pic', mode: 'read' });
+    return await showDirectoryPicker({ id: 'pic', mode: 'read', ...fsAt(st) });
   } finally {
     done = true;
     SHOTPK = false;
@@ -10633,18 +10634,18 @@ async function nsFold(pick, quiet) {
     return;
   }
   const hs = [];
+  let st = null;
   try {
     if (!pick)
       for (const key of ['pzn', 'cmp', 'pic']) {
         const h = await HDB.get(key).catch(() => null);
         if (!h || hs.some(x => x.name === h.name)) continue;
-        let ok = (await h.queryPermission({ mode: 'read' })) === 'granted';
-        if (!ok && !quiet) ok = (await h.requestPermission({ mode: 'read' })) === 'granted';
-        if (ok) hs.push(h);
-      }
+        if (await fsHas(h, 'read')) hs.push(h);
+        else if (!st) st = h;
+      } /* 5.5.95: ไม่ขอสิทธิ์ผ่านกล่องเล็กของ Chrome — ไม่มีโฟลเดอร์ที่ได้สิทธิ์ → เปิดหน้าต่างเลือกที่โฟลเดอร์เดิม */
     if (!hs.length) {
       if (quiet) return;
-      hs.push(await showDirectoryPicker({ id: 'nwfd', mode: 'read' }));
+      hs.push(await showDirectoryPicker({ id: 'nwfd', mode: 'read', ...fsAt(st) }));
     }
   } catch (e) {
     if (quiet || (e && e.name === 'AbortError')) return;
@@ -10841,6 +10842,16 @@ let DB = [],
   dirty = 0;
 const FSA =
   typeof window.showDirectoryPicker === 'function'; /* บันทึกทับไฟล์เดิมได้เฉพาะ Chrome / Edge บนคอม */
+/* 5.5.95: โฟลเดอร์ที่จำไว้ แต่ Chrome ยังไม่ให้สิทธิ์ในรอบนี้ — ไม่ขอผ่านกล่องเล็กข้างแถบที่อยู่ (บางเครื่องกล่องไม่ขึ้น กดบันทึกแล้วค้างที่ “ยังไม่ได้คำตอบจาก Chrome”)
+   เปิดหน้าต่างเลือกโฟลเดอร์ที่โฟลเดอร์เดิมแทน → กด “เลือกโฟลเดอร์” แล้ว Chrome ถามกลางจอ • โฟลเดอร์ที่ให้สิทธิ์แล้ว (เช่น “อนุญาตทุกครั้ง”) ใช้ต่อได้เลยเหมือนเดิม */
+const fsHas = async (d, mode) => {
+    try {
+      return !!d && (await d.queryPermission({ mode })) === 'granted';
+    } catch (_) {
+      return false;
+    }
+  },
+  fsAt = d => (d && !d.vdir ? { startIn: d } : {});
 let CKDIR = null;
 const HDB = {
   p: null,
@@ -12757,7 +12768,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.94 (30 พ.ย. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.95 (30 พ.ย. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -17186,6 +17197,7 @@ const vHelp =
 <li><b>ไม่พบจอนี้ใน Playlist</b> ยังไม่ได้ใส่ Playlist ของสื่อนั้น หรือรหัสจอไม่ตรง ใส่ Playlist ให้ครบแล้วเติมใหม่</li>
 <li><b>ใช้รายการของสื่ออื่น</b> ระบบเติมจากรายการใกล้เคียงให้ เทียบกับ Playlist อีกครั้ง (จอ Spare ที่ใช้รายการสื่ออื่น และจอ CITY ที่ใช้รายการ THE CITY เป็นเรื่องปกติ ไม่ขึ้นใน “ควรตรวจ”)</li>
 <li><b>รหัสนี้อยู่ในหลายสื่อ</b> ตั้งชื่อชีตในใบเช็คให้มี 40/80 + Blue/Red, CITY หรือ Spare แล้วเติมใหม่</li>
+<li><b>บันทึกทับไฟล์เดิมไม่ค้างแล้ว</b> (5.5.95) บางเครื่องกดบันทึกแล้วค้างที่ “ยังไม่ได้คำตอบจาก Chrome” เพราะกล่องถามสิทธิ์เล็ก ๆ ของ Chrome ไม่ขึ้น — ตอนนี้ถ้า Chrome ยังไม่ให้สิทธิ์ ระบบเปิดหน้าต่างเลือกโฟลเดอร์ที่โฟลเดอร์เดิมให้เลย กด “เลือกโฟลเดอร์” แล้วกด “แก้ไขไฟล์” ที่ Chrome ถามกลางจอ (ถ้ามีตัวเลือก “อนุญาตทุกครั้งที่เข้าชม” เลือกอันนั้น ครั้งหน้าไม่ต้องเลือกอีก) • ใช้กับบันทึกผลการเติม ใส่วันที่ถ่าย ใบเปล่าเดือนใหม่ จอใหม่ และการอ่านโฟลเดอร์รูป</li>
 <li><b>หน้ามือถือ: ดู Playlist ของจอ</b> (5.5.94) กดจอแล้วกด “ดู Playlist ของจอนี้” เห็น Playlist ของจอนั้นตามลำดับในไฟล์ เรื่องที่ยังไม่ถ่ายเป็นแถบสีเหลือง (มีปุ่ม “ตัวถัดไป” และดูเฉพาะที่ยังไม่ถ่ายได้) • ท้ายรายการบอกเรื่องที่ Playlist ถอดแล้ว และชื่อในใบเช็คที่หาใน Playlist ไม่เจอ • ต้องใส่ Playlist ไว้ตอนกดส่งเข้าหน้ามือถือ • แก้รหัสจอในหน้ามือถือที่ขึ้นเป็นตัวเลข (เช่น 46.19…) และใบ MRT ที่ทุกจอขึ้นซ้ำกัน — อ่านหัวจอได้ทุกแบบใบ</li>
 <li><b>จอใหม่ รอรายการหนัง</b> (5.5.93) ช่องจอที่ยังไม่มีหนัง และ Playlist ยังไม่มีจอนั้น (ใส่ Playlist ของแพคแล้ว ใบนี้เติมจออื่นแล้ว) ขึ้นเป็นแจ้งให้ทราบ ไม่ใช่ต้องแก้ — ไม่ต้องทำอะไร วันที่ Playlist มีจอนั้น กดเติมตามปกติ หนังลงให้เอง • อย่ากด “จอปิดถาวร”</li><li><b>ชื่อจอให้ตรงกับโฟลเดอร์</b> (5.5.92) ใส่จอใหม่ใช้ชื่อสถานที่และ Format จากชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) • Format จาก Playlist แปลงเป็นแบบโฟลเดอร์ (_43 → 43) • การ์ด “ชื่อจอในใบเช็ค” › “ไม่ตรงกับชื่อโฟลเดอร์จอ” ติ๊กแล้วกด “แก้ให้ตรงโฟลเดอร์”</li><li><b>ชื่อสถานที่ของจอ</b> (5.5.91) ระบบหาชื่อจาก Playlist → ฐานข้อมูลจอ → ชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) → พิมพ์เอง • จอที่ช่องสถานที่ยังว่าง ใส่ได้ที่ จอใหม่ / ฐานข้อมูลจอ › “จอที่ยังไม่มีชื่อสถานที่” • ตอนเติม (มีฐานข้อมูลจอ) ระบบใส่ชื่อในช่องที่ยังว่างให้เอง ไม่ทับชื่อเดิม</li><li><b>จอใหม่</b> (5.5.90) จอ DGT / ID ใน Playlist ที่ยังไม่อยู่ในใบเช็คของใคร และไม่มีในฐานข้อมูลจอ — ไปที่งานโฟลเดอร์และรูป › จอใหม่ / ฐานข้อมูลจอ แล้วโยนใบเช็คของคนที่ดูแลจอนั้น (ใบที่เติมแล้วก็ได้) ครั้งแรกกด “บันทึกฐานข้อมูลจอของเรา” ระบบจดจอของทีมจากใบเช็คที่ใส่ไว้ ไม่ต้องรอไฟล์จากบริษัท • เติมครั้งถัดไป หนังของจอใหม่ลงให้ตั้งแต่ต้นรอบ</li><li><b>มาช้า</b> (5.5.89) หนังที่เพิ่งมีใน Playlist แต่วันเริ่มสัญญาเป็นวันที่ใบเช็คเติมไปแล้ว (เช่น ทีม Playlist ลืมใส่แล้วมาใส่ทีหลัง หรือไม่ได้เขียน “ขึ้นใหม่”) ระบบลงใต้แถบวันที่ในชื่อหนัง เช่น …_24Nov26_… ลงใต้ 24 พ.ย. ไม่ย้อนไปแถบวันเริ่มสัญญา • ชื่อไม่มีวันที่ หรือวันที่ในชื่อก่อนวันเริ่มสัญญา / หลังวันที่เติม → ลงใต้แถบวันที่เติม • ครึ่งเดือนหลัง ชื่อที่เป็นวันที่ 1–15 ลงใต้แถบ 16 • งาน Freeze Screen ลงตามวันเริ่มเหมือนเดิม • วงเล็บท้ายชื่อบอกว่าลงใต้วันไหน ไม่ต้องแก้</li><li><b>กันตกหล่น</b> (4.2.1) หนังที่มีใน Playlist แต่ยังไม่เคยลงใบเช็คของจอนี้ และวันนี้ไม่ได้ “ขึ้นใหม่” ระบบจึงไม่เพิ่มให้ (วงเล็บบอกวันเริ่มในไฟล์) ดูว่าลืมลงไปหรือเปล่า ถ้าต้องมี ลงเองในใบเช็ค หรือเปิด “เพิ่มหนังกันตกหล่นให้เอง” ในขั้นที่ 3 (4.5) ระบบจะลงให้ใต้แถบวันที่ที่เติม • ส่วน “ขึ้นซ้ำ / ต่อสัญญา ใช้แถวเดิม” อยู่ในสรุปของชีต เป็นข้อมูลเฉย ๆ ไม่ต้องแก้</li>
 <li><b>ไม่ใส่ตามหมายเหตุ / จำนวนครั้ง = 0</b> บอกหนังที่ระบบตั้งใจไม่ใส่ ดูว่าตรงกับ Playlist • งาน Freeze Screen (จำนวนครั้ง = 0) ติ๊กให้ใส่ได้ที่ขั้นที่ 3 ในการตั้งค่า</li>
@@ -19858,13 +19870,12 @@ const ACT = {
         const x = await HDB.get('cmp').catch(() => null);
         if (x) d = x;
       }
-      if (
-        d &&
-        (await d.queryPermission({ mode: 'read' })) !== 'granted' &&
-        (await d.requestPermission({ mode: 'read' })) !== 'granted'
-      )
+      let st = null;
+      if (d && !(await fsHas(d, 'read'))) {
+        st = d;
         d = null;
-      if (!d) d = await showDirectoryPicker({ id: 'cmp', mode: 'read' });
+      }
+      if (!d) d = await showDirectoryPicker({ id: 'cmp', mode: 'read', ...fsAt(st) });
     } catch (e) {
       if (e && e.name === 'AbortError') return;
       note = 'เลือกโฟลเดอร์ไม่ได้';
@@ -19901,13 +19912,12 @@ const ACT = {
         const x = await HDB.get('pic').catch(() => null);
         if (x) d = x;
       }
-      if (
-        d &&
-        (await d.queryPermission({ mode: 'readwrite' })) !== 'granted' &&
-        (await d.requestPermission({ mode: 'readwrite' })) !== 'granted'
-      )
+      let st = null;
+      if (d && !(await fsHas(d, 'readwrite'))) {
+        st = d;
         d = null;
-      if (!d) d = await showDirectoryPicker({ id: 'pic', mode: 'readwrite' });
+      }
+      if (!d) d = await showDirectoryPicker({ id: 'pic', mode: 'readwrite', ...fsAt(st) });
     } catch (e) {
       if (e && e.name === 'AbortError') return;
       note = 'เลือกโฟลเดอร์ไม่ได้';
@@ -19941,14 +19951,13 @@ const ACT = {
         const x = await HDB.get('pic').catch(() => null);
         if (x) d = x;
       }
-      if (
-        d &&
-        (await d.queryPermission({ mode: 'read' })) !== 'granted' &&
-        (await d.requestPermission({ mode: 'read' })) !== 'granted'
-      )
+      let st = null;
+      if (d && !(await fsHas(d, 'read'))) {
+        st = d;
         d = null;
+      }
       if (!d) {
-        d = await shotPick();
+        d = await shotPick(st);
         HDB.set('pic', d).catch(() => {});
       }
     } catch (e) {
@@ -20152,15 +20161,16 @@ const ACT = {
     }
     let d = k === 'pick' ? null : CKDIR;
     const t0 = Date.now();
+    let st = null;
     try {
-      if (d && (await d.queryPermission({ mode: 'readwrite' })) !== 'granted') {
-        svSt('perm');
-        if ((await d.requestPermission({ mode: 'readwrite' })) !== 'granted') d = null;
+      if (d && !(await fsHas(d, 'readwrite'))) {
+        st = d;
+        d = null;
       }
       if (svX()) return;
       if (!d) {
         svSt('pick');
-        d = await showDirectoryPicker({ id: 'ck', mode: 'readwrite', startIn: 'desktop' });
+        d = await showDirectoryPicker({ id: 'ck', mode: 'readwrite', startIn: 'desktop', ...fsAt(st) });
       }
     } catch (e) {
       if (svX()) return;
@@ -20297,15 +20307,16 @@ const ACT = {
     }
     let d = k === 'two' ? D.pk && D.pk.d : k === 'pick' ? null : CKDIR;
     const t0 = Date.now();
+    let st = null;
     try {
-      if (d && (await d.queryPermission({ mode: 'readwrite' })) !== 'granted') {
-        svSt('perm');
-        if ((await d.requestPermission({ mode: 'readwrite' })) !== 'granted') d = null;
+      if (d && !(await fsHas(d, 'readwrite'))) {
+        st = d;
+        d = null;
       }
       if (svX()) return;
       if (!d) {
         svSt('pick');
-        d = await showDirectoryPicker({ id: 'ck', mode: 'readwrite', startIn: 'desktop' });
+        d = await showDirectoryPicker({ id: 'ck', mode: 'readwrite', startIn: 'desktop', ...fsAt(st) });
       }
     } catch (e) {
       if (svX()) return;
@@ -20984,15 +20995,16 @@ const ACT = {
       k === 'pick' || A.pick
         ? null
         : CKDIR; /* 5.5.90: A.pick = ใบที่โยนมาเอง ไม่ได้อยู่ในชุดใบเช็ค → ให้เลือกโฟลเดอร์ของใบนั้น */
+    let st = null;
     try {
-      if (d && (await d.queryPermission({ mode: 'readwrite' })) !== 'granted') {
-        svSt('perm');
-        if ((await d.requestPermission({ mode: 'readwrite' })) !== 'granted') d = null;
+      if (d && !(await fsHas(d, 'readwrite'))) {
+        st = d;
+        d = null;
       }
       if (svX()) return;
       if (!d) {
         svSt('pick');
-        d = await showDirectoryPicker({ id: 'ck', mode: 'readwrite', startIn: 'desktop' });
+        d = await showDirectoryPicker({ id: 'ck', mode: 'readwrite', startIn: 'desktop', ...fsAt(st) });
       }
     } catch (e) {
       if (svX()) return;
@@ -21584,13 +21596,12 @@ const ACT = {
           const x = await HDB.get('pzn').catch(() => null);
           if (x) d = x;
         }
-        if (
-          d &&
-          (await d.queryPermission({ mode: 'read' })) !== 'granted' &&
-          (await d.requestPermission({ mode: 'read' })) !== 'granted'
-        )
+        let st = null;
+        if (d && !(await fsHas(d, 'read'))) {
+          st = d;
           d = null;
-        if (!d) d = await showDirectoryPicker({ id: 'pzn', mode: 'read' });
+        }
+        if (!d) d = await showDirectoryPicker({ id: 'pzn', mode: 'read', ...fsAt(st) });
       } catch (e) {
         if (e && e.name === 'AbortError') return;
         note = 'เลือกโฟลเดอร์ไม่ได้';
@@ -21712,16 +21723,17 @@ const ACT = {
         const x = await HDB.get('ck').catch(() => null);
         if (x) d = x;
       }
-      if (d && (await d.queryPermission({ mode: 'readwrite' })) !== 'granted') {
-        svSt('perm');
-        if ((await d.requestPermission({ mode: 'readwrite' })) !== 'granted') d = null;
+      let st = null;
+      if (d && !(await fsHas(d, 'readwrite'))) {
+        st = d;
+        d = null;
       }
       if (svX()) return;
       if (!d) {
         svSt('pick');
         const t0 = Date.now();
         try {
-          d = await showDirectoryPicker({ id: 'ck', mode: 'readwrite' });
+          d = await showDirectoryPicker({ id: 'ck', mode: 'readwrite', ...fsAt(st) });
         } catch (e) {
           if (e && e.name === 'AbortError') e.pk = pkInfo(e, t0);
           throw e;
