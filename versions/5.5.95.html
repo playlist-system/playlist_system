@@ -960,6 +960,9 @@ h1,h2,h3{letter-spacing:-.005em}
 .r5act{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .r5act .btn{border-radius:999px;min-height:48px}
 .r5sv{font-weight:600;font-size:14px;margin-right:4px}.r5sv.ok{color:var(--ok)}.r5sv.wr{color:var(--wr)}
+/* 5.5.96: บรรทัดใต้ปุ่มบันทึก — บอกโฟลเดอร์ที่จะบันทึก */
+.r5out{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0}.r5dst{display:flex;flex-wrap:nowrap;justify-content:flex-end;align-items:flex-start;gap:2px 6px;font-size:13.5px;color:var(--mu);text-align:right;width:0;min-width:100%}.r5dst span{flex:0 1 auto;min-width:0}.r5dst b{color:var(--fg);font-weight:600}.r5dst svg{width:16px;height:16px;flex:none;margin-top:3px}.r5dst .linkb{flex:none;margin-left:2px}.r5dst.wr,.r5dst.wr b{color:var(--wr)}
+@media (max-width:640px){.r5out{width:100%;align-items:stretch}.r5dst{justify-content:flex-start;text-align:left}}
 .r5grid{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;margin-top:4px}
 .r5rep{flex:999 1 520px;min-width:0;background:var(--sf);border:1px solid var(--ln);border-radius:26px;box-shadow:var(--boxsh);overflow:hidden}
 .r5top{padding:22px 26px 18px;display:flex;flex-direction:column;gap:14px}
@@ -1214,6 +1217,19 @@ a.btn{text-decoration:none}
 .nw-codes{margin:0;font-size:12.5px;line-height:1.8;color:var(--mu);word-spacing:4px;max-height:140px;overflow:auto}
 .nw-none{display:flex;align-items:center;gap:8px}.nw-none svg{width:18px;height:18px;color:var(--ok)}
 .nw-or{margin-top:4px}
+.nw-h5{margin:4px 0 -4px;font-size:15px;font-weight:600;color:var(--tx)}
+.nw-ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.nw-ck input{margin-top:4px;width:17px;height:17px;accent-color:var(--ac);flex:none}
+.nw-chg{display:flex;flex-direction:column;gap:3px;font-size:14px;min-width:0;overflow-wrap:anywhere}.nw-chg s{color:var(--mu)}.nw-chg b{font-weight:600;color:var(--tx)}.nw-chg small{color:var(--mu)}
+.nw-dfl{max-height:520px;overflow:auto}
+.nw-lv{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nw-scr .nw-dl{flex:1 1 280px}
+.nw-loc{width:100%;max-width:420px;padding:7px 10px;border:1px solid var(--ln);border-radius:9px;background:var(--sf);color:var(--tx);font:inherit;font-size:14px}
+.nw-src{font-size:12.5px;color:var(--mu)}
+.nw-lv .linkb{align-self:flex-start}
+.nw-ll{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.nw-ll li{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr);gap:6px 14px;align-items:start;padding:10px 12px;border:1px solid var(--ln);border-radius:12px}
+.nw-lc b{display:block;font-weight:600;color:var(--tx)}.nw-lc small{font-size:12.5px;color:var(--mu)}
+@media (max-width:560px){.nw-ll li{grid-template-columns:1fr}}
 @media (max-width:560px){.nw-card{padding:16px}.nw-code{font-size:24px}.nw-col{min-width:72px}}
 </style></head><body>
 <div class="wrap"><header class="hdr"><div class="brand"><span class="logo5" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M8 7l2-3h4l2 3"/><path d="M9.2 13.6l2 2 3.8-4"/></svg></span><div><b>PHOTO CHECK STUDIO</b><small>BUILT WITH AI • 2026</small></div></div><nav id="hnav" class="hnav" aria-label="เมนูหลัก"></nav></header><div class="shell"><nav id="side" class="side" aria-label="เมนู" data-tour="steps"></nav><div class="mainc"><nav id="sect" class="sect" aria-label="ส่วนของระบบ"></nav><nav id="steps" class="band" aria-label="ขั้นตอน"></nav><main id="app"><div class="boot">กำลังเปิดระบบ …<p class="bootx">ถ้าค้างอยู่หน้านี้นาน หรือระบบเปิดไม่ขึ้น ลองกด Ctrl+F5 ก่อน — ถ้ายังไม่ได้ <a href="https://playlist-system.github.io/playlist_system/versions/">ใช้เวอร์ชันก่อนหน้า</a></p></div></main></div></div><footer class="foot"><span id="ver"></span><span>ไฟล์ทั้งหมดประมวลผลในเครื่องนี้ ไม่ถูกส่งออกไปที่ใด</span><a id="prevv" class="prevv" href="https://playlist-system.github.io/playlist_system/versions/" title="ใช้เมื่อเวอร์ชันล่าสุดมีปัญหา เช่น เปิดไม่ขึ้น หรือเติมผิด">ใช้เวอร์ชันก่อนหน้า</a></footer></div><input type="color" id="colpick" class="sr" tabindex="-1" aria-hidden="true"><input type="file" id="picker" class="sr" tabindex="-1" aria-hidden="true" multiple><input type="file" id="pickdir" class="sr" tabindex="-1" aria-hidden="true" webkitdirectory multiple><div id="ovl"></div><div id="busy"></div><div id="tour"></div><div id="msg" role="status" aria-live="polite"></div><div id="mq"></div>
@@ -2046,8 +2062,8 @@ const SHOTBW={fill:'FF000000',color:'FFFFFFFF',fontName:'Calibri',center:true};
 let SHOTPK=false,SHOTSLOW=false,SHOTUP=false;
 /* 5.5.76: Chrome เปิดหน้าต่างเลือกไฟล์ได้ทีละอัน — ถ้าโฟลเดอร์ที่เลือกก่อนหน้า (ไดรฟ์เครือข่าย) ยังเปิดไม่เสร็จ ปุ่มเลือกไฟล์อื่นจะกดไม่ขึ้น → บอกเหตุแทนการเงียบ */
 const pkStuck=()=>SHOTPK||SHOTUP?'Chrome ยังเปิดโฟลเดอร์ที่เลือกไว้ก่อนหน้านี้ไม่เสร็จ (ไดรฟ์เครือข่ายอ่านช้า) — ระหว่างนี้ Chrome จะไม่เปิดหน้าต่างเลือกไฟล์อื่น รอสักครู่ หรือกด F5 โหลดหน้าใหม่ แล้วเลือกโฟลเดอร์ที่เล็กลง':'';
-async function shotPick(){let done=false,tm=null;const onF=()=>{if(done)return;clearTimeout(tm);tm=setTimeout(()=>{if(done)return;SHOTSLOW=true;MQN='warn';note='Chrome ยังไม่ส่งโฟลเดอร์ที่เลือกมาให้ระบบ — ไดรฟ์เครือข่ายบางแห่งเปิดแบบนี้ไม่ได้ ใช้ปุ่ม “เลือกแบบอัปโหลดโฟลเดอร์” แทน';view()},6000)};
- SHOTPK=true;addEventListener('focus',onF);try{return await showDirectoryPicker({id:'pic',mode:'read'})}finally{done=true;SHOTPK=false;clearTimeout(tm);removeEventListener('focus',onF)}}
+async function shotPick(st){let done=false,tm=null;const onF=()=>{if(done)return;clearTimeout(tm);tm=setTimeout(()=>{if(done)return;SHOTSLOW=true;MQN='warn';note='Chrome ยังไม่ส่งโฟลเดอร์ที่เลือกมาให้ระบบ — ไดรฟ์เครือข่ายบางแห่งเปิดแบบนี้ไม่ได้ ใช้ปุ่ม “เลือกแบบอัปโหลดโฟลเดอร์” แทน';view()},6000)};
+ SHOTPK=true;addEventListener('focus',onF);try{return await showDirectoryPicker({id:'pic',mode:'read',...fsAt(st)})}finally{done=true;SHOTPK=false;clearTimeout(tm);removeEventListener('focus',onF)}}
 /* รายการไฟล์จาก input webkitdirectory → โฟลเดอร์เสมือน (entries / getFile แบบเดียวกับ File System Access) — มีเฉพาะโฟลเดอร์ที่มีรูป */
 function vDir(files){let root=null;const mk=(d,n)=>{let x=d.kids.get(n);if(!x){x={kind:'directory',name:n,kids:new Map()};d.kids.set(n,x)}return x};
  for(const f of files){const p=String(f.webkitRelativePath||f.name).split('/').filter(Boolean),nm=p[p.length-1];if(p.length<2||!IMGX.test(nm)||nm.startsWith('.'))continue;
@@ -3326,7 +3342,8 @@ async function fillWb(f,on,metro,o){const rep=[],FOLD=[];const buf=f.buf.slice(0
    if(!ads&&media==='CITY'&&on.has('CITY|THE CITY')){key='CITY|THE CITY';ads=on.get(key);fb=' (จอ CITY ใช้รายการ THE CITY)'}
    if(!ads){const hit=[...on.keys()].filter(k=>k.split('|')[1]===code);if(hit.length===1){key=hit[0];ads=on.get(key);fb=media==='Spare'?' (จอ Spare ใช้รายการของสื่อ '+hit[0].split('|')[0]+')':' (ใช้รายการของสื่อ '+hit[0].split('|')[0]+(media?' เพราะสื่อ '+media+' ไม่มีจอนี้':' เพราะชื่อชีตไม่ระบุสื่อ')+' — โปรดตรวจ)'}}
    if(!ads&&shutHas(code)){rep.push([sn,code,'ข้อมูล: จอปิดถาวร (จดไว้ในเครื่องนี้) — ไม่เติม',0]);continue}
-   if(!ads){const hit=[...on.keys()].filter(k=>k.split('|')[1]===code);rep.push([sn,code,hit.length>1?'รหัสนี้อยู่ในหลายสื่อ ('+hit.map(k=>k.split('|')[0]).join(', ')+') แต่ชื่อชีตไม่ระบุสื่อ — ตั้งชื่อชีตให้มี 40/80 + Blue/Red, CITY หรือ Spare':'ไม่พบจอนี้ใน Playlist',0]);continue}
+   if(!ads){const hit=[...on.keys()].filter(k=>k.split('|')[1]===code),hasF=c2=>{const L=n2col(c2-1);return Object.keys(ws).some(k=>{const m=k.match(/^([A-Z]+)(\d+)$/);return!!m&&m[1]===L&&+m[2]>14&&!!cl(ws[k].v)})},wbF=()=>{if(wb.__nwF==null)wb.__nwF=wb.SheetNames.some(s2=>{if(notChk(s2)||!mediaOf(s2))return false;const w2=wb.Sheets[s2];return Object.keys(w2).some(k=>{const m=k.match(/^[A-Z]+(\d+)$/);return!!m&&+m[1]>14&&/_\d{1,3}s\b/i.test(String((w2[k]||{}).v||''))})});return wb.__nwF},emp=!!media&&[...on.keys()].some(k=>k.startsWith(media+'|'))&&!hasF(cn)&&(blocks.some(([c2])=>c2!==cn&&hasF(c2))||wbF()); /* 5.5.93: จอใหม่ที่รอรายการหนัง = ช่องจอนี้ยังไม่มีหนังเลย แต่จออื่นในชีตนี้ (หรือชีตอื่นในใบเดียวกัน) เติมแล้ว และ Playlist ของแพคนี้ใส่ไว้แล้ว (มีจออื่นของแพค) → แจ้งให้ทราบ • ใบเปล่าทั้งใบ / ลืมใส่ไฟล์ Playlist ของแพค ยังเป็นต้องแก้ “ไม่พบจอนี้ใน Playlist” */
+    rep.push([sn,code,hit.length>1?'รหัสนี้อยู่ในหลายสื่อ ('+hit.map(k=>k.split('|')[0]).join(', ')+') แต่ชื่อชีตไม่ระบุสื่อ — ตั้งชื่อชีตให้มี 40/80 + Blue/Red, CITY หรือ Spare':emp?'ตรวจ: จอใหม่ รอรายการหนัง — Playlist ยังไม่มีจอนี้ และช่องยังไม่มีหนัง • วันที่ Playlist มีจอนี้ กดเติมตามปกติ หนังลงให้เอง (ถ้ารอนานผิดปกติ ตรวจว่ารหัสจอพิมพ์ถูก)':'ไม่พบจอนี้ใน Playlist',0]);continue}
    jobs.push([sn,n2col(cn-1),ads,DB.find(s=>s.m+'|'+s.c===key),'']);rep.push([sn,code,'เติมแล้ว'+fb,ads.length])}
   if(blocks.length&&avRowOf(ws)===10){const av=avCols(ws);for(const cn of av.filter(c=>!av.includes(c-1))){if(blocks.some(x=>x[0]===cn))continue;const lc=n2col(cn-1),label=lab10(ws,sn,cn),scr=screen10(ws,sn,cn)||namedScreen(txt10(ws,cn).join(' '),'',sn);if(!scr){rep.push([sn,label,'ไม่พบจอนี้ใน Playlist',0]);continue}const ads=listOf(scr,o);jobs.push([sn,lc,ads,scr,'']);rep.push([sn,label+' → '+scr.c,'เติมแล้ว',ads.length])}} /* ใบเช็คแบบใหม่ที่มีทั้งจอ DGT และจอที่ไม่มีรหัส (เช่น CCTV: Signature Max – Air Traveller Gateway) */
   if(!blocks.length&&/METRO/i.test(sn.replace(/[^A-Za-z]/g,''))&&metro.length){let first=0;
@@ -3918,10 +3935,10 @@ const shutHTML=S=>{if(!S||!(S.go.length+S.no.length))return'';const li=(d,t)=>`<
   `${S.go.length?`<ul>${S.go.map(d=>li(d)).join('')}</ul>`:''}${S.no.length?`<p><b>เอาออกไม่ได้ — เอาออกเองในใบเช็ค</b></p><ul>${S.no.map(d=>li(d,d.why)).join('')}</ul>`:''}<p class="hint">เอาออกทั้งช่อง รวมหนังที่ถ่ายแล้ว และแก้ชีต Analysis ให้ • ไฟล์ก่อนเติมอยู่ในโฟลเดอร์สำรองก่อนเติม • จอที่จดไว้: ${shutL().map(x=>`<button class="r5go" data-a="shutmk" data-k="${esc(x.c)}" title="ยกเลิกจอปิดถาวร">${esc(x.c)} ✕</button>`).join(' ')}</p>`)};
 let SDB,SDQ=null,SDA=null,SDX={no:new Set(),rm:new Set()}; /* 5.5.8: SDX.no = จอที่เลือกไม่เพิ่ม / ไม่ย้าย • SDX.rm = จอที่ไม่มีในฐานข้อมูลแต่เลือกเอาออก (คีย์ ไฟล์|รหัส) */
 /* 5.5.52: ย้ายจอ → เพิ่มจอที่ขาด → แก้สูตร หลายขั้นแล้วกดบันทึกครั้งเดียว — SDA.pend = ทุกไฟล์ที่แก้แต่ยังไม่ได้บันทึก • SDA.kinds = ขั้นที่ทำ */
-const SDAK={move:'ย้ายจอ',add:'เพิ่มจอ',fix:'แก้สูตร',new:'ใส่จอใหม่'},sdaL=A=>A.pend||A.names,sdaKs=A=>A.kinds||[A.kind||'add'],sdaWhat=A=>sdaKs(A).map(k=>SDAK[k]).join(' + ');
+const SDAK={move:'ย้ายจอ',add:'เพิ่มจอ',fix:'แก้สูตร',new:'ใส่จอใหม่',loc:'ใส่ชื่อสถานที่'},sdaL=A=>A.pend||A.names,sdaKs=A=>A.kinds||[A.kind||'add'],sdaWhat=A=>sdaKs(A).map(k=>SDAK[k]).join(' + ');
 const sdaPrev=()=>SDA&&SDA.sig===ckSig()&&!SDA.sv&&sdaL(SDA).length?SDA:null; /* เรียกก่อนแก้ไฟล์ (ckSig เปลี่ยนเมื่อไฟล์เปลี่ยน) */
 const sdaJoin=(P0,kind,names)=>({pend:[...new Set([...(P0?sdaL(P0):[]),...names])],kinds:[...new Set([...(P0?sdaKs(P0):[]),kind])]});
-const sdaBk=A=>{const k=sdaKs(A);return k.includes('move')?'สำรองก่อนย้ายจอ':k.includes('add')||k.includes('new')?'สำรองก่อนเพิ่มจอ':'สำรองก่อนแก้สูตร'};
+const sdaBk=A=>{const k=sdaKs(A);return k.includes('move')?'สำรองก่อนย้ายจอ':k.includes('add')||k.includes('new')?'สำรองก่อนเพิ่มจอ':k.includes('loc')?'สำรองก่อนใส่ชื่อจอ':'สำรองก่อนแก้สูตร'};
 function sdaBtns(A){const L=sdaL(A);if(A.sv||!L.length)return'';const more=L.length>A.names.length||sdaKs(A).length>1;
  return`${more?`<p class="hint">ยังไม่ได้บันทึก ${L.length} ไฟล์ (${esc(sdaWhat(A))}) — กดบันทึกครั้งเดียวได้ครบทุกขั้น: ${esc(L.join(', '))}</p>`:''}<div class="picb">${FSA?`<button class="btn primary" data-a="sdbsave">${IC.save}${A.pick?'บันทึกลงโฟลเดอร์ (เลือกโฟลเดอร์ของใบนี้)':`บันทึกลงโฟลเดอร์ใบเช็ค${CKDIR?` (${esc(CKDIR.name)})`:''}`}</button>`:''}<button class="btn ${FSA?'secondary':'primary'}" data-a="sdbdl">${IC.dl}ดาวน์โหลด (.zip)</button>${FSA&&!A.pick?'<button class="linkb" data-a="sdbsave" data-k="pick">บันทึกไปโฟลเดอร์อื่น</button>':''}</div>`}
 const sdbKy=(n,c)=>n+'|'+sdbK(c); /* 4.8.1: SDA = ผลเพิ่มจอในใบเช็คของหน้านี้ {done,names,sv} */
@@ -3953,14 +3970,16 @@ async function sdbLoad(files){const f=files.find(x=>/\.xls[xm]?$/i.test(x.name))
    จอใหม่ = จอ DGT / ID ใน Playlist ที่ยังไม่อยู่ในใบเช็คที่ใส่ไว้ ไม่มีในฐานข้อมูลจอ ไม่ได้จดว่า “ไม่ใช่จอของทีมเรา” (D.ign) และไม่ใช่จอปิดถาวร
    ผู้ใช้โยนใบเช็คของคนที่ดูแลจอนั้น → ระบบใส่ช่องจอใหม่ลงชีตแพคเดียวกัน (ใบที่เติมแล้วก็ได้: ช่องใหม่ยังไม่มีหนัง เติมครั้งถัดไประบบลงหนังให้ตั้งแต่ต้นรอบ)
    + แถวในชีต Analysis แล้วจดในฐานข้อมูลจอ (ps_sdb) ว่าเป็นของคนนั้น • ไม่มีไฟล์ฐานข้อมูลจากบริษัท → ทำของทีมเองจากใบเช็คที่ใส่ไว้ (D.own) • ดาวน์โหลดเป็น Excel แบบ Data Base ได้ */
-let NWS={pick:{},not:new Set(),cur:'',res:null,sel:new Set()}; /* pick: รหัส → {f,plan} • not: จอที่เลือกว่าไม่ใช่ของทีม • res: ผลที่ใส่แล้ว • sel: จอใหม่ที่เลือกตอนทำฐานข้อมูลครั้งแรก */
+let NWS={pick:{},not:new Set(),cur:'',res:null,sel:new Set(),loc:{},fold:null,fdirs:null,blank:null,locres:null,diff:null,dsel:new Map(),fv:0}; /* pick: รหัส → {f,plan} • not: จอที่เลือกว่าไม่ใช่ของทีม • res: ผลที่ใส่แล้ว • sel: จอใหม่ที่เลือกตอนทำฐานข้อมูลครั้งแรก */
 const NSIGN='ไม่ใช่จอของทีมเรา';
 const nsK=c=>{const k=sdbK(c);return/^(DGT|ID)/.test(k||'')?k:''};
 const nsLoc=s=>{const n=String(s.n||'').trim(),c=String(s.c||'').trim();return c&&n.toUpperCase().startsWith(c.toUpperCase())?n.slice(c.length).replace(/^[\s_:\-]+/,'').trim():''};
 const nsStem=n=>String(n||'').replace(/\.xls[xm]?$/i,'').trim();
 const nsNd=f=>{if(!f.nd){try{f.nd=sheetNeeds(f.buf,f.name)}catch(_){f.nd={S:[]}}}return f.nd};
 const nsPk=pk=>mediaOf(pk||'')||(/spare/i.test(pk||'')?'Spare':null);
-function nsPl(){const seen=new Set(),out=[];for(const s of DB){const k=nsK(s.c);if(!k||seen.has(k))continue;seen.add(k);const loc=nsLoc(s);out.push({k,c:String(s.c).trim(),pk:String(s.m||''),fmt:String(s.f||'').trim(),loc,pd:s.pd||0,bare:!loc})}return out}
+/* 5.5.92: Format แบบชื่อโฟลเดอร์จอ — Playlist เขียนจอใหม่เป็น _43 / 4:3 → 43 / 4-3 */
+const nsFmt=f=>String(f||'').trim().replace(/^\(+|\)+$/g,'').trim().replace(/^_+/,'').replace(/:/g,'-');
+function nsPl(){const seen=new Set(),out=[];for(const s of DB){const k=nsK(s.c);if(!k||seen.has(k))continue;seen.add(k);const loc=nsLoc(s);out.push({k,c:String(s.c).trim(),pk:String(s.m||''),fmt:nsFmt(s.f),loc,pd:s.pd||0,bare:!loc})}return out}
 function nsHave(){const H=new Map();for(const f of TC)for(const[sn,c]of ndCodesX(nsNd(f))){const k=sdbK(c);if(k&&!H.has(k))H.set(k,{name:f.name,sn})}return H}
 function nsFind(){const D=sdb();if(!D||!DB.length)return[];const H=nsHave(),inD=new Set(D.rows.map(r=>r.k)),ig=new Set((D.ign||[]).map(x=>x.k));
  return nsPl().filter(x=>!H.has(x.k)&&!inD.has(x.k)&&!ig.has(x.k)&&!shutHas(x.c))}
@@ -4005,12 +4024,110 @@ function nsXlsxBuf(){const D=sdb();if(!D)return null;const A=[['Code','Location'
  const ws=XLSX.utils.aoa_to_sheet(A);ws['!cols']=[{wch:12},{wch:44},{wch:14},{wch:10},{wch:22},{wch:22}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data Base');
  return XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true})}
 function nsXlsx(){const b=nsXlsxBuf();if(!b)return;const d=new Date(Date.now()+7*36e5);saveBlob(`ฐานข้อมูลจอ_${d.getUTCDate()}-${d.getUTCMonth()+1}-${d.getUTCFullYear()+543}.xlsx`,b)}
+/* ===== 5.5.91: ชื่อสถานที่ของจอ — หาจาก Playlist → ฐานข้อมูลจอ → ชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) → พิมพ์เอง
+   ใส่ลงช่องสถานที่ในหัวตาราง (เฉพาะช่องที่ยังว่าง) + ชื่อจอในชีต Analysis + ฐานข้อมูลจอ ===== */
+/* ชื่อโฟลเดอร์จอ “DGT999 สถานที่ตัวอย่าง (40R) (16-9)” → {k, c, loc} • ตัดแท็กแพค (40R) และ Format ท้ายชื่อ (วงเล็บภาษาอังกฤษ/ตัวเลขที่มีช่องว่างนำหน้า) */
+const NWNF=/^(?:CCTV|Spare|SP)$/i,NWFF=/^(?:AT)?\d{1,2}-\d{1,2}$|^_?\d{2,3}$|^[A-Za-z][A-Za-z0-9-]{1,9}$/;
+const nsFolderLoc=n=>{const s=String(n||'').replace(/\)\s*\(/g,') (').replace(/\s+/g,' ').trim(),t=(s.match(/^[^\s_]+/)||[''])[0],k=nsK(t);if(!k||k!==sdbK(t))return null;
+ let r=s.slice(t.length).replace(/^[\s_]+/,'');const G=[]; /* วงเล็บท้ายชื่อ (มีช่องว่างนำหน้า) จากขวา: Format / CCTV / Spare จนถึงแท็กแพค (40R) — ไม่มีแท็ก ตัดเฉพาะที่หน้าตาเป็น Format */
+ for(let i=0;i<5;i++){const m=r.match(/\s\(([A-Za-z0-9:\-_.+]{1,12})\)$/);if(!m)break;const g=m[1];if(/^(?:40|80)\s*[BR]$/i.test(g)){r=r.slice(0,m.index);break}if(!NWNF.test(g)&&!NWFF.test(g.replace(/:/g,'-')))break;G.unshift(g);r=r.slice(0,m.index)}
+ r=r.trim();return r?{k,c:t,loc:r,fmt:nsFmt(G.find(g=>!NWNF.test(g))||'')}:null};
+/* อ่านชื่อจอจากโฟลเดอร์ (อ่านอย่างเดียว): หาโฟลเดอร์รอบ (เช่น 11 Nov 2026 16-30 / 10 Oct 16-31) ลึกไม่เกิน 3 ชั้น ใช้เฉพาะรอบล่าสุด ~2 เดือน
+   รอบ → จอ หรือ รอบ → แพค → จอ • ชื่อเดียวกันหลายรอบ ใช้รอบใหม่สุด • คืน Map(รหัส → {loc, o, src}) */
+async function nsNameScan(root,quiet){const M=new Map(),d0=new Date(Date.now()+7*36e5),Y=d0.getUTCFullYear()%100,now=(Y*12+d0.getUTCMonth())*2+(d0.getUTCDate()>=16?1:0);let nd=0;
+ const ls=async h=>{nd++;if(!quiet&&nd%15===0){note=`กำลังอ่านชื่อจอจากโฟลเดอร์ “${root.name}” … ${nd} โฟลเดอร์`;view();await new Promise(r=>setTimeout(r,0))}try{return await picDirs(h)}catch(_){return[]}};
+ const rkOf=r=>{const y=r.y!=null?r.y:(r.m<=d0.getUTCMonth()?Y:Y-1);return(y*12+r.m)*2+(r.a>=16?1:0)};
+ const take=(n,o,src)=>{const x=nsFolderLoc(n);if(!x)return false;const e=M.get(x.k);if(!e||o>e.o)M.set(x.k,{loc:x.loc,fmt:x.fmt,o,src,nm:n});return true};
+ const scr=async(h,o,src,dep)=>{for(const[n,x]of await ls(h)){if(take(n,o,src))continue;if(dep<1&&cpkOf(n))await scr(x,o,src,dep+1)}};
+ const walk=async(h,dep)=>{for(const[n,x]of await ls(h)){if(/^[.#]/.test(n))continue;const r=cRnd(n);if(r){const o=rkOf(r);if(o>=now-3&&o<=now+1)await scr(x,o,n,0);continue}if(take(n,-9,h.name))continue;if(dep<3)await walk(x,dep+1)}};
+ const r0=cRnd(root.name);if(r0)await scr(root,rkOf(r0),root.name,0);else await walk(root,0);return M}
+/* ชื่อสถานที่ของจอ: พิมพ์เอง → ชื่อโฟลเดอร์ที่อ่านไว้ → Playlist → ฐานข้อมูลจอ */
+function nsLocOf(x){const t=NWS.loc[x.k];if(t)return{loc:t,src:'พิมพ์เอง'};const f=NWS.fold&&NWS.fold.get(x.k);if(f&&f.loc)return{loc:f.loc,src:'โฟลเดอร์ '+f.src};if(x.loc)return{loc:x.loc,src:'Playlist'};
+ const D=sdb(),r=D&&D.rows.find(z=>z.k===x.k&&z.loc);return r?{loc:r.loc,src:'ฐานข้อมูลจอ'}:{loc:'',src:''}} /* 5.5.92: ชื่อโฟลเดอร์จอมาก่อน Playlist (ทีมใช้ชื่อโฟลเดอร์เป็นหลัก) */
+function nsFmtOf(x){const f=NWS.fold&&NWS.fold.get(x.k);if(f&&f.fmt)return{fmt:f.fmt,src:'โฟลเดอร์ '+f.src};if(x.fmt)return{fmt:nsFmt(x.fmt),src:'Playlist'};const D=sdb(),r=D&&D.rows.find(z=>z.k===x.k&&z.fmt);return r?{fmt:nsFmt(r.fmt),src:'ฐานข้อมูลจอ'}:{fmt:'',src:''}}
+/* จอในใบเช็คที่ช่องสถานที่ยังว่าง (ชีตแพค Plan B TV): ช่องรหัสแถว 9–12 = รหัสจอพอดี → สถานที่ = 2 แถวถัดไป • ทั้ง 3 คอลัมน์ของจอ 2 แถว (สถานที่ + แถวถัดไป) ต้องไม่มีข้อความ */
+function nsBlank(f){const nd=nsNd(f),S=(nd.S||[]).filter(z=>z.media&&PKGS.has(z.media)&&(z.codes||[]).length);if(!S.length)return[];let wb;try{wb=XLSX.read(f.buf,{type:'array',sheetRows:16,sheets:S.map(z=>z.sn)})}catch(_){return[]}
+ const out=[],E=XLSX.utils.encode_cell;
+ for(const z of S){const ws=wb.Sheets[z.sn];if(!ws||!ws['!ref'])continue;const M=ws['!merges']||[],tx=(c,r)=>{const q=ws[E({c,r})];return q&&q.v!=null?String(q.v).trim():''},inM=(c,r)=>M.some(m=>m.s.c<=c&&c<=m.e.c&&m.s.r<=r&&r<=m.e.r&&!(m.s.c===c&&m.s.r===r)),rg=XLSX.utils.decode_range(ws['!ref']);
+  for(let c=1;c<=Math.min(rg.e.c,600);c++)for(let r=8;r<=11;r++){const v=tx(c,r);if(!v||/\s/.test(v))continue;const k=nsK(v);if(!k||k!==sdbK(v))continue;const lr=r+2;let ok=true;
+   if(inM(c,lr))ok=false;for(let cc=Math.max(0,c-2);cc<=c&&ok;cc++)for(let rr=lr;rr<=lr+1;rr++)if(tx(cc,rr))ok=false; /* ช่องสถานที่ต้องไม่อยู่กลางช่องรวม (ต้นช่องรวมได้ เช่น N13:N16) */
+   if(ok)out.push({name:f.name,sn:z.sn,col:XLSX.utils.encode_col(c),r:lr+1,code:v,k,fmt:tx(c,r+1).replace(/^\(+|\)+$/g,'')});break}}
+ return out}
+/* เขียนชื่อสถานที่ลงหัวตาราง + เปลี่ยนชื่อจอในชีต Analysis (แถวที่ขึ้นต้นด้วยรหัสจอ และยังไม่มีชื่อสถานที่) • items: [{sn,col,r,code,fmt,loc}] */
+async function nsLocWrite(buf,items){const zip=await JSZip.loadAsync(buf),P=new DOMParser(),XS=new XMLSerializer(),XN='http://www.w3.org/XML/1998/namespace';
+ const wx=P.parseFromString(await zip.file('xl/workbook.xml').async('string'),'application/xml'),rels=P.parseFromString(await zip.file('xl/_rels/workbook.xml.rels').async('string'),'application/xml'),rid={};
+ for(const r of rels.getElementsByTagName('Relationship'))rid[r.getAttribute('Id')]=r.getAttribute('Target');
+ const SH=[...wx.getElementsByTagNameNS(NS,'sheet')],pathOf=e=>{const t=rid[e.getAttributeNS(RNS,'id')];return t?(t.startsWith('/')?t.slice(1):'xl/'+t):null},ser=d=>'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+XS.serializeToString(d.documentElement);
+ const cn=ref=>col2n(ref.replace(/\d+/g,''));
+ const put=(doc,ref,text)=>{const rn=+ref.match(/\d+/)[0],sd=doc.getElementsByTagNameNS(NS,'sheetData')[0];if(!sd)return false;const rows=[...sd.getElementsByTagNameNS(NS,'row')];let row=rows.find(x=>+x.getAttribute('r')===rn);
+  if(!row){row=doc.createElementNS(NS,'row');row.setAttribute('r',rn);sd.insertBefore(row,rows.find(x=>+x.getAttribute('r')>rn)||null)}
+  let c=[...row.getElementsByTagNameNS(NS,'c')].find(x=>x.getAttribute('r')===ref);
+  if(!c){c=doc.createElementNS(NS,'c');c.setAttribute('r',ref);row.insertBefore(c,[...row.getElementsByTagNameNS(NS,'c')].find(x=>cn(x.getAttribute('r'))>cn(ref))||null)}
+  const sp=row.getAttribute('spans');if(sp){const[a,b]=sp.split(':').map(Number),ci=cn(ref);if(ci<a||ci>b)row.setAttribute('spans',Math.min(a,ci)+':'+Math.max(b,ci))}
+  while(c.firstChild)c.removeChild(c.firstChild);c.setAttribute('t','inlineStr');const is=doc.createElementNS(NS,'is'),t=doc.createElementNS(NS,'t');t.setAttributeNS(XN,'xml:space','preserve');t.textContent=text;is.appendChild(t);c.appendChild(is);return true};
+ let n=0,ana=0;const by=new Map();for(const x of items){if(!by.has(x.sn))by.set(x.sn,[]);by.get(x.sn).push(x)}
+ for(const[sn,L]of by){const e=SH.find(x=>x.getAttribute('name')===sn),p=e&&pathOf(e),f=p&&zip.file(p);if(!f)continue;const doc=P.parseFromString(await f.async('string'),'application/xml');let ch=false;
+  for(const x of L){if(x.wLoc!==false&&x.loc&&put(doc,x.col+x.r,x.loc)){n++;ch=true}if(x.wFmt&&put(doc,x.col+(x.r-1),x.wFmt)){n++;ch=true}}if(ch)zip.file(p,ser(doc),{createFolders:false})}
+ const AE=SH.find(x=>/ANALYS|วิเคราะห์/i.test(x.getAttribute('name')||'')),ap=AE&&pathOf(AE),af=ap&&zip.file(ap);
+ if(af&&n){const sf=zip.file('xl/sharedStrings.xml'),SST=sf?[...P.parseFromString(await sf.async('string'),'application/xml').getElementsByTagNameNS(NS,'si')].map(si=>[...si.getElementsByTagNameNS(NS,'t')].map(t=>t.textContent).join('')):[];
+  const doc=P.parseFromString(await af.async('string'),'application/xml'),txt=c=>{const t=c.getAttribute('t'),v=c.getElementsByTagNameNS(NS,'v')[0];if(c.getElementsByTagNameNS(NS,'f')[0])return'';if(t==='s')return v?SST[+v.textContent]||'':'';if(t==='inlineStr')return[...c.getElementsByTagNameNS(NS,'t')].map(q=>q.textContent).join('');if(t==='str')return v?v.textContent:'';return''};
+  let ch=false;const cells=[...doc.getElementsByTagNameNS(NS,'c')];
+  for(const x of items){const re=new RegExp('^'+String(x.code).replace(/[-]/g,'\\-')+'(?:\\s|\\(|$)','i'),nm=anaName(x.code,x.loc,x.fmt,x.sn),c=cells.find(q=>re.test(txt(q).trim()));if(!c||txt(c).trim()===nm)continue;
+  while(c.firstChild)c.removeChild(c.firstChild);c.setAttribute('t','inlineStr');const is=doc.createElementNS(NS,'is'),t=doc.createElementNS(NS,'t');t.setAttributeNS(XN,'xml:space','preserve');t.textContent=nm;is.appendChild(t);c.appendChild(is);ana++;ch=true}
+  if(ch)zip.file(ap,ser(doc),{createFolders:false})}
+ if(!n)return{buf,n:0,ana:0};return{buf:u8buf(await zip.generateAsync({type:'uint8array',compression:'DEFLATE'})),n,ana}}
+/* ก่อนเติม (เมื่อมีฐานข้อมูลจอ): จอที่ช่องสถานที่ยังว่าง และ Playlist / ฐานข้อมูลจอมีชื่อแล้ว → ใส่ให้ (ไม่ทับชื่อที่มีอยู่) */
+let LOC0=null;
+async function autoLoc(list){const R={go:[]};const D=sdb();if(!D||!DB.length)return R;const P=new Map(nsPl().map(x=>[x.k,x]));
+ const src=k=>{const x=P.get(k);if(x&&x.loc)return[x.loc,'Playlist'];const r=D.rows.find(z=>z.k===k&&z.loc);return r?[r.loc,'ฐานข้อมูลจอ']:null};
+ for(let i=0;i<list.length;i++){const f=list[i];let B=[];try{B=nsBlank(f)}catch(_){B=[]}const it=B.map(b=>{const s=src(b.k);return s?{...b,loc:s[0],from:s[1]}:null}).filter(Boolean);if(!it.length)continue;
+  let W=null;try{W=await nsLocWrite(f.buf,it)}catch(_){W=null}if(!W||!W.n)continue;list[i]={...f,buf:W.buf,nd:null};for(const x of it)R.go.push({name:f.name,code:x.code,sn:x.sn,loc:x.loc,from:x.from})}
+ return R}
+const locTxt=L=>!L||!L.go.length?[]:['',`ใส่ชื่อสถานที่ของจอ (ก่อนเติม — ช่องที่ยังว่าง) ${L.go.length} จอ`,...L.go.map(d=>`  ${d.code}: ${amvNm(d.name)} › ${d.sn} → ${d.loc} (จาก${d.from})`),''];
+const locHTML=L=>!L||!L.go.length?'':alertHTML('ok',`ใส่ชื่อสถานที่ให้จอที่ยังไม่มีชื่อแล้ว ${L.go.length} จอ`,`<ul>${L.go.map(d=>`<li><b>${esc(d.code)}</b> ${esc(d.loc)} · ใบ${esc(amvNm(d.name))} · ชีต ${esc(d.sn)} <small>(จาก${esc(d.from)})</small></li>`).join('')}</ul><p class="hint">ใส่เฉพาะช่องสถานที่ที่ยังว่าง และชื่อจอในชีต Analysis • ชื่อที่มีอยู่แล้วไม่เปลี่ยน</p>`);
+/* อ่านชื่อจอจากโฟลเดอร์ที่ระบบจำไว้ (Gallary / โฟลเดอร์แยกรูป / โฟลเดอร์เทียบจอ) หรือเลือกใหม่ → NWS.fold • จดชื่อลงฐานข้อมูลจอให้จอที่ยังไม่มีชื่อ */
+async function nsFold(pick,quiet){if(!FSA){if(!quiet){MQN='warn';note=NOFSA}return}const hs=[];let st=null;
+ try{if(!pick)for(const key of['pzn','cmp','pic']){const h=await HDB.get(key).catch(()=>null);if(!h||hs.some(x=>x.name===h.name))continue;if(await fsHas(h,'read'))hs.push(h);else if(!st)st=h} /* 5.5.95: ไม่ขอสิทธิ์ผ่านกล่องเล็กของ Chrome — ไม่มีโฟลเดอร์ที่ได้สิทธิ์ → เปิดหน้าต่างเลือกที่โฟลเดอร์เดิม */
+  if(!hs.length){if(quiet)return;hs.push(await showDirectoryPicker({id:'nwfd',mode:'read',...fsAt(st)}))}}
+ catch(e){if(quiet||e&&e.name==='AbortError')return;MQN='warn';note='เลือกโฟลเดอร์ไม่ได้';return}
+ const M=new Map();for(const h of hs){let X=null;try{X=await nsNameScan(h,quiet)}catch(_){X=null}if(X)for(const[k,v]of X)if(!M.has(k)||v.o>M.get(k).o)M.set(k,v)}
+ NWS.fold=M;NWS.fdirs=hs.map(h=>h.name);NWS.fv=(NWS.fv||0)+1;NWS.blank=null;const D=sdb();let nd=0;
+ if(D){for(const r of D.rows){const x=M.get(r.k);if(!x)continue;if(!r.loc&&x.loc){r.loc=x.loc;nd++}if(!r.fmt&&x.fmt)r.fmt=x.fmt}if(nd){D.at=Date.now();store.set('ps_sdb',JSON.stringify(D));SDQ=null}}
+ if(quiet)return;MQN=M.size?'find':'warn';note=M.size?`อ่านชื่อจอจากโฟลเดอร์ ${hs.map(h=>'“'+h.name+'”').join(', ')} แล้ว พบ ${M.size.toLocaleString()} จอ${nd?` • จดชื่อสถานที่ลงฐานข้อมูลจอ ${nd} จอ`:''}`:`ไม่พบโฟลเดอร์จอที่มีรหัส DGT / ID ใน ${hs.map(h=>'“'+h.name+'”').join(', ')} — กด “เลือกโฟลเดอร์อื่น” แล้วเลือก Gallary หรือโฟลเดอร์เทียบจอ`}
+/* 5.5.92: จอที่ชื่อในหัวตารางไม่ตรงกับชื่อโฟลเดอร์จอ — สถานที่ต่าง (ไม่นับช่องว่าง / ขีด) หรือ Format ต่าง / ว่าง • Format แบบ Playlist (_43) แก้เป็น 43 แม้ไม่มีโฟลเดอร์ */
+const nwNz=s=>String(s||'').replace(/[\s\/\\:*?"<>|]+/g,'').replace(/[–—]/g,'-').toLowerCase(); /* ไม่นับช่องว่าง และตัวอักษรที่ชื่อโฟลเดอร์ใช้ไม่ได้ (/ : ? …) */
+function nsDiff(f){const nd=nsNd(f),S=(nd.S||[]).filter(z=>z.media&&PKGS.has(z.media)&&(z.codes||[]).length);if(!S.length)return[];let wb;try{wb=XLSX.read(f.buf,{type:'array',sheetRows:16,sheets:S.map(z=>z.sn)})}catch(_){return[]}
+ const out=[],E=XLSX.utils.encode_cell;
+ for(const z of S){const ws=wb.Sheets[z.sn];if(!ws||!ws['!ref'])continue;const M=ws['!merges']||[],tx=(c,r)=>{const q=ws[E({c,r})];return q&&q.v!=null?String(q.v).trim():''},inM=(c,r)=>M.some(m=>m.s.c<=c&&c<=m.e.c&&m.s.r<=r&&r<=m.e.r&&!(m.s.c===c&&m.s.r===r)),rg=XLSX.utils.decode_range(ws['!ref']);
+  for(let c=1;c<=Math.min(rg.e.c,600);c++)for(let r=8;r<=11;r++){const v=tx(c,r);if(!v||/\s/.test(v))continue;const k=nsK(v);if(!k||k!==sdbK(v))continue;
+   const cl=tx(c,r+2),fr=tx(c,r+1),cf=nsFmt(fr),F=NWS.fold&&NWS.fold.get(k),why=[];let nl=null,nf=null;
+   if(cl&&F&&F.loc&&nwNz(cl)!==nwNz(F.loc)&&!inM(c,r+2)){nl=F.loc;why.push('loc')}
+   const rf=fr.replace(/^\(+|\)+$/g,'').trim(),wf=F&&F.fmt?F.fmt:(/^_/.test(rf)?cf:'');if(wf&&rf.replace(/\s+/g,'').replace(/:/g,'-').toLowerCase()!==wf.replace(/\s+/g,'').toLowerCase()&&!/^=/.test(fr)&&!inM(c,r+1)){nf=wf;why.push(F&&F.fmt?'fmt':'us')}
+   if(why.length)out.push({name:f.name,sn:z.sn,col:XLSX.utils.encode_col(c),r:r+3,code:v,k,curLoc:cl,curFmt:fr,newLoc:nl,newFmt:nf,why,src:F?F.src:'',key:f.name+'|'+z.sn+'|'+k});
+   break}}
+ return out}
+const nsDiffAll=()=>{const s=ckSig()+'|'+(NWS.fv||0);if(NWS.diff&&NWS.diff.sig===s)return NWS.diff.L;const L=[];for(const f of TC){try{L.push(...nsDiff(f))}catch(_){}}NWS.diff={sig:s,L};return L};
+const nwDsel=x=>NWS.dsel.has(x.key)?NWS.dsel.get(x.key):!x.why.includes('loc')&&!!x.curFmt; /* ค่าเริ่ม: Format ที่เขียนต่าง (เช่น _43) แก้ให้เลย • ชื่อสถานที่ต่าง / ช่อง Format ว่าง ให้เลือกเอง */
+/* จอในใบเช็คชุดนี้ที่ช่องสถานที่ยังว่าง (เก็บไว้ตามชุดใบเช็ค) */
+const nsBlankAll=()=>{const s=ckSig();if(NWS.blank&&NWS.blank.sig===s)return NWS.blank.L;const L=[];for(const f of TC){try{L.push(...nsBlank(f))}catch(_){}}NWS.blank={sig:s,L};return L};
 const blkTxt=B=>['รายงานใบเปล่าเดือนใหม่'+(B.mon?' ('+B.mon+')':''),`ทำจากใบเช็ค ${B.res.length} ไฟล์ • ทำได้ ${B.ok} ไฟล์`,...B.res.flatMap(r=>['',r.name+(r.mx?' (วันที่ล่าสุดในใบเดิม '+thd(s2d(r.mx))+')':''),...r.rep.map(x=>'  '+x[0]+' | '+x[1])])].join('\r\n');
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TABS=[['dat','① ข้อมูล'],['pl','② แก้ไขรายจอ'],['tl','③ แก้ทุกจอ'],['fl','④ เติมใบเช็ครูป']];
 const OP={media:'ทั้งหมด',sort:'orig',newOnly:false,dedupe:true,off:false,hand:true,base:'',r2:'cont',arr:true,arrMk:true,arrSort:true};
 let DB=[],tab='home',fm='ทั้งหมด',q='',cs=null,C=[],last=null,note='',dirty=0;
 const FSA=typeof window.showDirectoryPicker==='function'; /* บันทึกทับไฟล์เดิมได้เฉพาะ Chrome / Edge บนคอม */
+/* 5.5.95: โฟลเดอร์ที่จำไว้ แต่ Chrome ยังไม่ให้สิทธิ์ในรอบนี้ — ไม่ขอผ่านกล่องเล็กข้างแถบที่อยู่ (บางเครื่องกล่องไม่ขึ้น กดบันทึกแล้วค้างที่ “ยังไม่ได้คำตอบจาก Chrome”)
+   เปิดหน้าต่างเลือกโฟลเดอร์ที่โฟลเดอร์เดิมแทน → กด “เลือกโฟลเดอร์” แล้ว Chrome ถามกลางจอ • โฟลเดอร์ที่ให้สิทธิ์แล้ว (เช่น “อนุญาตทุกครั้ง”) ใช้ต่อได้เลยเหมือนเดิม */
+const fsHas=async(d,mode)=>{try{return!!d&&(await d.queryPermission({mode}))==='granted'}catch(_){return false}},fsAt=d=>d&&!d.vdir?{startIn:d}:{};
+/* 5.5.96: โฟลเดอร์ที่จะบันทึกผลการเติม — last.dst = {name, n: ใบที่ชื่อตรงในโฟลเดอร์นั้น, miss: ไม่มีใบไหนเลย (อาจเป็นโฟลเดอร์รอบก่อน)} • {} = ยังไม่เคยเลือก
+   ตรวจชื่อไฟล์ได้เมื่อ Chrome ให้สิทธิ์โฟลเดอร์นั้นอยู่แล้ว (ไม่ถามสิทธิ์เอง) */
+async function svDst(){const L=last;if(!FSA||!L)return;let d=CKDIR;if(!d)d=await HDB.get('ck').catch(()=>null);const D={};
+ if(d){D.name=d.name;if(await fsHas(d,'read')){const ns=L.res.filter(r=>r.blob).map(r=>r.name);let n=0;for(const x of ns){try{await d.getFileHandle(x);n++}catch(_){}}D.n=n;D.miss=ns.length>0&&n===0}}
+ if(last===L&&!L.dst){L.dst=D;if(tab==='res')view()}}
+const r5dst=()=>{const D=last.dst;if(!D)return'';
+ if(!D.name)return`<div class="r5dst">${IC.folder}<span>เลือกโฟลเดอร์ใบเช็คของรอบนี้ ครั้งต่อไประบบจำไว้ให้</span></div>`;
+ if(D.miss)return`<div class="r5dst wr">${IC.folder}<span>โฟลเดอร์ที่จำไว้ <b>${esc(D.name)}</b> ไม่มีใบนี้ (อาจเป็นรอบก่อน) — เลือกโฟลเดอร์ของรอบนี้</span></div>`;
+ return`<div class="r5dst">${IC.folder}<span>บันทึกลงโฟลเดอร์ <b>${esc(D.name)}</b></span><button class="linkb" data-a="savedir" data-k="pick">เลือกโฟลเดอร์อื่น</button></div>`};
 let CKDIR=null;
 const HDB={p:null,db(){return this.p||(this.p=new Promise((ok,no)=>{const r=indexedDB.open('ps_fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
  async get(k){const d=await this.db();return new Promise(ok=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})},
@@ -4355,7 +4472,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.90 (26 พ.ย. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.95 (30 พ.ย. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
@@ -4802,7 +4919,7 @@ const fillSum=(res,n,sec)=>{const A=res.flatMap(r=>r.rep),c=re=>A.filter(x=>re.t
  return['','สรุป',`  เติมแล้ว ${res.filter(r=>r.blob).length} จาก ${n} ไฟล์ • ${A.filter(isFilled).length.toLocaleString()} จอ • ควรตรวจ ${A.filter(isWarn).length} รายการ (ต้องแก้ ${A.filter(isMust).length} • แจ้งให้ทราบ ${A.filter(isNote).length})`,`  กันตกหล่น ${g.length} จอ (${nl(g)} เรื่อง) • ขึ้นซ้ำ / ต่อสัญญา ใช้แถวเดิม ${m.length} จอ (${nl(m)} เรื่อง)`,...(bk.length?[`  ⚠ ข้ามชีตที่เติมไปแล้ว ${bk.length} ชีต (Playlist ย้อนหลัง)`]:[]),`  ⏱ ใช้เวลารวม ${sec} วินาที`]}; /* 4.2.1: บรรทัดบอกข้อมูล (เช่น ขึ้นซ้ำ ใช้แถวเดิม) ไม่ใช่ควรตรวจ */
 const isWarn=x=>isFilled(x)?/ใช้รายการ/.test(x[2])&&!/จอ (Spare|CITY) ใช้รายการ/.test(x[2]):!isInfo(x)&&(x[1]!=='รูปแบบ'||/^ตรวจ/.test(x[2]));
 /* 4.9: ควรตรวจ แบ่ง 2 กลุ่ม — แจ้งให้ทราบ = ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น • ต้องแก้ = ที่เหลือ (เติมไม่ได้ ใช้รายการอื่นแทน จอขาด ชีตที่ข้าม ฯลฯ) */
-const isNote=x=>isWarn(x)&&/^ตรวจ: (มาช้า|กันตกหล่น|ยังไม่ใส่ เพราะวันเริ่ม|ไม่ใส่ตามหมายเหตุ|ไม่ใส่เพราะจำนวนครั้ง)/.test(x[2]),isMust=x=>isWarn(x)&&!isNote(x);
+const isNote=x=>isWarn(x)&&/^ตรวจ: (จอใหม่ รอรายการหนัง|มาช้า|กันตกหล่น|ยังไม่ใส่ เพราะวันเริ่ม|ไม่ใส่ตามหมายเหตุ|ไม่ใส่เพราะจำนวนครั้ง)/.test(x[2]),isMust=x=>isWarn(x)&&!isNote(x);
 let PICR='cur',PICU=0,PICX=null,PICD=null,PZN=null,PZM=store.get('ps_pzm')==='fd'?'fd':'ck'; /* 5.5.1: PZM = ชื่อโฟลเดอร์จอใน .zip ck ตามใบเช็ค / fd ตามโฟลเดอร์ที่มีอยู่ • PZN = โฟลเดอร์ที่อ่านชื่อ */ /* PICX = รายชื่อหนังของใบเช็คในหน้างานโฟลเดอร์และรูป {W,res,bad,n,sig,pic,cmp} (3.13: ผลตรวจโฟลเดอร์เทียบจออยู่ใน cmp) • PICD = โฟลเดอร์แยกรูปที่เลือกล่าสุด */
 let TC=[],TCS='',TCK=null,TCL=null,TCN='',FTAB='home'; /* ใบเช็คของหน้างานโฟลเดอร์และรูป (3.13): TCS = last ใบที่เพิ่งเติม / c ใบในขั้นที่ 3 / dir เปิดทั้งโฟลเดอร์ / own เพิ่มเอง • TCK = ต้นทางตอนเลือก • TCL = ผลการเติมตอนเลือก • FTAB = ขั้นที่ค้างไว้ */
 const sigOf=A=>A.map(f=>f.name+':'+f.buf.byteLength).join('|'),picS=()=>PICX,ckSig=()=>sigOf(TC); /* โฟลเดอร์แยกรูป (3.10): PICR รอบ cur = รอบนี้ / 1 = รอบ 1–15 / both = ทั้ง 2 รอบ (เลือกได้เมื่อวันทำงานเป็นวันที่ 16 ขึ้นไป) • PICU เอาหนังที่เริ่มถึงวันที่ (0 = ทั้งหมด) */
@@ -5138,7 +5255,7 @@ async function anaRun(){if(!TC.length){ANQ=null;return}const sig=ckSig();if(ANQ&
  for(const f of TC){await new Promise(z=>setTimeout(z,0));if(!f.nd){try{f.nd=sheetNeeds(f.buf,f.name)}catch(_){f.nd={S:[]}}}let P=null;try{P=await wbPost(f.buf,{sm:f.nd&&f.nd.SM,tidy:false})}catch(_){P=null}
   if(P&&((P.fixes||[]).length||(P.anaBad||[]).length))r.push({name:f.name,fixes:P.fixes||[],bad:P.anaBad||[]})}
  ANQ={sig,r}}
-function vSdbAdd(){const A=SDA&&SDA.sig===ckSig()&&SDA.kind!=='fix'&&SDA.kind!=='new'?SDA:null; /* 5.5.90: ผลใส่จอใหม่แสดงในกล่องจอใหม่ */let h='';
+function vSdbAdd(){const A=SDA&&SDA.sig===ckSig()&&SDA.kind!=='fix'&&SDA.kind!=='new'&&SDA.kind!=='loc'?SDA:null; /* 5.5.90: ผลใส่จอใหม่แสดงในกล่องจอใหม่ */let h='';
  if(A&&A.kind==='move')h+=alertHTML(A.sv?'ok':'wr',A.sv?`บันทึกใบเช็คที่${esc(sdaWhat(A))}แล้ว ${sdaL(A).length} ไฟล์ลงโฟลเดอร์ “${esc(A.sv.dir)}”`:A.newf?`สร้าง ${esc(A.newf.name)} แล้ว — ยังไม่ได้บันทึก`:`ย้ายจอแล้ว ${A.go.length} จอ — ยังไม่ได้บันทึก`,`<p>${A.newf?`<b>${esc(A.newf.name)}</b> ใบเปล่าใหม่ แบบจากใบ ${esc(A.newf.from)} • จอ ${A.newf.n} จาก ${A.newf.want} จอในฐานข้อมูล${A.newf.bad.length?' • ใส่ไม่ได้: '+esc(A.newf.bad.join(' / '))+' (ใส่เองในใบเช็ค)':''}<br>`:''}${A.go.map(mvLine).join('<br>')||'–'}${A.no.length?`<br>ย้ายไม่ได้: ${A.no.map(m=>`<b>${esc(m.code)}</b> ${esc(m.why)}`).join(' • ')}`:''}${postTxt(A.post)}${A.sv?` • ไฟล์เดิมเก็บไว้ในโฟลเดอร์ ${esc(A.sv.bk||sdaBk(A))}/${esc(A.sv.day)}`:''}</p>${sdaBtns(A)}`);
  else if(A)h+=alertHTML(A.sv?'ok':'wr',A.sv?`บันทึกใบเช็คที่${esc(sdaWhat(A))}แล้ว ${sdaL(A).length} ไฟล์ลงโฟลเดอร์ “${esc(A.sv.dir)}”`:`เพิ่มจอแล้ว ${A.done.reduce((t,d)=>t+d.ok.length,0)} จอ — ยังไม่ได้บันทึก`,`<p>${A.done.map(d=>`<b>${esc(d.name)}</b> ${esc(d.ok.map(a=>a.code+' (ชีต '+a.sheet+')').join(', ')||'–')}${(d.made||[]).length?' • สร้างชีตใหม่: '+esc(d.made.join(', ')):''}${d.fix?' • แก้สูตรคะแนนในชีต Analysis '+d.fix+' แถว':''}${d.bad.length?' • เพิ่มไม่ได้: '+esc(d.bad.map(z=>z[1]).join(' / ')):''}`).join('<br>')}${A.sv?` • ไฟล์เดิมเก็บไว้ในโฟลเดอร์ ${esc(A.sv.bk||sdaBk(A))}/${esc(A.sv.day)}`:''}</p>${sdaBtns(A)}`);
  const PX=PICX&&PICX.sig===ckSig()?PICX:null,blank=!!PX&&PX.res.filter(r=>!r.blank).length<TC.length,FN=PX?PX.res.filter(r=>!r.blank).map(r=>r.name):[]; /* 5.5.5: ใบที่เติมแล้วระบบไม่แก้อยู่แล้ว (ทีละชีต) */
@@ -5175,7 +5292,8 @@ const nwBai=n=>{const s=nsStem(n);return'ใบ'+(/^[A-Za-z0-9]/.test(s)?' ':'')
 const nwRnd=()=>{const d=new Date(Date.now()+7*36e5);return(d.getUTCDate()>=16?16:1)+' '+TH[d.getUTCMonth()]};
 const nwStrip=(codes,at,code)=>{const L=codes.slice();L.splice(at,0,null);const sh=L.length>5?(()=>{const i=L.indexOf(null),a=Math.max(0,Math.min(i-2,L.length-5));return{a,b:a+5}})():{a:0,b:L.length};
  return`<div class="nw-strip" aria-label="ลำดับจอในชีต">${sh.a?`<span class="nw-col nw-more">+${sh.a}</span>`:''}${L.slice(sh.a,sh.b).map(c=>c===null?`<span class="nw-col on"><b>${esc(code)}</b>ช่องใหม่</span>`:`<span class="nw-col"><b>${esc(c)}</b>เดิม</span>`).join('')}${L.length>sh.b?`<span class="nw-col nw-more">+${L.length-sh.b}</span>`:''}</div>`};
-const nwFacts=x=>`<div class="nw-scr"><div class="nw-code">${esc(x.c)}</div><dl class="nw-dl"><dt>แพค</dt><dd>${esc(x.pk||'—')}</dd><dt>Format</dt><dd>${esc(x.fmt||'—')}</dd><dt>สถานที่</dt><dd>${x.loc?esc(x.loc):'<span class="nw-mu">Playlist ยังไม่มีชื่อสถานที่</span>'}</dd>${x.pd?`<dt>Playlist</dt><dd>วันที่ ${thd(new Date(x.pd))}</dd>`:''}</dl></div>`;
+const nwLocIn=(x,lab)=>{const L=nsLocOf(x);return`<input class="nw-loc" id="nwl_${esc(x.k)}" data-k="${esc(x.k)}" type="text" value="${esc(L.loc)}" placeholder="${L.loc?'':'ยังไม่พบชื่อ — พิมพ์เอง'}" aria-label="${esc(lab)}" autocomplete="off" spellcheck="false">${L.src?`<small class="nw-src">จาก${esc(L.src)}</small>`:''}`};
+const nwFacts=(x,ed)=>`<div class="nw-scr"><div class="nw-code">${esc(x.c)}</div><dl class="nw-dl"><dt>แพค</dt><dd>${esc(x.pk||'—')}</dd><dt>Format</dt><dd>${ed?(()=>{const F=nsFmtOf(x);return F.fmt?esc(F.fmt)+(F.src&&F.src!=='Playlist'?` <small class="nw-src">จาก${esc(F.src)}</small>`:''):'—'})():esc(x.fmt||'—')}</dd><dt>สถานที่</dt><dd>${ed?`<div class="nw-lv">${nwLocIn(x,'ชื่อสถานที่ของ '+x.c)}${!nsLocOf(x).loc&&FSA?'<button class="linkb" data-a="nwfd">หาชื่อจากโฟลเดอร์</button>':''}</div>`:x.loc?esc(x.loc):'<span class="nw-mu">ยังไม่มีชื่อ</span>'}</dd>${x.pd?`<dt>Playlist</dt><dd>วันที่ ${thd(new Date(x.pd))}</dd>`:''}</dl></div>`;
 function vNsMk(){const P=nsPl(),H=nsHave(),pp=[...new Set(TC.filter(f=>ndCodesX(nsNd(f)).length).map(f=>nsStem(f.name)))],nr=H.size,C=P.filter(x=>!H.has(x.k)&&!shutHas(x.c)),bare=C.filter(x=>x.bare),
   extra=C.filter(x=>NWS.sel.has(x.k)&&!x.bare),ch=x=>`<button class="nw-chip${NWS.sel.has(x.k)?' on':''}" data-a="nwsel" data-k="${esc(x.k)}" aria-pressed="${NWS.sel.has(x.k)}">${NWS.sel.has(x.k)?IC.check:''}<b>${esc(x.c)}</b><small>${esc(x.pk)}</small></button>`;
  if(!TC.length||!nr)return`<div class="nw-card"><h4 class="nw-h">ทำฐานข้อมูลจอของเราเอง</h4><p class="hint">ใส่ใบเช็คของทุกคนในทีมในขั้น “ใบเช็คที่ใช้” ก่อน ระบบจดจากใบที่ใส่ไว้ว่าจอไหนเป็นของใคร</p></div>`;
@@ -5190,12 +5308,12 @@ function vNsDbBar(D){const ig=D.ign||[],np=new Set(D.rows.map(r=>r.p)).size;
  return`<div class="nw-db"><div class="nw-dbt"><b>${D.own?'ฐานข้อมูลจอของเรา':'ฐานข้อมูลจอ: '+esc(D.name)}</b><span>${D.rows.length.toLocaleString()} จอ ${np} คน${ig.length?` • ไม่ใช่จอของทีม ${ig.length.toLocaleString()} จอ`:''}${D.date?` • ข้อมูลวันที่ ${esc(D.date)}`:''} • ${D.own?'แก้ล่าสุด':'ใส่เมื่อ'} ${thd(new Date(D.at+7*36e5))} • จำไว้ในเครื่องนี้</span></div>
  <div class="picb"><button class="btn quiet" data-a="nwxl">${IC.dl}ดาวน์โหลดเป็น Excel</button>${D.own&&TC.length?'<button class="btn quiet" data-a="nwupd">อัปเดตจากใบเช็คที่ใส่ไว้</button>':''}<button class="btn quiet" data-a="pick" data-k="sdb">${IC.up}${D.own?'ใส่ไฟล์ฐานข้อมูลจากบริษัทแทน':'เปลี่ยนไฟล์ฐานข้อมูล'}</button><button class="linkb" data-a="sdbclear">ลบฐานข้อมูลจอ</button></div>
  ${ig.length?`<details class="nw-ig"><summary>จอที่ไม่ใช่ของทีมเรา <small>${ig.length.toLocaleString()} จอ</small></summary><p class="hint">เปลี่ยนใจได้: พิมพ์รหัสจอแล้วกด “เอาออก” จอนั้นจะกลับมาเป็นจอใหม่ (ถ้ายังมีใน Playlist)</p><div class="nw-type"><label for="nwun">รหัสจอ</label><input id="nwun" type="text" autocomplete="off" placeholder="เช่น DGT264" spellcheck="false"><button class="btn quiet" data-a="nwunig">เอาออก</button></div><p class="nw-codes">${esc(ig.slice().sort((a,b)=>cmpN(a.c,b.c)).map(z=>z.c).join('  '))}</p></details>`:''}</div>`}
-function vNsRes(){const R=NWS.res;if(!R)return'';const A=SDA&&SDA.kind==='new'&&SDA.sig===ckSig()?SDA:null,n=R.done.reduce((t,d)=>t+d.ok.length,0),sv=A&&A.sv;
- const items=R.done.flatMap(d=>d.L.map(x=>{const ok=d.ok.find(a=>sdbK(a.code)===x.k);return ok?`<div class="nw-ri"><div class="nw-rh"><b>${esc(x.c)} → ${esc(nwBai(d.name))}</b><span>ชีต ${esc(ok.sheet)}${x.plan.mk?' (ชีตใหม่)':''}</span></div>${nwStrip(x.plan.codes,x.plan.at,x.c)}<p class="nw-mu">${d.ana?'เพิ่มแถวในชีต Analysis แล้ว • ':''}หนังจะลงให้ตอนกดเติมครั้งถัดไป ตั้งแต่ ${nwRnd()}</p></div>`
+function vNsRes(){const R=NWS.res;if(!R)return'';const A=SDA&&sdaKs(SDA).includes('new')&&SDA.sig===ckSig()?SDA:null,btn=A&&SDA.kind==='new',n=R.done.reduce((t,d)=>t+d.ok.length,0),sv=A&&A.sv;
+ const items=R.done.flatMap(d=>d.L.map(x=>{const ok=d.ok.find(a=>sdbK(a.code)===x.k);return ok?`<div class="nw-ri"><div class="nw-rh"><b>${esc(x.c)} → ${esc(nwBai(d.name))}</b><span>ชีต ${esc(ok.sheet)}${x.plan.mk?' (ชีตใหม่)':''}</span></div>${nwStrip(x.plan.codes,x.plan.at,x.c)}<p class="nw-mu">${x.loc?`สถานที่: ${esc(x.loc)} • `:'ยังไม่มีชื่อสถานที่ (ใส่ได้ที่ “จอที่ยังไม่มีชื่อสถานที่”) • '}${d.ana?'เพิ่มแถวในชีต Analysis แล้ว • ':''}หนังจะลงให้ตอนกดเติมครั้งถัดไป ตั้งแต่ ${nwRnd()}</p></div>`
   :`<div class="nw-ri nw-bad"><div class="nw-rh"><b>${esc(x.c)} → ${esc(nwBai(d.name))}</b><span>ใส่ไม่ได้</span></div><p class="nw-mu">${esc(d.bad.join(' / ')||'ใส่ไม่ได้')} — ใส่เองในใบเช็ค</p></div>`}))
   .concat(R.not.map(x=>`<div class="nw-ri"><div class="nw-rh"><b>${esc(x.c)}</b><span>${NSIGN}</span></div><p class="nw-mu">จดไว้ในฐานข้อมูลแล้ว ระบบจะไม่เตือนจอนี้อีก • เปลี่ยนใจได้ที่ “จอที่ไม่ใช่ของทีมเรา” ด้านล่าง</p></div>`));
  return`<div class="nw-card nw-step2">${n?`<div class="nw-done${sv?'':' wr'}">${IC.okc}<div><b>${sv?`บันทึกใบเช็คแล้ว ${sdaL(A).length} ไฟล์`:`ใส่จอใหม่ลงใบเช็คแล้ว ${n} จอ`}</b><span>${sv?`ลงโฟลเดอร์ “${esc(sv.dir)}” • ไฟล์เดิมอยู่ในโฟลเดอร์ ${esc(sv.bk||'สำรองก่อนเพิ่มจอ')}/${esc(sv.day)}`:'ยังไม่ได้บันทึก กดบันทึกด้านล่าง'}</span></div></div>`:R.not.length?`<div class="nw-done">${IC.okc}<div><b>จดไว้แล้ว ${R.not.length} จอ</b><span>ไม่ใช่จอของทีมเรา</span></div></div>`:''}
- <div class="nw-res">${items.join('')}</div>${A&&!sv?sdaBtns(A)+'<p class="hint">ไฟล์เดิมเก็บไว้ในโฟลเดอร์ “สำรองก่อนเพิ่มจอ”</p>':''}${!A||sv?'<div class="picb"><button class="linkb" data-a="nwok">ปิดผลนี้</button></div>':''}</div>`}
+ <div class="nw-res">${items.join('')}</div>${btn&&!sv?sdaBtns(A)+'<p class="hint">ไฟล์เดิมเก็บไว้ในโฟลเดอร์ “สำรองก่อนเพิ่มจอ”</p>':''}${!btn||sv?'<div class="picb"><button class="linkb" data-a="nwok">ปิดผลนี้</button></div>':''}</div>`}
 function vNsMain(L){const cur=L.find(x=>x.k===NWS.cur)||L[0];NWS.cur=cur.k;const st=x=>NWS.not.has(x.k)?'not':NWS.pick[x.k]&&!NWS.pick[x.k].plan.why?'ok':'',p=NWS.pick[cur.k],
   go=L.filter(x=>st(x)==='ok'),no=L.filter(x=>st(x)==='not'),nx=L.find(x=>x.k!==cur.k&&!st(x)),dn=go.length+no.length;
  let body;
@@ -5204,16 +5322,28 @@ function vNsMain(L){const cur=L.find(x=>x.k===NWS.cur)||L[0];NWS.cur=cur.k;const
  else body=`<p class="nw-q">ใครดูแลจอนี้</p>${p&&p.plan.why?alertHTML('wr',`ใส่ใน${esc(nwBai(p.f.name))}ไม่ได้`,`<p>${esc(p.plan.why)}</p>`):''}${drop('nwck','โยนใบเช็คของคนที่ดูแลจอนี้','ลากไฟล์ .xlsm ของคนนั้นมาวาง หรือคลิกเพื่อเลือกไฟล์','.xlsx,.xlsm','drop-nw',true)}<div class="picb"><button class="btn quiet" data-a="nwnot" data-k="${esc(cur.k)}">${NSIGN}</button><span class="hint">จดไว้ ระบบจะไม่เตือนจอนี้อีก</span></div>`;
  return`<div class="nw-card"><div><h4 class="nw-h">มีจอใหม่ใน Playlist ${L.length} จอ</h4><p class="nw-sub">ยังไม่อยู่ในใบเช็คของใคร และยังไม่มีในฐานข้อมูลจอ</p></div>
  ${L.length>1?`<div class="seg nw-seg" role="tablist" aria-label="จอใหม่">${L.map(x=>`<button role="tab" aria-selected="${x.k===cur.k}" class="${x.k===cur.k?'on':''}" data-a="nwcur" data-k="${esc(x.k)}">${esc(x.c)}${st(x)==='ok'?'<i class="nw-ok" aria-label="เลือกใบแล้ว">✓</i>':st(x)==='not'?'<i class="nw-mu" aria-label="ไม่ใช่จอของทีม">–</i>':''}</button>`).join('')}</div>`:''}
- ${nwFacts(cur)}${body}
+ ${nwFacts(cur,1)}${body}
  <div class="picb">${dn?`<button class="btn primary" data-a="nwgo">${go.length?`${IC.check}ใส่ลงใบเช็ค (${go.length} จอ)`:`จดไว้ (${no.length} จอ)`}</button>`:''}${nx&&st(cur)?`<button class="btn ${dn?'secondary':'primary'}" data-a="nwcur" data-k="${esc(nx.k)}">ถัดไป: ${esc(nx.c)}</button>`:''}${L.length>1?`<span class="hint">เลือกแล้ว ${dn} จาก ${L.length} จอ</span>`:''}</div>
  <p class="hint">ใบที่เติมแล้วก็ใส่ได้ ช่องใหม่ยังไม่มีหนัง • กดเติมครั้งถัดไป ระบบลงหนังให้ตั้งแต่ต้นรอบ (${nwRnd()}) • ยังไม่แก้ไฟล์ในเครื่องจนกว่าจะกดบันทึก</p></div>`}
 /* หน้าผลการเติม: มีจอใหม่ใน Playlist (เมื่อมีฐานข้อมูลจอ) → บอก + ปุ่มไปใส่ */
 const nwHTML=()=>{const D=sdb();if(!D||!DB.length)return'';let L=[];try{L=nsFind()}catch(_){L=[]}if(!L.length)return'';
  return alertHTML('info',`มีจอใหม่ใน Playlist ${L.length} จอ ที่ยังไม่อยู่ในใบเช็คของใคร`,`<p>${esc(L.map(x=>x.c+' ('+x.pk+')').join(' • '))} — จอนี้ยังไม่ถูกเติม ${last&&last.saved?'กดปุ่มด้านล่าง แล้วโยนใบเช็คของคนที่ดูแลจอนั้น':'บันทึกผลการเติมก่อน แล้วกดปุ่มด้านล่าง โยนใบเช็คของคนที่ดูแลจอนั้น'} • หนังลงให้ตอนเติมครั้งถัดไป</p><div class="picb"><button class="btn secondary" data-a="nwtools"${last&&last.saved?'':' disabled'}>ไปใส่จอใหม่</button></div>`)};
+function vNsLoc(){if(!TC.length||!sdb())return'';const B=nsBlankAll(),DF=nsDiffAll(),R=NWS.locres,A=SDA&&SDA.kind==='loc'&&SDA.sig===ckSig()?SDA:null;if(!B.length&&!DF.length&&!R&&!FSA)return'';
+ const P=new Map(nsPl().map(x=>[x.k,x])),rows=B.map(b=>({...b,L:nsLocOf({k:b.k,loc:(P.get(b.k)||{}).loc||''})})),nOk=rows.filter(x=>x.L.loc).length,nSel=DF.filter(nwDsel).length;
+ const res=R?`<div class="nw-done${A&&!A.sv?' wr':''}">${IC.okc}<div><b>${A&&A.sv?`บันทึกใบเช็คแล้ว ${sdaL(A).length} ไฟล์`:`แก้ชื่อจอแล้ว ${R.L.length} จอ`}</b><span>${A&&A.sv?`ลงโฟลเดอร์ “${esc(A.sv.dir)}” • ไฟล์เดิมอยู่ในโฟลเดอร์ ${esc(A.sv.bk||sdaBk(A))}/${esc(A.sv.day)}`:esc(R.L.map(x=>x.code+' '+[x.loc,x.fmt?'('+x.fmt+')':''].filter(Boolean).join(' ')).join(' • '))+(R.ana?` • ชื่อจอในชีต Analysis ${R.ana} แถว`:'')+(A?' • ยังไม่ได้บันทึก กดบันทึกด้านล่าง':'')}</span></div></div>${A&&!A.sv?sdaBtns(A):''}`:'';
+ const fd=FSA?`<button class="btn ${B.length||DF.length?'quiet':'secondary'}" data-a="nwfd">${IC.folder}${NWS.fdirs?'อ่านชื่อจากโฟลเดอร์อีกครั้ง':'หาชื่อจากโฟลเดอร์'}</button>${NWS.fdirs?'<button class="linkb" data-a="nwfd" data-k="pick">เลือกโฟลเดอร์อื่น</button>':''}`:'';
+ const dli=x=>`<li><label class="nw-ck"><input type="checkbox" class="nw-dsel" data-k="${esc(x.key)}"${nwDsel(x)?' checked':''}><span class="nw-lc"><b>${esc(x.code)}</b><small>${esc(nwBai(x.name))} · ชีต ${esc(x.sn)}</small></span></label><div class="nw-chg">${x.newLoc?`<span><small>สถานที่</small> <s>${esc(x.curLoc)}</s> → <b>${esc(x.newLoc)}</b></span>`:''}${x.newFmt?`<span><small>Format</small> ${x.curFmt?`<s>${esc(x.curFmt)}</s>`:'<span class="nw-mu">ว่าง</span>'} → <b>(${esc(x.newFmt)})</b></span>`:''}<small class="nw-src">${x.why.includes('us')&&!x.src?'Format แบบ Playlist มีขีดล่าง':'จากโฟลเดอร์ '+esc(x.src)}</small></div></li>`;
+ return`<div class="nw-card"><div><h4 class="nw-h">ชื่อจอในใบเช็ค</h4><p class="nw-sub">${B.length||DF.length?[B.length?`ยังไม่มีชื่อสถานที่ ${B.length} จอ`:'',DF.length?`ไม่ตรงกับชื่อโฟลเดอร์จอ ${DF.length} จอ`:''].filter(Boolean).join(' • '):NWS.fdirs?'ชื่อสถานที่และ Format ของทุกจอในใบเช็คชุดนี้ตรงกับชื่อโฟลเดอร์จอแล้ว':'ช่องสถานที่ครบ • กด “หาชื่อจากโฟลเดอร์” เพื่อเทียบชื่อจอในใบเช็คกับชื่อโฟลเดอร์จอ'}</p></div>${res}
+ ${B.length?`<h5 class="nw-h5">ยังไม่มีชื่อสถานที่</h5><ul class="nw-ll">${rows.map(x=>`<li><div class="nw-lc"><b>${esc(x.code)}</b><small>${esc(nwBai(x.name))} · ชีต ${esc(x.sn)}</small></div><div class="nw-lv">${nwLocIn({k:x.k,loc:(P.get(x.k)||{}).loc||''},'ชื่อสถานที่ของ '+x.code)}</div></li>`).join('')}</ul>
+ <div class="picb"><button class="btn primary" data-a="nwlocgo">ใส่ชื่อสถานที่${nOk?` (${nOk} จอ)`:''}</button></div>`:''}
+ ${DF.length?`<h5 class="nw-h5">ไม่ตรงกับชื่อโฟลเดอร์จอ</h5><p class="hint">ติ๊กจอที่จะแก้ให้ตรงกับโฟลเดอร์ • Format ที่เขียนต่าง (เช่น _43) ติ๊กไว้ให้แล้ว • ชื่อสถานที่ต่าง หรือช่อง Format ว่าง ดูแล้วติ๊กเอง</p><ul class="nw-ll nw-dfl">${DF.map(dli).join('')}</ul>
+ <div class="picb"><button class="btn primary" data-a="nwfix">แก้ให้ตรงโฟลเดอร์${nSel?` (${nSel} จอ)`:''}</button></div>`:''}
+ <div class="picb">${fd}</div>
+ <p class="hint">${NWS.fdirs?`อ่านชื่อจากโฟลเดอร์: ${esc(NWS.fdirs.join(', '))} (รอบล่าสุด) • `:'หาชื่อจากโฟลเดอร์ = อ่านชื่อโฟลเดอร์จอใน Gallary / โฟลเดอร์เทียบจอที่เคยเลือกไว้ (อ่านอย่างเดียว) • '}แก้ช่องสถานที่ / Format ในหัวตาราง พร้อมชื่อจอในชีต Analysis • ยังไม่แก้ไฟล์ในเครื่องจนกว่าจะกดบันทึก</p></div>`}
 function vNs(){const D=sdb(),pl=DB.length>0;
  if(!D)return pl?vNsMk():`<div class="nw-card"><h4 class="nw-h">จอใหม่</h4><p class="hint">ใส่ Playlist วันนี้ก่อน (หน้าเติมใบเช็ค ขั้นที่ 1) ระบบจะหาจอใหม่ใน Playlist ที่ยังไม่อยู่ในใบเช็คของใคร และทำฐานข้อมูลจอของทีมให้</p></div>`;
  const L=pl?nsFind():[];
- return vNsRes()+(L.length?vNsMain(L):pl&&!NWS.res?`<p class="hint nw-none">${IC.check}ไม่มีจอใหม่ใน Playlist วันนี้ — จอ DGT / ID ทุกจออยู่ในใบเช็ค หรือในฐานข้อมูลจอแล้ว</p>`:pl?'':'<p class="hint">ใส่ Playlist วันนี้ (หน้าเติมใบเช็ค ขั้นที่ 1) ระบบจะบอกจอใหม่ที่ยังไม่อยู่ในใบเช็คของใคร</p>')}
+ return vNsRes()+(L.length?vNsMain(L):pl&&!NWS.res?`<p class="hint nw-none">${IC.check}ไม่มีจอใหม่ใน Playlist วันนี้ — จอ DGT / ID ทุกจออยู่ในใบเช็ค หรือในฐานข้อมูลจอแล้ว</p>`:pl?'':'<p class="hint">ใส่ Playlist วันนี้ (หน้าเติมใบเช็ค ขั้นที่ 1) ระบบจะบอกจอใหม่ที่ยังไม่อยู่ในใบเช็คของใคร</p>')+vNsLoc()}
 /* โยนใบเช็คของคนที่ดูแลจอ (ขั้น 1) */
 async function nsDrop(files){const f=files.find(x=>/\.xls[xm]$/i.test(x.name)&&!/^~\$/.test(x.name));if(!f){say('ใส่ได้เฉพาะใบเช็ครูป (.xlsm / .xlsx)');return}
  const L=nsFind(),x=L.find(z=>z.k===NWS.cur)||L[0];if(!x){view();return}
@@ -5223,7 +5353,7 @@ async function nsDrop(files){const f=files.find(x=>/\.xls[xm]$/i.test(x.name)&&!
  NWS.pick[x.k]={f:ff,plan:nsPlan(ff,x)};NWS.not.delete(x.k);const nx=L.find(z=>z.k!==x.k&&!NWS.pick[z.k]&&!NWS.not.has(z.k));
  MQN=NWS.pick[x.k].plan.why?'warn':'catchck';note=NWS.pick[x.k].plan.why?`ใส่ ${x.c} ใน${nwBai(name)} ไม่ได้ — ${NWS.pick[x.k].plan.why}`:`${x.c} → ${nwBai(name)} ชีต ${NWS.pick[x.k].plan.sn}${nx?` • ต่อไป ${nx.c}`:' • กด “ใส่ลงใบเช็ค”'}`;view()}
 /* ขั้น 2: ใส่จอที่เลือกใบแล้ว + จดจอที่ไม่ใช่ของทีม */
-async function nsGo(){if(BUSY||FILLING)return;const L=nsFind(),go=L.filter(x=>NWS.pick[x.k]&&!NWS.pick[x.k].plan.why).map(x=>({...x,...NWS.pick[x.k]})),not=L.filter(x=>NWS.not.has(x.k));if(!go.length&&!not.length)return;
+async function nsGo(){if(BUSY||FILLING)return;const L=nsFind(),go=L.filter(x=>NWS.pick[x.k]&&!NWS.pick[x.k].plan.why).map(x=>({...x,...NWS.pick[x.k],loc:nsLocOf(x).loc,fmt:nsFmtOf(x).fmt})),not=L.filter(x=>NWS.not.has(x.k));if(!go.length&&!not.length)return;
  const P0=sdaPrev();BUSY=true;let done=[];try{done=go.length?await nsApply(go):[]}finally{BUSY=false}
  const names=[],own=[],had=new Set(TC.map(f=>f.name));let added=false;
  for(const d of done){if(!d.ok.length)continue;let f=TC.find(z=>z.name===d.name);if(!f){f={name:d.name,buf:d.buf};TC.push(f);added=true}f.buf=d.buf;f.nd=null;nsNd(f);names.push(d.name);for(const x of d.L)if(d.ok.some(a=>sdbK(a.code)===x.k))own.push({...x,name:d.name})}
@@ -5345,16 +5475,16 @@ function vRes(){if(!last)return vFl();
  const nn=R.reduce((n,r)=>n+r.nts.length,0),cut=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t},g=t=>`<span class="g5">${t}</span>`;
  const dtx=last.W0&&last.W0!==last.W?`${thdS(new Date(last.W0))} – ${thd(new Date(last.W))}`:last.W?thd(new Date(last.W)):'';
  const MU=last.res.flatMap((r,i)=>R[i].bad.map(x=>({i,t:esc(cut(String(x[2]).replace(/^ตรวจ:\s*/,''),170)),p:esc([r.name,x[0],x[1]].filter(Boolean).join(' › '))})));
- const NC=[['มาช้า (เพิ่งมีใน Playlist)',/^ตรวจ: มาช้า/],['ยังไม่ใส่ เพราะวันเริ่ม',/^ตรวจ: ยังไม่ใส่ เพราะวันเริ่ม/],['กันตกหล่น',/^ตรวจ: กันตกหล่น/],['ไม่ใส่ตามหมายเหตุ',/^ตรวจ: ไม่ใส่ตามหมายเหตุ/],['ไม่ใส่เพราะจำนวนครั้ง = 0',/^ตรวจ: ไม่ใส่เพราะจำนวนครั้ง/]];
+ const NC=[['จอใหม่ รอรายการหนัง',/^ตรวจ: จอใหม่ รอรายการหนัง/],['มาช้า (เพิ่งมีใน Playlist)',/^ตรวจ: มาช้า/],['ยังไม่ใส่ เพราะวันเริ่ม',/^ตรวจ: ยังไม่ใส่ เพราะวันเริ่ม/],['กันตกหล่น',/^ตรวจ: กันตกหล่น/],['ไม่ใส่ตามหมายเหตุ',/^ตรวจ: ไม่ใส่ตามหมายเหตุ/],['ไม่ใส่เพราะจำนวนครั้ง = 0',/^ตรวจ: ไม่ใส่เพราะจำนวนครั้ง/]];
  const AN=R.flatMap(r=>r.nts),NG=NC.map(([t,re])=>[t,AN.filter(x=>re.test(x[2])).length]).filter(x=>x[1]);{const o=nn-NG.reduce((q,x)=>q+x[1],0);if(o>0)NG.push(['อื่น ๆ',o])}
  const allBad=ne>0&&!nf,pill=(c,t,v)=>`<span class="r5p${c?' '+c:''}">${t} <b>${v}</b></span>`;
- const btns=FSA?`<button class="btn secondary" data-a="dlz" data-tour="dlz" ${nf?'':'disabled'}>${IC.dl}ดาวน์โหลด (.zip)</button><button class="btn primary" data-a="savedir" ${nf?'':'disabled'}>${IC.save}บันทึกทับไฟล์เดิม</button>`:`<button class="btn primary" data-a="dlz" data-tour="dlz" ${nf?'':'disabled'}>${IC.dl}ดาวน์โหลดทั้งหมด (.zip)</button>`;
+ const btns=FSA?`<button class="btn secondary" data-a="dlz" data-tour="dlz" ${nf?'':'disabled'}>${IC.dl}ดาวน์โหลด (.zip)</button><button class="btn primary" data-a="savedir" ${nf?'':'disabled'}>${last.dst&&(!last.dst.name||last.dst.miss)?IC.folder+'เลือกโฟลเดอร์แล้วบันทึก':IC.save+'บันทึกทับไฟล์เดิม'}</button>`:`<button class="btn primary" data-a="dlz" data-tour="dlz" ${nf?'':'disabled'}>${IC.dl}ดาวน์โหลดทั้งหมด (.zip)</button>`;
  const mx=last.days?Math.max(1,...last.days.map(x=>x.sec||0)):Math.max(1,...R.map(o=>o.ok));
  const bars=last.days?last.days.map(x=>{const D=new Date(x.d);return[`${THW[D.getUTCDay()]} ${thdS(D)}`,`เติม ${x.n.toLocaleString()} จอ${x.m?` • ต้องแก้ ${x.m}`:''} • ${x.sec} วิ`,(x.sec||0)/mx]}):last.res.map((r,i)=>[r.name,r.blob?`เติม ${R[i].ok.toLocaleString()} จอ${R[i].bad.length?` • ต้องแก้ ${R[i].bad.length}`:''}`:'ไม่ได้เติม',R[i].ok/mx]);
  return`<section class="r5hero" data-tour="sum"><div class="r5h"><span class="r5ring${allBad?' er':nb?' wr':''}" aria-hidden="true"><span>${allBad?IC.warn:IC.check}</span></span><div><small>ผลการเติม${dtx?' · '+dtx:''}${last.days?` · ${last.days.length} วัน`:''}</small><h1>${allBad?'เติมไม่ได้':`เติมเสร็จ ${g(tot.toLocaleString()+' จอ')}`}</h1></div></div>
- <div class="r5act"><span class="r5sv ${last.saved?'ok':'wr'}">${last.saved?'บันทึก / ดาวน์โหลดแล้ว':'ยังไม่ได้บันทึก'}</span>${btns}</div></section>
+ <div class="r5out"><div class="r5act"><span class="r5sv ${last.saved?'ok':'wr'}">${last.saved?'บันทึก / ดาวน์โหลดแล้ว':'ยังไม่ได้บันทึก'}</span>${btns}</div>${FSA&&nf?r5dst():''}</div></section>
  <div class="stack">${last.sv?(last.sv.bad.length?alertHTML('er',`บันทึกไม่ได้ ${last.sv.bad.length} ไฟล์`,`<p>${esc(last.sv.bad.join(', '))} อาจเปิดอยู่ใน Excel ปิดไฟล์ก่อน แล้วกด “บันทึกทับไฟล์เดิม” อีกครั้ง ไฟล์อื่นบันทึกแล้ว ${last.sv.ok} ไฟล์</p>`):alertHTML('ok',`บันทึกทับ ${last.sv.ok} ไฟล์ในโฟลเดอร์ “${esc(last.sv.dir)}” แล้ว`,`<p>ไฟล์ก่อนเติมเก็บไว้ที่โฟลเดอร์ สำรองก่อนเติม/${last.sv.day} พร้อม รายงาน.txt${last.sv.neu?` • ${last.sv.neu} ไฟล์ไม่มีในโฟลเดอร์เดิม จึงสร้างใหม่`:''} <button class="linkb" data-a="savedir" data-k="pick">บันทึกไปโฟลเดอร์อื่น</button></p>`)):''}
- ${ne?alertHTML('er',`${ne} ไฟล์ไม่ได้เติม`,'<p>ไฟล์เหล่านี้เสีย หรือไม่ใช่ใบเช็ครูป และไม่อยู่ในไฟล์ zip ไฟล์อื่นเติมตามปกติ ดูเหตุผลในรายการของไฟล์นั้น แล้วใส่ไฟล์ที่ถูกต้องและเติมใหม่</p>'):''}${amvHTML(last.amv)}${shutHTML(last.shx)}${nwHTML()}</div>
+ ${ne?alertHTML('er',`${ne} ไฟล์ไม่ได้เติม`,'<p>ไฟล์เหล่านี้เสีย หรือไม่ใช่ใบเช็ครูป และไม่อยู่ในไฟล์ zip ไฟล์อื่นเติมตามปกติ ดูเหตุผลในรายการของไฟล์นั้น แล้วใส่ไฟล์ที่ถูกต้องและเติมใหม่</p>'):''}${amvHTML(last.amv)}${shutHTML(last.shx)}${locHTML(last.loc)}${nwHTML()}</div>
  <div class="r5grid"><article class="r5rep" aria-label="สรุปผลการเติม"><div class="r5top"><p class="r5s">เติมรายชื่อหนังลงใบเช็ค <b>${nf} ไฟล์</b>${last.days?` (${last.days.length} วัน)`:''} รวม <b>${tot.toLocaleString()} จอ</b>${last.sec?` ใช้เวลา ${last.sec} วินาที`:''} ${nb?`มี <b class="wr">${nb} เรื่องที่ต้องแก้</b>`:'<b class="ok">ไม่มีเรื่องต้องแก้</b>'}${nn?` และ ${nn} เรื่องแจ้งให้ทราบ`:''}${ne?` • ${ne} ไฟล์ไม่ได้เติม`:''}</p>
   <div class="r5ps">${pill('','ไฟล์',nf)}${pill('','จอ',tot.toLocaleString())}${pill(nb?'wr':'','ต้องแก้',nb)}${pill(nn?'nt':'','แจ้งให้ทราบ',nn)}${last.sec?pill('','เวลา',last.sec+' วินาที'):''}</div></div>
   ${nb?`<div class="r5sec"><h2><i class="h5d wr" aria-hidden="true"></i>ต้องแก้ ${nb} เรื่อง</h2><ol class="r5ml">${MU.slice(0,8).map((x,k)=>`<li><span class="r5n">${k+1}</span><span class="r5mt"><b>${x.t}</b><small>${x.p}</small></span><button class="r5go" data-a="rx5" data-k="${x.i}">ดูในไฟล์</button></li>`).join('')}</ol>${MU.length>8?`<p class="hint">และอีก ${MU.length-8} เรื่อง — เปิดดูในแต่ละไฟล์ด้านล่าง</p>`:''}<p class="hint">แก้ในใบเช็คก่อนใช้งาน (จอที่เติมไม่ได้ จอที่เติมจากรายการอื่นแทน จอที่ขาดตามฐานข้อมูล หรือชีตที่ระบบข้าม)</p></div>`:`<div class="r5sec"><h2><i class="h5d ok" aria-hidden="true"></i>ไม่มีเรื่องต้องแก้</h2><p class="hint">เปิดใบเช็คใน Excel ดูความถูกต้องอีกครั้งก่อนใช้งาน</p></div>`}
@@ -5412,7 +5542,10 @@ const vHelp=()=>`<div class="ov"><div class="dlg" role="dialog" aria-modal="true
 <li><b>ไม่พบจอนี้ใน Playlist</b> ยังไม่ได้ใส่ Playlist ของสื่อนั้น หรือรหัสจอไม่ตรง ใส่ Playlist ให้ครบแล้วเติมใหม่</li>
 <li><b>ใช้รายการของสื่ออื่น</b> ระบบเติมจากรายการใกล้เคียงให้ เทียบกับ Playlist อีกครั้ง (จอ Spare ที่ใช้รายการสื่ออื่น และจอ CITY ที่ใช้รายการ THE CITY เป็นเรื่องปกติ ไม่ขึ้นใน “ควรตรวจ”)</li>
 <li><b>รหัสนี้อยู่ในหลายสื่อ</b> ตั้งชื่อชีตในใบเช็คให้มี 40/80 + Blue/Red, CITY หรือ Spare แล้วเติมใหม่</li>
-<li><b>จอใหม่</b> (5.5.90) จอ DGT / ID ใน Playlist ที่ยังไม่อยู่ในใบเช็คของใคร และไม่มีในฐานข้อมูลจอ — ไปที่งานโฟลเดอร์และรูป › จอใหม่ / ฐานข้อมูลจอ แล้วโยนใบเช็คของคนที่ดูแลจอนั้น (ใบที่เติมแล้วก็ได้) ครั้งแรกกด “บันทึกฐานข้อมูลจอของเรา” ระบบจดจอของทีมจากใบเช็คที่ใส่ไว้ ไม่ต้องรอไฟล์จากบริษัท • เติมครั้งถัดไป หนังของจอใหม่ลงให้ตั้งแต่ต้นรอบ</li><li><b>มาช้า</b> (5.5.89) หนังที่เพิ่งมีใน Playlist แต่วันเริ่มสัญญาเป็นวันที่ใบเช็คเติมไปแล้ว (เช่น ทีม Playlist ลืมใส่แล้วมาใส่ทีหลัง หรือไม่ได้เขียน “ขึ้นใหม่”) ระบบลงใต้แถบวันที่ในชื่อหนัง เช่น …_24Nov26_… ลงใต้ 24 พ.ย. ไม่ย้อนไปแถบวันเริ่มสัญญา • ชื่อไม่มีวันที่ หรือวันที่ในชื่อก่อนวันเริ่มสัญญา / หลังวันที่เติม → ลงใต้แถบวันที่เติม • ครึ่งเดือนหลัง ชื่อที่เป็นวันที่ 1–15 ลงใต้แถบ 16 • งาน Freeze Screen ลงตามวันเริ่มเหมือนเดิม • วงเล็บท้ายชื่อบอกว่าลงใต้วันไหน ไม่ต้องแก้</li><li><b>กันตกหล่น</b> (4.2.1) หนังที่มีใน Playlist แต่ยังไม่เคยลงใบเช็คของจอนี้ และวันนี้ไม่ได้ “ขึ้นใหม่” ระบบจึงไม่เพิ่มให้ (วงเล็บบอกวันเริ่มในไฟล์) ดูว่าลืมลงไปหรือเปล่า ถ้าต้องมี ลงเองในใบเช็ค หรือเปิด “เพิ่มหนังกันตกหล่นให้เอง” ในขั้นที่ 3 (4.5) ระบบจะลงให้ใต้แถบวันที่ที่เติม • ส่วน “ขึ้นซ้ำ / ต่อสัญญา ใช้แถวเดิม” อยู่ในสรุปของชีต เป็นข้อมูลเฉย ๆ ไม่ต้องแก้</li>
+<li><b>บอกโฟลเดอร์ที่จะบันทึก</b> (5.5.96) ใต้ปุ่มบันทึกในหน้าผลการเติมบอกว่าจะบันทึกลงโฟลเดอร์ไหน พร้อมลิงก์ “เลือกโฟลเดอร์อื่น” • ถ้าโฟลเดอร์ที่จำไว้ไม่มีใบที่เติม (เช่น ยังจำโฟลเดอร์รอบก่อน) ปุ่มเปลี่ยนเป็น “เลือกโฟลเดอร์แล้วบันทึก” และขึ้นเตือนสีส้ม ระบบไม่บันทึกลงโฟลเดอร์นั้นเอง • ยังไม่เคยเลือกโฟลเดอร์ ปุ่มเป็น “เลือกโฟลเดอร์แล้วบันทึก” เลือกครั้งแรกแล้วระบบจำไว้</li>
+<li><b>บันทึกทับไฟล์เดิมไม่ค้างแล้ว</b> (5.5.95) บางเครื่องกดบันทึกแล้วค้างที่ “ยังไม่ได้คำตอบจาก Chrome” เพราะกล่องถามสิทธิ์เล็ก ๆ ของ Chrome ไม่ขึ้น — ตอนนี้ถ้า Chrome ยังไม่ให้สิทธิ์ ระบบเปิดหน้าต่างเลือกโฟลเดอร์ที่โฟลเดอร์เดิมให้เลย กด “เลือกโฟลเดอร์” แล้วกด “แก้ไขไฟล์” ที่ Chrome ถามกลางจอ (ถ้ามีตัวเลือก “อนุญาตทุกครั้งที่เข้าชม” เลือกอันนั้น ครั้งหน้าไม่ต้องเลือกอีก) • ใช้กับบันทึกผลการเติม ใส่วันที่ถ่าย ใบเปล่าเดือนใหม่ จอใหม่ และการอ่านโฟลเดอร์รูป</li>
+<li><b>หน้ามือถือ: ดู Playlist ของจอ</b> (5.5.94) กดจอแล้วกด “ดู Playlist ของจอนี้” เห็น Playlist ของจอนั้นตามลำดับในไฟล์ เรื่องที่ยังไม่ถ่ายเป็นแถบสีเหลือง (มีปุ่ม “ตัวถัดไป” และดูเฉพาะที่ยังไม่ถ่ายได้) • ท้ายรายการบอกเรื่องที่ Playlist ถอดแล้ว และชื่อในใบเช็คที่หาใน Playlist ไม่เจอ • ต้องใส่ Playlist ไว้ตอนกดส่งเข้าหน้ามือถือ • แก้รหัสจอในหน้ามือถือที่ขึ้นเป็นตัวเลข (เช่น 46.19…) และใบ MRT ที่ทุกจอขึ้นซ้ำกัน — อ่านหัวจอได้ทุกแบบใบ</li>
+<li><b>จอใหม่ รอรายการหนัง</b> (5.5.93) ช่องจอที่ยังไม่มีหนัง และ Playlist ยังไม่มีจอนั้น (ใส่ Playlist ของแพคแล้ว ใบนี้เติมจออื่นแล้ว) ขึ้นเป็นแจ้งให้ทราบ ไม่ใช่ต้องแก้ — ไม่ต้องทำอะไร วันที่ Playlist มีจอนั้น กดเติมตามปกติ หนังลงให้เอง • อย่ากด “จอปิดถาวร”</li><li><b>ชื่อจอให้ตรงกับโฟลเดอร์</b> (5.5.92) ใส่จอใหม่ใช้ชื่อสถานที่และ Format จากชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) • Format จาก Playlist แปลงเป็นแบบโฟลเดอร์ (_43 → 43) • การ์ด “ชื่อจอในใบเช็ค” › “ไม่ตรงกับชื่อโฟลเดอร์จอ” ติ๊กแล้วกด “แก้ให้ตรงโฟลเดอร์”</li><li><b>ชื่อสถานที่ของจอ</b> (5.5.91) ระบบหาชื่อจาก Playlist → ฐานข้อมูลจอ → ชื่อโฟลเดอร์จอ (Gallary / โฟลเดอร์เทียบจอ) → พิมพ์เอง • จอที่ช่องสถานที่ยังว่าง ใส่ได้ที่ จอใหม่ / ฐานข้อมูลจอ › “จอที่ยังไม่มีชื่อสถานที่” • ตอนเติม (มีฐานข้อมูลจอ) ระบบใส่ชื่อในช่องที่ยังว่างให้เอง ไม่ทับชื่อเดิม</li><li><b>จอใหม่</b> (5.5.90) จอ DGT / ID ใน Playlist ที่ยังไม่อยู่ในใบเช็คของใคร และไม่มีในฐานข้อมูลจอ — ไปที่งานโฟลเดอร์และรูป › จอใหม่ / ฐานข้อมูลจอ แล้วโยนใบเช็คของคนที่ดูแลจอนั้น (ใบที่เติมแล้วก็ได้) ครั้งแรกกด “บันทึกฐานข้อมูลจอของเรา” ระบบจดจอของทีมจากใบเช็คที่ใส่ไว้ ไม่ต้องรอไฟล์จากบริษัท • เติมครั้งถัดไป หนังของจอใหม่ลงให้ตั้งแต่ต้นรอบ</li><li><b>มาช้า</b> (5.5.89) หนังที่เพิ่งมีใน Playlist แต่วันเริ่มสัญญาเป็นวันที่ใบเช็คเติมไปแล้ว (เช่น ทีม Playlist ลืมใส่แล้วมาใส่ทีหลัง หรือไม่ได้เขียน “ขึ้นใหม่”) ระบบลงใต้แถบวันที่ในชื่อหนัง เช่น …_24Nov26_… ลงใต้ 24 พ.ย. ไม่ย้อนไปแถบวันเริ่มสัญญา • ชื่อไม่มีวันที่ หรือวันที่ในชื่อก่อนวันเริ่มสัญญา / หลังวันที่เติม → ลงใต้แถบวันที่เติม • ครึ่งเดือนหลัง ชื่อที่เป็นวันที่ 1–15 ลงใต้แถบ 16 • งาน Freeze Screen ลงตามวันเริ่มเหมือนเดิม • วงเล็บท้ายชื่อบอกว่าลงใต้วันไหน ไม่ต้องแก้</li><li><b>กันตกหล่น</b> (4.2.1) หนังที่มีใน Playlist แต่ยังไม่เคยลงใบเช็คของจอนี้ และวันนี้ไม่ได้ “ขึ้นใหม่” ระบบจึงไม่เพิ่มให้ (วงเล็บบอกวันเริ่มในไฟล์) ดูว่าลืมลงไปหรือเปล่า ถ้าต้องมี ลงเองในใบเช็ค หรือเปิด “เพิ่มหนังกันตกหล่นให้เอง” ในขั้นที่ 3 (4.5) ระบบจะลงให้ใต้แถบวันที่ที่เติม • ส่วน “ขึ้นซ้ำ / ต่อสัญญา ใช้แถวเดิม” อยู่ในสรุปของชีต เป็นข้อมูลเฉย ๆ ไม่ต้องแก้</li>
 <li><b>ไม่ใส่ตามหมายเหตุ / จำนวนครั้ง = 0</b> บอกหนังที่ระบบตั้งใจไม่ใส่ ดูว่าตรงกับ Playlist • งาน Freeze Screen (จำนวนครั้ง = 0) ติ๊กให้ใส่ได้ที่ขั้นที่ 3 ในการตั้งค่า</li>
 <li><b>ยังไม่ใส่ เพราะวันเริ่มในไฟล์ยังไม่ถึง</b> หนังที่เริ่มหลังวันที่ทำงาน ระบบจะใส่ให้เองเมื่อถึงวันเริ่ม</li>
 
@@ -5588,16 +5721,46 @@ const mrtCard=()=>{const fs=mrtFiles();if(!fs.length)return'';const u=mrtUrl(),m
    บล็อกที่หลายจอใช้รายชื่อเดียวกัน (BKJ / Metro / MRT) แยกจอละรายการตามคอลัมน์ • ชื่อคน = ชื่อไฟล์ใบเช็ค • เว็บแอปให้แต่ละคนเห็นเฉพาะของตัวเอง */
 let PHW=null,PHSET=false,PHD=null,PHS=null; /* PHW = {w, t, stage: open / send, iv, snap} • PHD = ผลส่งล่าสุด {sig, at, people, screens, noMail | err} • PHS = ข้อมูลภาพตัวอย่าง {sig, snap} */
 const phUrl=()=>store.get('ps_phurl')||'',phFiles=()=>TC;
+/* 5.5.94: หน้ามือถือ — ระบุจอจากหัวคอลัมน์ได้ทุกแบบใบ: ไม่เอาตัวเลขในแถวผลวิเคราะห์ (เช่น 46.19 = %) มาเป็นรหัสจอ • รหัสจอแถว 9–13 แล้ว Format / สถานที่ในแถวถัดลงไป (บางแบบเว้น 1 แถว)
+   MRT / The 20 / Air Traveller / Gateway X / Rama9: ชื่อจอแถว 14 (แถว 11 ของ MRT = ชื่อคนดูแล ไม่ใช่ชื่อจอ) • BKJ / Metro: เลขจอหัวคอลัมน์ */
+const PHFMT=/^\(.*\)$|^(?:AT\s*)?\d{1,2}\s*[-:x]\s*\d{1,2}$/i,PHERR=/^#(DIV|N\/A|VALUE|REF|NAME|NUM|NULL)/i;
+function phId(ws,sn,P,c,j){const L=n2col(c),g=r=>{const q=ws[L+r];if(!q||q.t==='n'||q.t==='e'||typeof q.v==='number')return'';const t=pzT(q.v);return PHERR.test(t)?'':t},X=P.px||{},nm=(v,ex)=>{const t=pzT(v),m=t.match(/^(\d{1,3}(?:-\d+)?)[_\s]+(.+)$/);return m?{c:m[1],y:'',l:m[2]+(ex?' '+ex:'')}:{c:t||'—',y:'',l:ex||''}};
+ const fk=fxKind({...P,sn});
+ if(fk==='mrt')return nm((X.r14||[])[j]);
+ if(fk==='gwx'){const z=pzT((X.r14||[])[j]);return nm((X.r11||[])[j],z?'@ '+z:'')}
+ if(fk==='the20')return nm((X.r14||[])[0],pzT(X.l11));
+ if(fk==='air'){const t=pzT((X.r14||[])[0]).replace(/^Air\s*Traveller\s*Series\s*/i,'');return{c:t.replace(/[()]/g,'').trim()||'Air Traveller',y:'',l:'Air Traveller Series'}}
+ if(fk==='r9')return{c:'Rama9 Connect',y:'',l:pzT(X.l11)};
+ for(let r=9;r<=13;r++){const t=g(r),cd=t&&codeOf(t);if(!cd)continue;let y='',l='';
+  const B=[];for(let k=r+1;k<=Math.min(r+3,15);k++){const u=g(k);if(u&&!codeOf(u))B.push(u)}
+  if(B.length>1&&PHFMT.test(B[1])&&!PHFMT.test(B[0]))B.splice(0,2,B[1],B[0]); /* สถานที่อยู่บน Format อยู่ล่าง */
+  if(B.length>1){y=B[0];l=B[1]}else if(B.length&&PHFMT.test(B[0]))y=B[0];else l=B[0]||''; /* 2 ช่อง = Format แล้วสถานที่ (เช่น VP37 / แยก…) • ช่องเดียว = สถานที่ ถ้าไม่ใช่ Format */
+  return{c:cd,y:y.replace(/^\(+|\)+$/g,'').trim(),l}}
+ if(P.jam||P.metro){const n=scrNum(g(10)||g(11));if(n!=null){let l='';for(let r=10;r<=14&&!l;r++){const u=g(r);if(u&&scrNum(u)==null&&!codeOf(u))l=u}return{c:P.jam?'BKJ'+P.jam+'_'+p2(n):'METRO_'+p2(n),y:'',l}}}
+ const T=[];for(let r=9;r<=14;r++){const u=g(r);if(u&&!T.includes(u))T.push(u)}
+ return T.length?{c:T[0],y:'',l:T[1]||''}:null}
+/* Playlist ของจอ (ส่งไปพร้อมใบเช็ค ให้หน้ามือถือไฮไลท์เรื่องที่ยังไม่ถ่าย) — จับคู่จอแบบเดียวกับตอนเติม: รหัส + สื่อจากชื่อชีต / BKJ / Metro / ชื่อจอ (MRT ฯลฯ) */
+function phPl(ws,sn,P,cn){if(!DB.length)return null;const media=mediaOf(sn),code=codeOf(P.raw)||'';
+ try{if(code){const md=media||(avRowOf(ws)===10?mediaOf(cl((ws[n2col(cn-1)+'11']||{}).v)):null),nk=c=>String(c).replace(/-/g,'').toUpperCase();
+   let s=md&&DB.find(x=>x.m===md&&x.c===code);if(!s&&md){const h=DB.filter(x=>x.m===md&&nk(x.c)===nk(code));if(h.length===1)s=h[0]}
+   if(!s&&md==='CITY')s=DB.find(x=>x.m==='CITY'&&x.c==='THE CITY');if(!s){const h=DB.filter(x=>x.c===code);if(h.length===1)s=h[0]}return s||null}
+  const U=String(sn).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(/METRO/.test(U))return DB.find(x=>x.m==='MetroLED')||null;
+  if(!media){const jm=U.match(/(?:JAMS?|BKJ)([12])([AB])?/);if(jm)return DB.find(x=>x.m==='Bangkok Jams'&&x.c===(jm[1]==='1'?'BKJ1 ALL':'BKJ2-'+(jm[2]||'A')))||null}
+  if(media)return null;const r10=avRowOf(ws)===10,lc=n2col(cn-1),label=r10?lab10(ws,sn,cn):cl((ws[lc+'10']||{}).v),cd=(cl((ws[n2col(cn)+'11']||{}).v)+cl((ws[n2col(cn)+'12']||{}).v))||cl((ws[n2col(cn)+'10']||{}).v)||cl((ws[n2col(cn)+'13']||{}).v);
+  return(r10&&screen10(ws,sn,cn))||namedScreen(label,cd,sn)||null}catch(_){return null}}
+const phRows=s=>{const jam=s.m==='Bangkok Jams';return(s.rows||[]).filter(r=>r.ad&&!JUNK.test(String(r.ad).trim())&&!codeOf(r.ad)).slice(0,400).map(r=>{const a=String(r.ad).trim(),w=(jam?a.replace(/^BKJ[12]?_/i,''):a).replace(/\s*\((?:O\/A|ออน)[^)]*\)\s*$/i,''); /* ชื่อที่ระบบเขียนลงใบเช็ค (แบบเดียวกับ chkRows) ใช้จับคู่ไฮไลท์ */
+ return[a,+r.len||0,+r.cnt||0,String(r.s||'').slice(0,20),String(r.e||'').slice(0,20),String(r.note||'').slice(0,200),r.off?1:0,...(w!==a?[w]:[])]})};
 async function phSnap(fs){const people=[];
- for(const r of fs){let X;try{X=await chkRead({name:r.name,buf:r.buf?r.buf.slice(0):r.blob.buffer.slice(r.blob.byteOffset,r.blob.byteOffset+r.blob.byteLength)})}catch(_){continue}const screens=[];
-  for(const x of X.sheets){const ws=x.ws,v=(c,rw)=>{const q=ws[c+rw];return q?cl(q.v):''},crow=x.blocks.some(b=>b.cs.some(c=>v(n2col(c),10)))?10:11;
-   for(const b of x.blocks){const its=b.items.filter(i=>i[2]>=21);
-    for(const c of b.cs){const L=n2col(c),code=v(L,crow);if(!code&&!its.length)continue;const r1=v(L,crow+1),r2=v(L,crow+2);
-     let typ='',loc=r1;if(crow===11&&r2){typ=r1.replace(/^\((.*)\)$/,'$1').trim();loc=r2} /* รหัสแถว 11: แถว 12 = TYPE จอ เช่น (4-3) (16-9) AT 4-3 • แถว 13 = ชื่อจอ (แถว 13 ว่าง → แถว 12 เป็นชื่อจอ) • รหัสแถว 10 (BKJ / Metro): แถว 11 = ชื่อจอ ไม่มี TYPE */
+ for(const r of fs){let X;try{X=await chkRead({name:r.name,buf:r.buf?r.buf.slice(0):r.blob.buffer.slice(r.blob.byteOffset,r.blob.byteOffset+r.blob.byteLength)})}catch(_){continue}const screens=[],pls={};
+  for(const x of X.sheets){const ws=x.ws;
+   for(const b of x.blocks){const its=b.items.filter(i=>i[2]>=21),P=picId(ws,x.sn,b.lc),S=phPl(ws,x.sn,P,col2n(b.lc)+1),k=S?S.m+'|'+S.c:'';
+    if(k&&!pls[k]){const rw=phRows(S);if(rw.length)pls[k]={d:S.pd||0,r:rw}}
+    b.cs.forEach((c,j)=>{const id=phId(ws,x.sn,P,c,j);if(!id&&!its.length)return;const L=n2col(c);
      const t=[],d=[];for(const i of its){const q=ws[L+i[2]];if(q&&typeof q.v==='number')d.push([i[0],Number.isInteger(q.v)&&q.v>=1&&q.v<=31?q.v:0,i[3]||0]);else t.push([i[0],i[3]||0])}
-     screens.push({c:code||'—',y:typ,p:x.sn.trim(),l:loc,n:its.length,s:d.length,t,d})}}}
-  people.push({name:r.name.replace(/\.xls[xm]$/i,'').trim(),file:r.name,at:Date.now(),mx:X.mx||0,screens})}
- return{v:1,at:Date.now(),ver:VERTXT,people}}
+     screens.push({c:(id&&id.c)||'—',y:(id&&id.y)||'',p:x.sn.trim(),l:(id&&id.l)||'',n:its.length,s:d.length,t,d,...(k&&pls[k]?{k}:{})})})}}
+  people.push({name:r.name.replace(/\.xls[xm]$/i,'').trim(),file:r.name,at:Date.now(),mx:X.mx||0,screens,pls})}
+ return{v:2,at:Date.now(),ver:VERTXT,people}}
 function phEnd(msg){if(!PHW)return;clearInterval(PHW.iv);PHW=null;if(msg){MQN='warn';note=msg}view()}
 addEventListener('message',e=>{const d=e.data;if(!d||!d.psPH||!PHW||!mrtOrg(e.origin))return;
  if(d.t==='ready'){if(PHW.stage!=='open')return;PHW.stage='send';PHW.t=Date.now();view();const src=e.source,org=e.origin;
@@ -5617,7 +5780,11 @@ const vPh=()=>{const fs=phFiles();if(!fs.length)return'';const u=phUrl(),m=PHD&&
  const ok=m&&!m.err;
  return`${!D&&!ok?alertHTML('wr','ยังไม่ได้ใส่วันที่ถ่ายของใบเช็คชุดนี้','<p>ส่งได้เลย แต่ถ้ามีรูปใหม่ ใส่วันที่ถ่ายในขั้นที่ 3 ก่อน คนถ่ายรูปจะได้เห็นว่าเรื่องไหนถ่ายได้แล้ว</p>'):''}${ok?alertHTML('ok',`ส่งแล้ว ${new Date(m.at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} — ${m.people} คน ${m.screens} จอ`,`<p>คนถ่ายรูปเปิดลิงก์เดิมเห็นข้อมูลใหม่ทันที${m.noMail.length?` • ยังไม่มีอีเมลคนถ่ายรูปของ ${esc(m.noMail.join(', '))} — ใส่ในแท็บ ผู้ใช้และสิทธิ์`:''}${m.skipped.length?` • ไม่ได้ส่ง ${esc(m.skipped.join(', '))} (ไม่ใช่ใบที่คุณเป็นคนคัดรูป)`:''}</p>`):m&&m.err?alertHTML('er','ส่งไม่สำเร็จ',`<p>${esc(m.err)}</p>`):''}
  <div class="picb"><button class="btn ${ok?'secondary':'primary'}" data-a="phsend" ${busy?'disabled':''}>${busy?(PHW.stage==='open'?'กำลังเปิดหน้ามือถือ…':'กำลังส่ง…'):ok?'ส่งอีกครั้ง':`ส่งเข้าหน้ามือถือ (${fs.length} ไฟล์)`}</button><button class="linkb" data-a="phset">เปลี่ยนลิงก์หน้ามือถือ</button></div>
- <p class="hint">ส่งเฉพาะรายชื่อหนังต่อจอ (ถ่ายแล้ว / ยังไม่ถ่าย / วันที่หนังออก) ไม่ส่งไฟล์ใบเช็ค • หน้าต่างเล็กเปิดขึ้นแล้วปิดเอง</p>`};
+ ${phPlTxt()}<p class="hint">ส่งเฉพาะรายชื่อหนังต่อจอ (ถ่ายแล้ว / ยังไม่ถ่าย / วันที่หนังออก) และ Playlist ของจอ ไม่ส่งไฟล์ใบเช็ค • หน้าต่างเล็กเปิดขึ้นแล้วปิดเอง</p>`};
+/* 5.5.94: บอกว่าส่ง Playlist ของจอไปด้วยไหม (หน้ามือถือใช้ทำปุ่ม “ดู Playlist ของจอนี้”) */
+const phPlTxt=()=>{const pd=DB.reduce((m,s)=>Math.max(m,+s.pd||0),0);
+ return DB.length?`<p class="hint">ส่ง Playlist ${pd?'วันที่ '+thd(new Date(pd))+' ':''}ไปด้วย — ในหน้ามือถือ กดจอแล้วกด “ดู Playlist ของจอนี้” เห็นเรื่องที่ยังไม่ถ่ายเป็นแถบสีเหลือง</p>`
+  :alertHTML('info','ยังไม่ได้ใส่ Playlist','<p>ส่งได้ แต่หน้ามือถือจะยังไม่มีปุ่ม “ดู Playlist ของจอนี้” — ใส่ Playlist ของวันนั้นที่หน้าเติมใบเช็ครูปก่อน แล้วกลับมากดส่ง</p>')};
 /* ภาพ “จะได้แบบนี้”: หน้ามือถือของคนแรกในชุด จากใบเช็คจริง (อ่านครั้งเดียวต่อชุด) */
 const phFig=()=>{if(!PHS||PHS.sig!==ckSig()){if(!PHS||!PHS.run||PHS.sig!==ckSig()){const sg=ckSig();PHS={sig:sg,run:true};phSnap(TC).then(sn=>{if(PHS&&PHS.sig===sg){PHS={sig:sg,snap:sn};view()}},()=>{PHS={sig:sg,snap:{people:[]}};view()})}
   return{src:'กำลังอ่านใบเช็ค…',cap:'',n:1,html:'<p class="hint">กำลังอ่านใบเช็ค…</p>'}}
@@ -5797,7 +5964,7 @@ async function fillRun(list,o,L,out,bt){const on=buildOn(o),ms=DB.find(s=>s.m===
 const arrMerge=A=>{if(!A.length)return null;const u=(k)=>{const S=new Set(),o=[];for(const a of A)for(const x of a[k]||[]){const j=JSON.stringify(x);if(!S.has(j)){S.add(j);o.push(x)}}return o};
  return{err:A.some(a=>a.err),moves:A.flatMap(a=>a.moves||[]),notes:u('notes'),relabeled:u('relabeled'),sorted:u('sorted'),ana:A.reduce((t,a)=>t+(a.ana||0),0)}};
 async function fillDays(G,list){const T0=performance.now(),out=new JSZip(),keep=DB,nD=G.length,D=[],fin=new Map(),old=new Map(list.map(f=>[f.name,f]));let cur=list;
- const L=['รายงานการเติมใบเช็ครูป',...ohTxt(),...amvTxt(AMV0),...shutTxt(SHX0),`เติมต่อกัน ${nD} วัน: ${G.map(g=>thd(new Date(g.d))).join(', ')} — ใบเช็คที่ได้ของแต่ละวันเป็นไฟล์ตั้งต้นของวันถัดไป`];
+ const L=['รายงานการเติมใบเช็ครูป',...ohTxt(),...amvTxt(AMV0),...shutTxt(SHX0),...locTxt(LOC0),`เติมต่อกัน ${nD} วัน: ${G.map(g=>thd(new Date(g.d))).join(', ')} — ใบเช็คที่ได้ของแต่ละวันเป็นไฟล์ตั้งต้นของวันถัดไป`];
  try{for(let k=0;k<nD;k++){const g=G[k],W=new Date(g.d),o={...OP,W},T1=performance.now(),own=new Set(g.E.map(e=>e.f));DB=g.db;PLD=W;
    L.push('',`===== วันที่ ${thd(W)} (${THW[W.getUTCDay()]}) • วันที่ ${k+1} จาก ${nD} =====`,...plRepOf(PLI.filter(x=>own.has(x.f))),...frzRep());
    const R=await fillRun(cur,o,L,null,`กำลังเติมวันที่ ${thdS(W)} (${k+1}/${nD})`),sec=+((performance.now()-T1)/1000).toFixed(1);
@@ -5818,7 +5985,7 @@ async function fillDays(G,list){const T0=performance.now(),out=new JSZip(),keep=
  const SEC=+((performance.now()-T0)/1000).toFixed(1),A=res.flatMap(r=>r.rep),dd=D.map(x=>{const B=x.R.flatMap(r=>r.rep);return{d:x.d,sec:x.sec,f:x.R.filter(r=>r.blob).length,n:B.filter(isFilled).length,w:B.filter(isWarn).length,m:B.filter(isMust).length}});
  L.push('',`สรุปรวม ${D.length} วัน (${rngTxt(D)})`,`  เติมแล้ว ${res.filter(r=>r.blob).length} จาก ${list.length} ไฟล์ • ควรตรวจ ${A.filter(isWarn).length} รายการ (ต้องแก้ ${A.filter(isMust).length} • แจ้งให้ทราบ ${A.filter(isNote).length} • เรื่องเดียวกันหลายวันนับครั้งเดียว)`,...dd.map(x=>`  ${thd(new Date(x.d))}: ${x.f} ไฟล์ • ${x.n.toLocaleString()} จอ • ควรตรวจ ${x.w} • ${x.sec} วินาที`),`  ⏱ ใช้เวลารวม ${SEC} วินาที`);
  out.file('รายงาน.txt',L.join('\n'));
- last={res,zip:await out.generateAsync({type:'blob'}),saved:false,W:D[D.length-1].d,W0:D[0].d,days:dd,txt:L.join('\n'),sec:SEC};
+ last={res,zip:await out.generateAsync({type:'blob'}),saved:false,W:D[D.length-1].d,W0:D[0].d,days:dd,txt:L.join('\n'),sec:SEC};svDst();
  {const _w=A.filter(isMust).length,_f=res.filter(r=>r.blob).length;MQN=_w?'warn':'party';{const _b=A.filter(x=>/^ตรวจ: ข้ามวันย้อนหลัง/.test(x[2])).length;note=`เติมเสร็จแล้ว ${_f} ไฟล์ ${D.length} วัน`+(_w?` • ต้องแก้ ${_w} รายการ`:' • ไม่มีเรื่องต้องแก้')+(_b?` • ข้ามชีตที่เติมไปแล้ว ${_b} ชีต`:'')}}last.csig=sigOf(C);tab='res';cs=null;RO.clear();window.scrollTo(0,0);
  const fi=res.findIndex(r=>r.rep.some(isMust));if(fi>=0)RO.add(fi)}
 const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const f=$('#fb_file');if(f)f.click()},fbdel:k=>{FBI.splice(+k,1);fbThumbs()}, /* 5.5.23 */
@@ -5894,8 +6061,8 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
   fs.sort((a,b)=>a.name.localeCompare(b.name,'th'));await addChecks(fs,`เปิดใบเช็ค ${fs.length} ไฟล์จากโฟลเดอร์ “${d.name}”`)},
  cmpscan:async k=>{const L=PICX;if(!L||!FSA)return;let d=k==='again'&&L.cmp?L.cmp.d:null;
   try{if(!d&&k!=='pick'){const x=await HDB.get('cmp').catch(()=>null);if(x)d=x}
-   if(d&&(await d.queryPermission({mode:'read'}))!=='granted'&&(await d.requestPermission({mode:'read'}))!=='granted')d=null;
-   if(!d)d=await showDirectoryPicker({id:'cmp',mode:'read'})}
+   let st=null;if(d&&!(await fsHas(d,'read'))){st=d;d=null}
+   if(!d)d=await showDirectoryPicker({id:'cmp',mode:'read',...fsAt(st)})}
   catch(e){if(e&&e.name==='AbortError')return;note='เลือกโฟลเดอร์ไม่ได้';return}
   HDB.set('cmp',d).catch(()=>{});note='กำลังตรวจโฟลเดอร์เทียบจอ …';view();
   const R=await cmpCheck(d,L.W,L.res);L.cmp={d,R};
@@ -5903,16 +6070,16 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  cmpcopy:async()=>{const R=PICX&&PICX.cmp&&PICX.cmp.R;if(!R||!R.txt)return;try{await navigator.clipboard.writeText(R.txt);note='คัดลอกผลตรวจแล้ว วางในแชตหรืออีเมลได้เลย'}catch(_){note='คัดลอกไม่ได้ ลองอีกครั้ง'}},
  picscan:async k=>{const L=picS();if(!L||!FSA)return;let d=k==='again'&&L.pic?L.pic.d:null;
   try{if(!d&&k!=='pick'){const x=await HDB.get('pic').catch(()=>null);if(x)d=x}
-   if(d&&(await d.queryPermission({mode:'readwrite'}))!=='granted'&&(await d.requestPermission({mode:'readwrite'}))!=='granted')d=null;
-   if(!d)d=await showDirectoryPicker({id:'pic',mode:'readwrite'})}
+   let st=null;if(d&&!(await fsHas(d,'readwrite'))){st=d;d=null}
+   if(!d)d=await showDirectoryPicker({id:'pic',mode:'readwrite',...fsAt(st)})}
   catch(e){if(e&&e.name==='AbortError')return;note='เลือกโฟลเดอร์ไม่ได้';return}
   HDB.set('pic',d).catch(()=>{});PICD=d;note='กำลังตรวจโฟลเดอร์แยกรูป …';view();
   const P=await picPlan(d,L.W,L.res,PICR,picUp());L.pic={d,P,made:k==='again'&&L.pic?L.pic.made:null};
   note=P.plan.length?(P.n?`ตรวจแล้ว จะสร้าง ${P.n.toLocaleString()} โฟลเดอร์`:'โฟลเดอร์แยกรูปครบแล้ว'):`ไม่พบโฟลเดอร์จอในโฟลเดอร์ “${d.name}” — เลือกโฟลเดอร์แยกรูปที่มีโฟลเดอร์ Pic @ …`},
  shotscan:async k=>{if(!TC.length||!FSA)return;{const m=pkStuck();if(m){MQN='warn';note=m;return}}let d=k==='again'&&SHOT?SHOT.d:null;
   try{if(!d&&k!=='pick'){const x=await HDB.get('pic').catch(()=>null);if(x)d=x}
-   if(d&&(await d.queryPermission({mode:'read'}))!=='granted'&&(await d.requestPermission({mode:'read'}))!=='granted')d=null;
-   if(!d){d=await shotPick();HDB.set('pic',d).catch(()=>{})}} /* 5.5.74: งานนี้อ่านรูปอย่างเดียว — ขอสิทธิ์ดูไฟล์ ไม่ขอสิทธิ์แก้ */
+   let st=null;if(d&&!(await fsHas(d,'read'))){st=d;d=null}
+   if(!d){d=await shotPick(st);HDB.set('pic',d).catch(()=>{})}} /* 5.5.74: งานนี้อ่านรูปอย่างเดียว — ขอสิทธิ์ดูไฟล์ ไม่ขอสิทธิ์แก้ */
   catch(e){MQN='warn';note=e&&e.name==='AbortError'?'ยังไม่ได้เลือกโฟลเดอร์ — ถ้าเลือกแล้ว Chrome ถามว่าให้ดูไฟล์ได้ไหม ต้องกดอนุญาต (ถ้าไม่ขึ้นหน้าต่างเลือกโฟลเดอร์ กดปุ่มอีกครั้ง)':'เลือกโฟลเดอร์ไม่ได้ ('+errN(e)+') — ลองเลือกโฟลเดอร์ข้างใน เช่น Pic @ … แทนตัวไดรฟ์ หรือใช้ “เลือกแบบอัปโหลดโฟลเดอร์”';return}
   await shotRun(d)},
  /* 5.5.75: ไดรฟ์เครือข่ายบางแห่ง (เช่น \\172.24.100.82) เลือกแล้ว Chrome ไม่ส่งโฟลเดอร์มา → เลือกแบบอัปโหลดโฟลเดอร์ (input webkitdirectory) อ่านในเบราว์เซอร์ ไม่ได้ส่งไปไหน */
@@ -5942,8 +6109,8 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  clrdl:async()=>{const D=CLR.done;if(!D)return;const z=new JSZip();for(const x of D.files)z.file(x.name,x.blob,{createFolders:false});z.file('รายงานเปลี่ยนสี.txt',clrTxt(D));
   saveBlob('ใบเช็ครูป_เปลี่ยนสี.zip',await z.generateAsync({type:'uint8array',compression:'DEFLATE'}))},
  clrsave:async k=>{const D=CLR.done;if(!D)return;if(!FSA){MQN='warn';note=NOFSA;return}let d=k==='pick'?null:CKDIR;const t0=Date.now();
-  try{if(d&&(await d.queryPermission({mode:'readwrite'}))!=='granted'){svSt('perm');if((await d.requestPermission({mode:'readwrite'}))!=='granted')d=null}
-   if(svX())return;if(!d){svSt('pick');d=await showDirectoryPicker({id:'ck',mode:'readwrite',startIn:'desktop'})}}catch(e){if(svX())return;if(e&&e.name==='AbortError'){MQN='warn';note='ยังไม่ได้บันทึก — ยังไม่ได้เลือกโฟลเดอร์ หรือ Chrome ไม่ได้ให้แก้ไฟล์ • ใช้ปุ่มดาวน์โหลด .zip แทนได้';return}MQN='err';note=svPick(e);return}
+  let st=null;try{if(d&&!(await fsHas(d,'readwrite'))){st=d;d=null}
+   if(svX())return;if(!d){svSt('pick');d=await showDirectoryPicker({id:'ck',mode:'readwrite',startIn:'desktop',...fsAt(st)})}}catch(e){if(svX())return;if(e&&e.name==='AbortError'){MQN='warn';note='ยังไม่ได้บันทึก — ยังไม่ได้เลือกโฟลเดอร์ หรือ Chrome ไม่ได้ให้แก้ไฟล์ • ใช้ปุ่มดาวน์โหลด .zip แทนได้';return}MQN='err';note=svPick(e);return}
   if(svX())return;svSt('xl');if(!(await xlAsk(d,D.files.map(x=>x.name)))){note='ยังไม่ได้บันทึก — ปิดไฟล์ใน Excel ก่อน แล้วกดบันทึกอีกครั้ง';return}
   const has=async(dir,n)=>{try{return await (await dir.getFileHandle(n)).getFile()}catch(_){return null}},same=async(f,b)=>{if(!f||!b||f.size!==b.byteLength)return false;const u=new Uint8Array(await f.arrayBuffer()),v=new Uint8Array(b);for(let i=0;i<u.length;i++)if(u[i]!==v[i])return false;return true};
   const dif=[];for(const x of D.files){try{const old=await has(d,x.name);if(old&&!(await same(old,D.orig&&D.orig.get(x.name)))&&!(await same(old,x.blob.buffer.slice(x.blob.byteOffset,x.blob.byteOffset+x.blob.byteLength))))dif.push(x.name)}catch(e){MQN='err';note=`อ่านไฟล์ ${x.name} ในโฟลเดอร์ “${d.name}” ไม่ได้ (${errN(e)}) — ถ้าไฟล์เปิดอยู่ใน Excel ให้ปิดก่อน แล้วกดบันทึกอีกครั้ง (ยังไม่ได้บันทึก)`;return}}
@@ -5959,8 +6126,8 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  shotdl:async()=>{const D=SHOT&&SHOT.done;if(!D)return;const z=new JSZip();for(const x of D.files)z.file(x.name,x.blob,{createFolders:false});z.file('รายงานวันที่ถ่าย.txt',D.txt);
   saveBlob('ใบเช็ครูป_ใส่วันที่ถ่าย.zip',await z.generateAsync({type:'uint8array',compression:'DEFLATE'}))},
  shotsave:async k=>{const D=SHOT&&SHOT.done;if(!D)return;if(!FSA){MQN='warn';note=NOFSA;return}let d=k==='two'?(D.pk&&D.pk.d):k==='pick'?null:CKDIR;const t0=Date.now();
-  try{if(d&&(await d.queryPermission({mode:'readwrite'}))!=='granted'){svSt('perm');if((await d.requestPermission({mode:'readwrite'}))!=='granted')d=null}
-   if(svX())return;if(!d){svSt('pick');d=await showDirectoryPicker({id:'ck',mode:'readwrite',startIn:'desktop'})}}catch(e){if(svX())return;if(e&&e.name==='AbortError'){D.pkf=pkInfo(e,t0);MQN='warn';note='ยังไม่ได้บันทึก — ยังไม่ได้เลือกโฟลเดอร์ หรือ Chrome ไม่ได้ให้แก้ไฟล์ • ลองวิธี 2 ขั้นในกล่องด้านบน หรือดาวน์โหลด .zip';return}MQN='err';note=svPick(e);return}
+  let st=null;try{if(d&&!(await fsHas(d,'readwrite'))){st=d;d=null}
+   if(svX())return;if(!d){svSt('pick');d=await showDirectoryPicker({id:'ck',mode:'readwrite',startIn:'desktop',...fsAt(st)})}}catch(e){if(svX())return;if(e&&e.name==='AbortError'){D.pkf=pkInfo(e,t0);MQN='warn';note='ยังไม่ได้บันทึก — ยังไม่ได้เลือกโฟลเดอร์ หรือ Chrome ไม่ได้ให้แก้ไฟล์ • ลองวิธี 2 ขั้นในกล่องด้านบน หรือดาวน์โหลด .zip';return}MQN='err';note=svPick(e);return}
   if(svX())return;svSt('xl');if(!(await xlAsk(d,D.files.map(x=>x.name)))){note='ยังไม่ได้บันทึก — ปิดไฟล์ใน Excel ก่อน แล้วกดบันทึกอีกครั้ง';return} /* 5.5.53 */
   const has0=async(dir,n)=>{try{return await (await dir.getFileHandle(n)).getFile()}catch(_){return null}},same=async(f,b)=>{if(!f||!b||f.size!==b.byteLength)return false;const u=new Uint8Array(await f.arrayBuffer()),v=new Uint8Array(b);for(let i=0;i<u.length;i++)if(u[i]!==v[i])return false;return true};
   const dif=[];for(const x of D.files){try{const old=await has0(d,x.name);if(old&&!(await same(old,D.orig&&D.orig.get(x.name)))&&!(await same(old,x.blob.buffer.slice(x.blob.byteOffset,x.blob.byteOffset+x.blob.byteLength))))dif.push(x.name)}catch(e){MQN='err';note=`อ่านไฟล์ ${x.name} ในโฟลเดอร์ “${d.name}” ไม่ได้ (${errN(e)}) — ถ้าไฟล์เปิดอยู่ใน Excel ให้ปิดก่อน แล้วกดบันทึกอีกครั้ง (ยังไม่ได้บันทึก)`;return}}
@@ -6044,7 +6211,7 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
   const pv=PICX;if(pv)pv.sig=ckSig();SDA={kind:'fix',names,fx,n,...sdaJoin(P0,'fix',names),sv:null,sig:ckSig()};SDQ=null;await sdbRun();MQN=n?'done':'warn';note=n?`แก้สูตรคะแนนแล้ว ${n} แถว (${names.length} ไฟล์) — บันทึก หรือดาวน์โหลด`:'แก้สูตรไม่ได้ — ดูรายละเอียดในกล่อง'},
  sdbdl:async()=>{const A=SDA;if(!A||!sdaL(A).length)return;const z=new JSZip();for(const n of sdaL(A)){const f=TC.find(x=>x.name===n);if(f)z.file(n,f.buf,{createFolders:false})}saveBlob('ใบเช็ค_'+sdaKs(A).map(k=>SDAK[k]).join('_')+'.zip',await z.generateAsync({type:'uint8array',compression:'DEFLATE'}))},
  sdbsave:async k=>{const A=SDA;if(!A||!sdaL(A).length)return;if(!FSA){MQN='warn';note=NOFSA;return}let d=k==='pick'||A.pick?null:CKDIR; /* 5.5.90: A.pick = ใบที่โยนมาเอง ไม่ได้อยู่ในชุดใบเช็ค → ให้เลือกโฟลเดอร์ของใบนั้น */
-  try{if(d&&(await d.queryPermission({mode:'readwrite'}))!=='granted'){svSt('perm');if((await d.requestPermission({mode:'readwrite'}))!=='granted')d=null}if(svX())return;if(!d){svSt('pick');d=await showDirectoryPicker({id:'ck',mode:'readwrite',startIn:'desktop'})}}catch(e){if(svX())return;if(e&&e.name==='AbortError'){MQN='warn';note='ยังไม่ได้บันทึก — ยังไม่ได้เลือกโฟลเดอร์ หรือ Chrome ไม่ได้ให้แก้ไฟล์ • ใช้ปุ่มดาวน์โหลดแทนได้'}else{MQN='err';note=svPick(e)}return}
+  let st=null;try{if(d&&!(await fsHas(d,'readwrite'))){st=d;d=null}if(svX())return;if(!d){svSt('pick');d=await showDirectoryPicker({id:'ck',mode:'readwrite',startIn:'desktop',...fsAt(st)})}}catch(e){if(svX())return;if(e&&e.name==='AbortError'){MQN='warn';note='ยังไม่ได้บันทึก — ยังไม่ได้เลือกโฟลเดอร์ หรือ Chrome ไม่ได้ให้แก้ไฟล์ • ใช้ปุ่มดาวน์โหลดแทนได้'}else{MQN='err';note=svPick(e)}return}
   if(svX())return;svSt('xl');if(!(await xlAsk(d,sdaL(A)))){note='ยังไม่ได้บันทึก — ปิดไฟล์ใน Excel ก่อน แล้วกดบันทึกอีกครั้ง';return} /* 5.5.53 */
   const day=isoD(new Date(Date.now()+7*36e5));let bk;try{bk=await(await d.getDirectoryHandle(sdaBk(A),{create:true})).getDirectoryHandle(day,{create:true})}catch(_){MQN='err';note='สร้างโฟลเดอร์สำรองไม่ได้ ยังไม่ได้บันทึก';return}
   const bad=[],sl=sdaL(A);let si=0;for(const n of sl){const f=TC.find(x=>x.name===n);if(!f)continue;if(svX())break;svSt('write',++si,sl.length,n);try{let old=null;try{old=await(await d.getFileHandle(n)).getFile()}catch(_){}
@@ -6052,6 +6219,24 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
    const w=await(await d.getFileHandle(n,{create:true})).createWritable();await w.write(f.buf);await w.close()}catch(e){bad.push([n,errN(e)])}}
   if(bad.length){MQN='err';note=`บันทึกไม่ได้ ${bad.length} ไฟล์${xlWhy(bad)} — ${svWhy(bad)}`;return}
   A.sv={dir:d.name,day,bk:sdaBk(A)};MQN='party';note=`บันทึกใบเช็คที่${sdaWhat(A)}แล้ว ${sdaL(A).length} ไฟล์ลงโฟลเดอร์ “${d.name}”`},
+ nwfd:async k=>{await nsFold(k==='pick');NWS.diff=null},
+ nwfix:async()=>{if(BUSY||FILLING)return;const L=nsDiffAll().filter(nwDsel);if(!L.length){MQN='warn';note='ยังไม่ได้ติ๊กจอที่จะแก้';return}
+  const P0=sdaPrev(),by=new Map();for(const x of L){const cf=nsFmt(x.curFmt),it={sn:x.sn,col:x.col,r:x.r,code:x.code,k:x.k,loc:x.newLoc||x.curLoc,wLoc:!!x.newLoc,fmt:x.newFmt||cf,wFmt:x.newFmt?(!x.curFmt||/^\(/.test(x.curFmt)?'('+x.newFmt+')':x.newFmt):undefined};if(!by.has(x.name))by.set(x.name,[]);by.get(x.name).push(it)}
+  const names=[],done=[];let ana=0;
+  for(const[nm,I]of by){const f=TC.find(z=>z.name===nm);if(!f)continue;let W=null;try{W=await nsLocWrite(f.buf,I)}catch(_){W=null}if(!W||!W.n)continue;f.buf=W.buf;f.nd=null;nsNd(f);names.push(nm);ana+=W.ana;done.push(...I)}
+  if(!names.length){MQN='warn';note='แก้ชื่อจอไม่ได้ — ไฟล์อาจเสีย หรือรูปแบบไม่รองรับ';return}
+  {const pv=PICX;if(pv)pv.sig=ckSig()}
+  {const D=sdb();if(D){let ch=false;for(const x of done){const r=D.rows.find(z=>z.k===x.k);if(!r)continue;if(x.wLoc&&r.loc!==x.loc){r.loc=x.loc;ch=true}if(x.wFmt&&r.fmt!==x.fmt){r.fmt=x.fmt;ch=true}}if(ch){D.at=Date.now();store.set('ps_sdb',JSON.stringify(D))}}}
+  SDA={done:[],names,...sdaJoin(P0,'loc',names),kind:'loc',sv:null,sig:ckSig(),pick:!!(P0&&P0.pick)};NWS.locres={L:done.map(x=>({code:x.code,loc:x.wLoc?x.loc:'',fmt:x.wFmt?x.fmt:''})),ana};NWS.blank=null;NWS.diff=null;SDQ=null;await sdbRun();MQN='done';note=`แก้ชื่อจอให้ตรงโฟลเดอร์แล้ว ${done.length} จอ — บันทึก หรือดาวน์โหลด`},
+
+ nwlocgo:async()=>{if(BUSY||FILLING)return;const B=nsBlankAll(),P=new Map(nsPl().map(x=>[x.k,x])),it=B.map(b=>({...b,loc:nsLocOf({k:b.k,loc:(P.get(b.k)||{}).loc||''}).loc})).filter(x=>x.loc);
+  if(!it.length){MQN='warn';note='ยังไม่มีชื่อสถานที่ — พิมพ์ชื่อ หรือกด “หาชื่อจากโฟลเดอร์” ก่อน';return}
+  const P0=sdaPrev(),by=new Map();for(const x of it){if(!by.has(x.name))by.set(x.name,[]);by.get(x.name).push(x)}const names=[],done=[];let ana=0;
+  for(const[nm,L]of by){const f=TC.find(z=>z.name===nm);if(!f)continue;let W=null;try{W=await nsLocWrite(f.buf,L)}catch(_){W=null}if(!W||!W.n)continue;f.buf=W.buf;f.nd=null;nsNd(f);names.push(nm);ana+=W.ana;done.push(...L)}
+  if(!names.length){MQN='warn';note='ใส่ชื่อสถานที่ไม่ได้ — ไฟล์อาจเสีย หรือรูปแบบไม่รองรับ';return}
+  {const pv=PICX;if(pv)pv.sig=ckSig()}
+  {const D=sdb();if(D){let ch=false;for(const x of done){const r=D.rows.find(z=>z.k===x.k);if(r&&r.loc!==x.loc){r.loc=x.loc;ch=true}}if(ch){D.at=Date.now();store.set('ps_sdb',JSON.stringify(D))}}}
+  SDA={done:[],names,...sdaJoin(P0,'loc',names),kind:'loc',sv:null,sig:ckSig(),pick:!!(P0&&P0.pick)};NWS.locres={L:done.map(x=>({code:x.code,loc:x.loc,fmt:''})),ana};NWS.blank=null;NWS.diff=null;SDQ=null;await sdbRun();MQN='done';note=`ใส่ชื่อสถานที่แล้ว ${done.length} จอ — บันทึก หรือดาวน์โหลด`},
  nwcur:k=>{NWS.cur=k||''},
  nwtools:async()=>{await ACT.tools('last');TOOLV='sdb';await sdbRun()},
  nwnot:k=>{if(!k)return;NWS.not.add(k);delete NWS.pick[k];const L=nsFind(),nx=L.find(z=>z.k!==k&&!NWS.pick[z.k]&&!NWS.not.has(z.k));if(nx)NWS.cur=nx.k},
@@ -6066,11 +6251,11 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  nwupd:async()=>{const D0=sdb();if(!D0||!TC.length)return;const D=nsMkDb(new Set(),D0),a=D.rows.length-D0.rows.length;SDB=D;store.set('ps_sdb',JSON.stringify(D));SDQ=null;await sdbRun();note=`อัปเดตฐานข้อมูลจอจากใบเช็คที่ใส่ไว้แล้ว • ${D.rows.length.toLocaleString()} จอ${a>0?` (เพิ่ม ${a})`:''}`},
  nwunig:()=>{const D=sdb(),el=$('#nwun');if(!D||!el)return;const ks=new Set(String(el.value).split(/[\s,]+/).map(w=>sdbK(w)).filter(Boolean)),n0=(D.ign||[]).length;D.ign=(D.ign||[]).filter(z=>!ks.has(z.k));const n=n0-D.ign.length;
   if(!n){MQN='warn';note='ไม่พบรหัสนี้ในรายการ “ไม่ใช่จอของทีมเรา”';return}D.at=Date.now();store.set('ps_sdb',JSON.stringify(D));SDQ=null;note=`เอาออกแล้ว ${n} จอ — ถ้ายังมีใน Playlist จะกลับมาเป็นจอใหม่`},
- sdbclear:()=>{if(!confirm('ลบฐานข้อมูลจอออกจากเครื่องนี้? (ใส่ใหม่ได้ตลอด)'))return;SDB=null;SDQ=null;NWS={pick:{},not:new Set(),cur:'',res:null,sel:new Set()};if(BLK){BLK.plan=null;BLK.mplan=null}store.set('ps_sdb','');note='ลบฐานข้อมูลจอแล้ว'},
+ sdbclear:()=>{if(!confirm('ลบฐานข้อมูลจอออกจากเครื่องนี้? (ใส่ใหม่ได้ตลอด)'))return;SDB=null;SDQ=null;NWS={pick:{},not:new Set(),cur:'',res:null,sel:new Set(),loc:{},fold:null,fdirs:null,blank:null,locres:null,diff:null,dsel:new Map(),fv:0};if(BLK){BLK.plan=null;BLK.mplan=null}store.set('ps_sdb','');note='ลบฐานข้อมูลจอแล้ว'},
  svstop:()=>{const w=SVW;if(!w)return;w.stop=true;w.cnote=w.k==='write'&&w.i>1?`หยุดบันทึกแล้ว — บันทึกไปแล้ว ${w.i-1} จาก ${w.n} ไฟล์ (ไฟล์เดิมเก็บไว้ในโฟลเดอร์สำรองแล้ว) ที่เหลือยังไม่ได้บันทึก`:'ยกเลิกแล้ว — ยังไม่ได้บันทึก ไม่มีไฟล์ไหนถูกแก้ • ถ้ามีหน้าต่างของ Chrome ค้างอยู่ ปิดได้เลย • ใช้ปุ่มดาวน์โหลดแทนได้';
   clearInterval(w.iv);if(BUSY&&BUSY.sv){BUSY=null;$('.wrap').inert=false;busyPaint()}MQN='warn';note=w.cnote},
  plstop:()=>{PLSTOP=true;if(BUSY){BUSY.f='กำลังยกเลิก …';busyPaint()}},
- toolv:k=>{if(!TVK.includes(k))return;TOOLV=k;if(k==='clr'&&TC.length)clrScan().then(()=>view(),()=>view());if(k==='sdb')(sdb()?sdbRun():anaRun()).then(()=>view(),()=>view());setTimeout(()=>{const d=$('#tdetail');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60)},
+ toolv:k=>{if(!TVK.includes(k))return;TOOLV=k;if(k==='clr'&&TC.length)clrScan().then(()=>view(),()=>view());if(k==='sdb')(sdb()?sdbRun():anaRun()).then(()=>view(),()=>view());if(k==='sdb'&&FSA&&sdb()&&!NWS.fold&&!NWS.fq){NWS.fq=1;nsFold(false,true).then(()=>{NWS.diff=null;view()},()=>{})} /* 5.5.92 */setTimeout(()=>{const d=$('#tdetail');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60)},
  mqx:()=>{clearTimeout(MQT);const d=$('#mq');if(d)d.innerHTML=''},
  mqtoggle:()=>{const on=!mqOn();store.set('ps_mascot',on?'on':'off');clearTimeout(MQT);const d=$('#mq');if(d)d.innerHTML='';if(on){MQN='idle';note='สวัสดีครับ! น้องโฟกัสจะโผล่มาบอกตอนรับไฟล์ ตอนทำงานเสร็จ และตอนมีเรื่องต้องดู'}else note='ปิดผู้ช่วยแล้ว กดปุ่มหน้ายิ้มมุมขวาบนเพื่อเปิดอีกครั้ง'},
  tools:async k=>{if(BUSY||FILLING)return;HELP=HOW=false;if(tab!=='tools'){FTAB=tab;tab='tools';cs=null;window.scrollTo(0,0)}
@@ -6093,8 +6278,8 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  piczip:async()=>{const L=picS();if(!L||!L.res.length)return;let X=null; /* 5.5 */
   if(PZM==='fd'&&FSA){let d=PZN; /* 5.5.1: อ่านชื่อจอจากโฟลเดอร์ที่มีอยู่ (อ่านอย่างเดียว) */
    try{if(!d){const x=await HDB.get('pzn').catch(()=>null);if(x)d=x}
-    if(d&&(await d.queryPermission({mode:'read'}))!=='granted'&&(await d.requestPermission({mode:'read'}))!=='granted')d=null;
-    if(!d)d=await showDirectoryPicker({id:'pzn',mode:'read'})}
+    let st=null;if(d&&!(await fsHas(d,'read'))){st=d;d=null}
+    if(!d)d=await showDirectoryPicker({id:'pzn',mode:'read',...fsAt(st)})}
    catch(e){if(e&&e.name==='AbortError')return;note='เลือกโฟลเดอร์ไม่ได้';return}
    PZN=d;HDB.set('pzn',d).catch(()=>{});store.set('ps_pznm',d.name);note=`กำลังอ่านชื่อจอจากโฟลเดอร์ “${d.name}” …`;view();
    try{X=await picScreens(d);X.dir=d.name;X.fx=await fxIdx(X.RF,L.W)}catch(_){MQN='warn';note=`อ่านโฟลเดอร์ “${d.name}” ไม่ได้`;return}
@@ -6114,9 +6299,9 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
   MQN=r.bad.length?'warn':'photo';note=r.bad.length?`สร้างแล้ว ${r.n} โฟลเดอร์ สร้างไม่ได้ ${r.bad.length} โฟลเดอร์`:`สร้างแล้ว ${r.n} โฟลเดอร์`},
  savedir:async k=>{if(!last){note='ยังไม่มีผลการเติม — กดเติมใบเช็คก่อน';return}if(!FSA){MQN='warn';note=NOFSA;return}let d=k==='pick'?null:CKDIR;
   try{if(!d&&k!=='pick'){const x=await HDB.get('ck').catch(()=>null);if(x)d=x}
-   if(d&&(await d.queryPermission({mode:'readwrite'}))!=='granted'){svSt('perm');if((await d.requestPermission({mode:'readwrite'}))!=='granted')d=null}
+   let st=null;if(d&&(k!=='pick'&&last.dst&&last.dst.miss||!(await fsHas(d,'readwrite')))){st=d;d=null} /* 5.5.96: โฟลเดอร์ที่จำไว้ไม่มีใบนี้ → ให้เลือกโฟลเดอร์ก่อน */
    if(svX())return;
-   if(!d){svSt('pick');const t0=Date.now();try{d=await showDirectoryPicker({id:'ck',mode:'readwrite'})}catch(e){if(e&&e.name==='AbortError')e.pk=pkInfo(e,t0);throw e}}
+   if(!d){svSt('pick');const t0=Date.now();try{d=await showDirectoryPicker({id:'ck',mode:'readwrite',...fsAt(st)})}catch(e){if(e&&e.name==='AbortError')e.pk=pkInfo(e,t0);throw e}}
   }catch(e){if(svX())return;if(e&&e.name==='AbortError'){MQN='warn';note=`ยังไม่ได้บันทึก — ยังไม่ได้เลือกโฟลเดอร์ หรือ Chrome ไม่ได้ให้แก้ไฟล์ • ใช้ปุ่มดาวน์โหลดแทนได้${e.pk?` (รายละเอียด: ${e.pk})`:''}`;return}MQN='err';note=svPick(e);return}
   if(svX())return;svSt('xl');
   if(!(await xlAsk(d,last.res.filter(r=>r.blob).map(r=>r.name)))){note='ยังไม่ได้บันทึก — ปิดไฟล์ใน Excel ก่อน แล้วกดบันทึกอีกครั้ง';return} /* 5.5.53 */
@@ -6129,7 +6314,7 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
    try{const old=await has(d,r.name);if(old){if(!(await has(bk,r.name))){const w=await (await bk.getFileHandle(r.name,{create:true})).createWritable();await w.write(await old.arrayBuffer());await w.close()}}else neu++;
     const w=await (await d.getFileHandle(r.name,{create:true})).createWritable();await w.write(r.blob);await w.close();ok++}catch(e){bad.push(r.name);W.push([r.name,errN(e)])}}
   try{const w=await (await bk.getFileHandle('รายงาน.txt',{create:true})).createWritable();await w.write(last.txt||'');await w.close()}catch(_){}
-  last.sv={dir:d.name,ok,neu,bad,day};if(!bad.length)last.saved=true;thruSet(last.res.filter(r=>!bad.includes(r.name)),last.W);
+  last.sv={dir:d.name,ok,neu,bad,day};last.dst={name:d.name,n:ok};if(!bad.length)last.saved=true;thruSet(last.res.filter(r=>!bad.includes(r.name)),last.W);
   MQN=bad.length?'err':'party';note=bad.length?`บันทึกไม่ได้ ${bad.length} ไฟล์${xlWhy(W)} — ${svWhy(W)}`:`บันทึกทับ ${ok} ไฟล์ในโฟลเดอร์ “${d.name}” แล้ว`},
  next:()=>{if(!last)return;if(!last.saved&&!confirm('ผลการเติมนี้ยังไม่ได้บันทึกหรือดาวน์โหลด ใช้เป็นใบเช็คตั้งต้นของวันถัดไปเลยไหม? (ยังดาวน์โหลดผลนี้ได้จนกว่าจะเติมครั้งถัดไป)'))return;
   const old=new Map(C.map(f=>[f.name,f]));C=last.res.filter(r=>r.blob).map(r=>{const o=old.get(r.name)||{};const x={...o,name:r.name,buf:r.blob.buffer.slice(r.blob.byteOffset,r.blob.byteOffset+r.blob.byteLength),thru:+(r.thru||last.W)};delete x.nd;return x});
@@ -6146,11 +6331,12 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
   try{AMV0=null;SHX0=null;OHX=[];for(let i=0;i<list.length;i++){const f=list[i];let z=null;try{z=await oldHdrFix(f.buf)}catch(_){z=null}if(z&&z.fixed.length){list[i]={...f,buf:z.buf,nd:null,oh:z.fixed};OHX.push([f.name,z.fixed])}} /* 5.5.28: ใบแบบเก่า */
    {const AM=await autoMv(list);if(AM.names.length)list.splice(0,list.length,...AM.list);AMV0=AM} /* 5.5.21 */
    SHX0=await shutRun(list); /* 5.5.71 */
-   if(MD){await fillDays(MD,list);if(last){last.amv=AMV0;last.shx=SHX0}return} /* 4.3: Playlist หลายวัน → เติมต่อกันทีละวัน */
-   const out=new JSZip(),L=['รายงานการเติมใบเช็ครูป',...plRep(),...frzRep(),...ohTxt(),...amvTxt(AMV0),...shutTxt(SHX0)],T0=performance.now();const res=await fillRun(list,o,L,out,'กำลังเติมใบเช็ครูป');
+   LOC0=null;try{LOC0=await autoLoc(list)}catch(_){LOC0=null} /* 5.5.91: ชื่อสถานที่ช่องที่ยังว่าง */
+   if(MD){await fillDays(MD,list);if(last){last.amv=AMV0;last.shx=SHX0;last.loc=LOC0}return} /* 4.3: Playlist หลายวัน → เติมต่อกันทีละวัน */
+   const out=new JSZip(),L=['รายงานการเติมใบเช็ครูป',...plRep(),...frzRep(),...ohTxt(),...amvTxt(AMV0),...shutTxt(SHX0),...locTxt(LOC0)],T0=performance.now();const res=await fillRun(list,o,L,out,'กำลังเติมใบเช็ครูป');
 
    const SEC=+((performance.now()-T0)/1000).toFixed(1);L.push(...fillSum(res,list.length,SEC)); /* 4.2.1: สรุปตัวเลขท้ายรายงาน */
-   out.file('รายงาน.txt',L.join('\n'));last={res,zip:await out.generateAsync({type:'blob'}),saved:false,W:o.W?+o.W:Date.now(),txt:L.join('\n'),sec:SEC,amv:AMV0,shx:SHX0};{const _w=res.reduce((t,r)=>t+r.rep.filter(isMust).length,0),_f=res.filter(r=>r.blob).length;MQN=_w?'warn':'party';{const _b=res.reduce((t,r)=>t+r.rep.filter(x=>/^ตรวจ: ข้ามวันย้อนหลัง/.test(x[2])).length,0);note=`เติมเสร็จแล้ว ${_f} ไฟล์`+(_w?` • ต้องแก้ ${_w} รายการ`:' • ไม่มีเรื่องต้องแก้')+(_b?` • ข้ามชีตที่เติมไปแล้ว ${_b} ชีต`:'')}}last.csig=sigOf(C);tab='res';cs=null;RO.clear();window.scrollTo(0,0);
+   out.file('รายงาน.txt',L.join('\n'));last={res,zip:await out.generateAsync({type:'blob'}),saved:false,W:o.W?+o.W:Date.now(),txt:L.join('\n'),sec:SEC,amv:AMV0,shx:SHX0,loc:LOC0};svDst();{const _w=res.reduce((t,r)=>t+r.rep.filter(isMust).length,0),_f=res.filter(r=>r.blob).length;MQN=_w?'warn':'party';{const _b=res.reduce((t,r)=>t+r.rep.filter(x=>/^ตรวจ: ข้ามวันย้อนหลัง/.test(x[2])).length,0);note=`เติมเสร็จแล้ว ${_f} ไฟล์`+(_w?` • ต้องแก้ ${_w} รายการ`:' • ไม่มีเรื่องต้องแก้')+(_b?` • ข้ามชีตที่เติมไปแล้ว ${_b} ชีต`:'')}}last.csig=sigOf(C);tab='res';cs=null;RO.clear();window.scrollTo(0,0);
    const fi=res.findIndex(r=>r.rep.some(isMust));if(fi>=0)RO.add(fi)}
   finally{FILLING=false;BUSY=null;$('.wrap').inert=false}}};
 function g(fn){const t=TQ.toLowerCase();if(!t)return;let c=0;for(const s of DB){let h=0;s.rows=s.rows.filter(r=>{if(!String(r.ad).toLowerCase().includes(t))return true;c++;h++;if(fn)fn(r);return !!fn});if(h){s.rows=stable(s.rows);touch(s)}}note=`แก้ไข ${c} แถว`}
@@ -6160,6 +6346,8 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  try{await ACT[a.dataset.a](a.dataset.k)}catch(x){note='ผิดพลาด: '+(x.message||x)}
  if(sv){const st=w&&w.stop;if(SVW===w)svEnd();if(st){note=w.cnote;MQN='warn'}}view()});
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.classList&&t.classList.contains('nw-loc')){NWS.loc[t.dataset.k]=t.value.trim();return} /* 5.5.91 */
+ if(t.classList&&t.classList.contains('nw-dsel')){NWS.dsel.set(t.dataset.k,!!t.checked);return} /* 5.5.92 */
  if(t.classList&&t.classList.contains('pc-in')){const v=t.value.slice(1).toUpperCase();if(/^[0-9A-F]{6}$/.test(v)&&CLR.P){CLR.P[t.dataset.k]=v;CLR.k=Object.keys(CLRS).find(k=>palEq(CLRS[k],CLR.P))||'custom'}view();return} /* 5.5.84 */
  if(t.id==='o_base'){const raw=t.value.trim();if(!raw){OP.base='';BASEERR=''}else{const d=parseUserDate(raw);if(d){OP.base=end(d);BASEERR=''}else{BASEERR=raw;OP.base=''}}softView();return}
  if(t.dataset.frz!=null){const k=t.dataset.frz;if(t.checked)FRZOUT.delete(k);else FRZOUT.add(k);frzSave();softView();return}
