@@ -201,6 +201,7 @@
  *   เวอร์ชัน 5.5.96: บอกโฟลเดอร์ที่จะบันทึก + เลือกโฟลเดอร์อื่น
  *   เวอร์ชัน 5.5.97: Bangkok Jam หนังที่ Playlist ออนบางจอ
  *   เวอร์ชัน 5.5.98: หน้าตาใหม่แนว ข รอบที่ 1 — หน้าเติมใบเช็ค ผลการเติม ดู Playlist (ดูอย่างเดียว) • ผลการเติมเหมือนเดิม
+ *   เวอร์ชัน 5.5.99: แสดง BKJ2-A เป็น BKJ2-R ในผลการเติมและหน้าดู Playlist
  * ======================================================================
  */
 
@@ -12945,7 +12946,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.98 (30 พ.ย. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.99 (30 พ.ย. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -14617,6 +14618,11 @@ function b5pack(sh, code) {
   return n || 'อื่น ๆ';
 }
 const b5lb = k => `<span class="b5lb${/^BKJ/.test(k) ? ' lt' : ''}" style="--c:${b5c(k)}">${esc(k)}</span>`;
+const b5code = c =>
+  String(c == null ? '' : c).replace(
+    /^(BKJ\s*2)[-_ ]?A$/i,
+    'BKJ2-R',
+  ); /* 5.5.99: แสดง BKJ2-A เป็น BKJ2-R ตามชื่อชีต / Playlist (BKJ 2-RED) */
 const b5ord = k => {
   const i = B5O.indexOf(k);
   return i < 0 ? 99 : i;
@@ -14733,7 +14739,15 @@ function vFl() {
   return `<div class="b5head"><div><h1>เติมใบเช็ค${wd && !BASEERR ? ` วันที่ ${MD ? rngTxt(MD) : thd(wd)}` : ''}</h1><p>ลากไฟล์มาวางตรงไหนก็ได้ในหน้านี้ ระบบแยก Playlist กับใบเช็คให้เอง</p></div></div>
  ${b5route()}<div class="b5g">${plP}${ckP}${flP}</div>${drw}`;
 }
+const b5txt = h =>
+  h.replace(
+    />([^<]+)</g,
+    (m, t) => '>' + t.replace(/\bBKJ\s?2-A\b/g, 'BKJ2-R') + '<',
+  ); /* 5.5.99: เฉพาะข้อความที่แสดง ไม่แตะค่าในปุ่ม */
 function vRes() {
+  return b5txt(vRes0());
+}
+function vRes0() {
   if (!last) return vFl();
   const R = last.res.map(r => ({
     ok: r.rep.filter(isFilled).length,
@@ -14788,7 +14802,7 @@ function vRes() {
     for (const x of rows) {
       const k = b5pack(x[0], x[1]);
       if (!M.has(k)) M.set(k, new Set());
-      M.get(k).add(String(x[1] || x[0]));
+      M.get(k).add(b5code(x[1] || x[0]));
     }
     return [...M].sort((a, b) => b5ord(a[0]) - b5ord(b[0]));
   };
@@ -14918,7 +14932,7 @@ function vRes() {
  <button class="ib" data-a="dlf" data-k="${i}" aria-label="ดาวน์โหลด ${esc(r.name)}" title="ดาวน์โหลดไฟล์นี้" ${r.blob ? '' : 'disabled'}>${IC.dl}</button><button class="ib tog" data-a="rx" data-k="${i}" aria-expanded="${open}" aria-label="ดูรายละเอียด ${esc(r.name)}" title="ดูรายละเอียด">${IC.chev}</button></div>
  ${
    open
-     ? `<div class="issues">${o.bad.map(x => (/^ไม่พบจอนี้ใน Playlist/.test(x[2]) && shutOk(x[1]) ? (shutHas(x[1]) ? `<div class="iss shx"><b>${esc(x[1])}</b><span>${esc(x[0])}: จดเป็นจอปิดถาวรแล้ว — กด “กลับไปเติมใหม่” แล้วเติมอีกครั้ง ระบบจะเอาจอนี้ออกจากใบเช็คทั้งช่อง</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}">ยกเลิก</button></div>` : `<div class="iss shx"><b>${esc(x[1])}</b><span>${esc(x[0])}: ${esc(x[2])}</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}" title="จอนี้ปิดถาวรแล้ว — เติมครั้งต่อไปเอาออกจากใบเช็ค">จอนี้ปิดถาวร</button></div>`) : `<div class="iss"><b>${esc(x[1])}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`)).join('')}${o.nts.length ? `<details class="isn"><summary>แจ้งให้ทราบ ${o.nts.length} รายการ <small>ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น / มาช้า — ไม่ต้องแก้</small></summary>${o.nts.map(x => `<div class="iss nt"><b>${esc(x[1])}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`).join('')}</details>` : ''}${
+     ? `<div class="issues">${o.bad.map(x => (/^ไม่พบจอนี้ใน Playlist/.test(x[2]) && shutOk(x[1]) ? (shutHas(x[1]) ? `<div class="iss shx"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: จดเป็นจอปิดถาวรแล้ว — กด “กลับไปเติมใหม่” แล้วเติมอีกครั้ง ระบบจะเอาจอนี้ออกจากใบเช็คทั้งช่อง</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}">ยกเลิก</button></div>` : `<div class="iss shx"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: ${esc(x[2])}</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}" title="จอนี้ปิดถาวรแล้ว — เติมครั้งต่อไปเอาออกจากใบเช็ค">จอนี้ปิดถาวร</button></div>`) : `<div class="iss"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`)).join('')}${o.nts.length ? `<details class="isn"><summary>แจ้งให้ทราบ ${o.nts.length} รายการ <small>ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น / มาช้า — ไม่ต้องแก้</small></summary>${o.nts.map(x => `<div class="iss nt"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`).join('')}</details>` : ''}${
          o.scr.length
            ? `<p class="ish">สรุปการจัดแต่ละชีต</p>${[...new Set(o.scr.map(x => x[0]))]
                .map(sn => {
@@ -14939,7 +14953,7 @@ function vRes() {
                    },
                  ).join(
                    ', ',
-                 )}</span>${f ? esc(f[2]) : ''}${I.map(x => `<span class="infx"><b>${esc(x[1])}</b> ${esc(x[2].replace(/^ข้อมูล:\s*/, ''))}</span>`).join('')}</span></div>`;
+                 )}</span>${f ? esc(f[2]) : ''}${I.map(x => `<span class="infx"><b>${esc(b5code(x[1]))}</b> ${esc(x[2].replace(/^ข้อมูล:\s*/, ''))}</span>`).join('')}</span></div>`;
                })
                .join('')}`
            : ''
@@ -14989,7 +15003,7 @@ function vPl() {
     `<tr><td class="f">${esc(r.ad || '–')}</td><td class="${stc(r.st)}">${esc(r.st || '–')}</td><td class="n" data-l="วิ">${esc(r.len || '–')}</td><td class="n" data-l="ครั้ง">${esc(r.cnt == null || r.cnt === '' ? '–' : r.cnt)}</td><td class="d" data-l="หมดสัญญา">${esc(r.e || '–')}</td>${MC ? `<td>${esc(r.cs || '-')} – ${esc(r.ce || '-')}</td>` : ''}<td>${esc(r.note || '')}</td></tr>`;
   const th = `<thead><tr><th>ชื่อหนัง</th><th>สถานะ</th><th class="n">วิ</th><th class="n">ครั้ง</th><th>หมดสัญญา</th>${MC ? '<th>ระยะสัญญา</th>' : ''}<th>หมายเหตุ</th></tr></thead>`;
   const det = S
-    ? `<section class="b5pn b5dt" aria-labelledby="b5dh"><div class="b5dth"><h2 id="b5dh">${esc(S.c)}</h2>${b5lb(b5k(S))}<span class="b5dtn">${esc(scrName(S))}</span></div>
+    ? `<section class="b5pn b5dt" aria-labelledby="b5dh"><div class="b5dth"><h2 id="b5dh">${esc(b5code(S.c))}</h2>${b5lb(b5k(S))}<span class="b5dtn">${esc(scrName(S))}</span></div>
   <p class="b5dts">ออนแอร์ <b>${on.length}</b> เรื่อง${off.length ? ` • ปลดแล้ว ${off.length} เรื่อง (ไม่ลงใบเช็ค)` : ''}${S.f ? ` • Format ${esc(S.f)}` : ''}${S.ed ? ' • แก้ไว้ในงานที่บันทึกจากเวอร์ชันก่อน' : ''}</p>
   ${on.length ? `<div class="b5tw"><table class="b5nt b5pt">${th}<tbody>${on.map(tr).join('')}</tbody></table></div>` : '<p class="empty">จอนี้ไม่มีหนังออนแอร์</p>'}
   ${off.length ? `<details class="b5off"><summary>ปลดแล้ว ${off.length} เรื่อง</summary><div class="b5tw"><table class="b5nt b5pt">${th}<tbody>${off.map(tr).join('')}</tbody></table></div></details>` : ''}</section>`
@@ -14998,7 +15012,7 @@ function vPl() {
   <div class="b5list">${L.slice(0, 400)
     .map(
       ([s, i]) =>
-        `<button class="b5sc${i === sel ? ' on' : ''}" data-a="open" data-k="${i}" aria-pressed="${i === sel}" style="--c:${b5c(b5k(s))}"><i aria-hidden="true"></i><b>${esc(s.c)}</b><span>${esc(scrName(s))}</span><em>${s.rows.filter(r => !r.off).length}</em></button>`,
+        `<button class="b5sc${i === sel ? ' on' : ''}" data-a="open" data-k="${i}" aria-pressed="${i === sel}" style="--c:${b5c(b5k(s))}"><i aria-hidden="true"></i><b>${esc(b5code(s.c))}</b><span>${esc(scrName(s))}</span><em>${s.rows.filter(r => !r.off).length}</em></button>`,
     )
     .join(
       '',
