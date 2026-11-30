@@ -8,6 +8,7 @@
  *   หัวหน้า (แถว 2) และเจ้าของชีต = เห็นทุกใบ ส่งได้ทุกใบ • คนคัดรูป (คอลัมน์ C) = เห็นและส่งได้เฉพาะใบที่มีอีเมลตัวเอง
  *   คนถ่ายรูป (คอลัมน์ B) = เห็นเฉพาะใบของตัวเอง ดูอย่างเดียว
  * - 5.5.87: เมนูลิงก์หน้ามือถือให้ลิงก์สำหรับ LINE (?openExternalBrowser=1) • หน้ามือถือไม่โหลดฟอนต์จากเน็ต (เปิดเร็วขึ้น)
+ * - 5.5.94: เก็บ Playlist ของแต่ละจอที่ส่งมาด้วย (ปุ่ม “ดู Playlist ของจอนี้” ไฮไลท์เรื่องที่ยังไม่ถ่าย)
  * ไม่มีการใช้ AI ในการทำงาน — เป็นสคริปต์ธรรมดา
  */
 const CFG = {
@@ -153,12 +154,25 @@ function cleanPerson_(x) {
   const num = v => (typeof v === 'number' && isFinite(v)) ? v : 0;
   const name = s(x && x.name, 80).trim();
   if (!name) return null;
-  const screens = (Array.isArray(x.screens) ? x.screens : []).slice(0, 400).map(c => ({
-    c: s(c.c, 40), y: s(c.y, 20), p: s(c.p, 60), l: s(c.l, 120), n: num(c.n), s: num(c.s),
-    t: (Array.isArray(c.t) ? c.t : []).slice(0, 3000).map(r => [s(r[0]), num(r[1])]),
-    d: (Array.isArray(c.d) ? c.d : []).slice(0, 3000).map(r => [s(r[0]), num(r[1]), num(r[2])]),
-  }));
-  return { name, file: s(x.file, 120), at: num(x.at) || Date.now(), mx: num(x.mx), screens };
+  // 5.5.94: Playlist ของแต่ละจอ (pls[k] = {d: วันที่ Playlist, r: [ชื่อ, วินาที, ครั้ง, วันเริ่ม, วันสิ้นสุด, หมายเหตุ, ถอด, ชื่อในใบเช็ค]}) — จอชี้ไปที่ k
+  const pls = {};
+  const P = x && x.pls && typeof x.pls === 'object' ? x.pls : {};
+  Object.keys(P).slice(0, 300).forEach(k => {
+    const v = P[k];
+    if (!v || !Array.isArray(v.r)) return;
+    pls[s(k, 80)] = { d: num(v.d), r: v.r.slice(0, 400).map(r => { const o = [s(r[0]), num(r[1]), num(r[2]), s(r[3], 20), s(r[4], 20), s(r[5]), r[6] ? 1 : 0]; if (r[7]) o.push(s(r[7])); return o; }) };
+  });
+  const screens = (Array.isArray(x.screens) ? x.screens : []).slice(0, 400).map(c => {
+    const o = {
+      c: s(c.c, 40), y: s(c.y, 20), p: s(c.p, 60), l: s(c.l, 120), n: num(c.n), s: num(c.s),
+      t: (Array.isArray(c.t) ? c.t : []).slice(0, 3000).map(r => [s(r[0]), num(r[1])]),
+      d: (Array.isArray(c.d) ? c.d : []).slice(0, 3000).map(r => [s(r[0]), num(r[1]), num(r[2])]),
+    };
+    const k = s(c.k, 80);
+    if (k && pls[k]) o.k = k;
+    return o;
+  });
+  return { name, file: s(x.file, 120), at: num(x.at) || Date.now(), mx: num(x.mx), screens, pls };
 }
 
 // ===================== รับข้อมูลจาก PHOTO CHECK STUDIO =====================
