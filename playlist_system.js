@@ -205,6 +205,7 @@
  *   เวอร์ชัน 5.6.0: ธีมขาว / น้ำเงินกรม / ฟ้า • หน้าแรกหน้าเดียว (หน้าเริ่มงาน + รวมหน้าจัดการไฟล์ Playlist) • ดูทีละจอเป็นแผงเลื่อน
  *   เวอร์ชัน 5.6.1: น้องโฟกัสท่าดีใจแบบเคลื่อนไหว • ข้อความของน้องโฟกัสเป็นแถบในหน้า ไม่ลอยบัง • ปุ่มเปิด/ปิดผู้ช่วยกลับมา
  *   เวอร์ชัน 5.6.2: หน้าตาแบบผู้ช่วย (ตามภาพตัวอย่าง) หน้าเติมใบเช็ค / โฟลเดอร์และรูป / เครื่องมือ
+ *   เวอร์ชัน 5.6.3: ย้ายจอจากใบของคนที่ไม่อยู่ในตารางถ่ายงานแล้วไปใบของคนที่ตารางให้
  * ======================================================================
  */
 
@@ -7467,7 +7468,7 @@ async function autoMv(list) {
   } catch (_) {
     Q = [];
   }
-  if (!Q.some(x => x.who && ((x.moved || []).length || (x.miss || []).some(r => !r.at))))
+  if (!Q.some(x => (x.who || x.gone) && ((x.moved || []).length || (x.miss || []).some(r => !r.at))))
     return E; /* ไม่มีจอผิดคน / ขาด → ไม่ต้องอ่านไฟล์ */
   note = 'กำลังย้ายจอตามฐานข้อมูล …';
   view();
@@ -7678,8 +7679,8 @@ function sdbMovePlan(files, fail = []) {
     mv = [],
     skip = [];
   for (const x of Q) {
-    if (!x.who) continue;
-    const fx = files.find(z => z.name === x.name),
+    if (!x.who && !x.gone) continue;
+    /* 5.6.3 */ const fx = files.find(z => z.name === x.name),
       S0 = (fx && fx.nd && fx.nd.S) || [];
     for (const r of x.moved) {
       const k = sdbK(r.c),
@@ -9976,6 +9977,30 @@ function sdbCheck(files) {
       if (k && !have.has(k)) have.set(k, { sn, c });
     }
     if (!mine) {
+      const st = String(f.name || '')
+          .replace(/\.xls[xm]?$/i, '')
+          .trim(),
+        PK = [...byP.keys()].filter(
+          Boolean,
+        ); /* 5.6.3: ใบของคนที่ไม่อยู่ในตารางแล้ว (ชื่อไฟล์ คุณ… ที่ไม่ตรงกับใครในฐานข้อมูล ไม่ใช่ไฟล์ MRT / CCTV / ห้าง) */
+      if (
+        /^คุณ/.test(st) &&
+        p &&
+        !/mrt|cctv|big\s*y|ห้าง|in\s*mall/i.test(st) &&
+        !PK.some(q => p.startsWith(q) || q.startsWith(p))
+      ) {
+        const moved = [],
+          unk = [];
+        for (const [k, x] of have) {
+          const r = own.get(k);
+          if (!r) unk.push(x);
+          else moved.push({ ...x, to: sdbW(r.w) });
+        }
+        if (moved.length) {
+          out.push({ name: f.name, who: '', gone: sdbW(st), n: have.size, miss: [], moved, unk });
+          continue;
+        }
+      }
       out.push({ name: f.name, who: '', n: have.size, miss: [], moved: [], unk: [] });
       continue;
     }
@@ -12949,7 +12974,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.2 (1 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.3 (1 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -16932,14 +16957,14 @@ function vSdb() {
         : '<div class="picb"><button class="btn secondary" data-a="sdbrun">ตรวจใบเช็คกับฐานข้อมูล</button></div>')
     : `<p class="hint nw-or">หรือใส่ไฟล์ฐานข้อมูลจอจากบริษัท (Excel ที่มีชีต Data Base: Code / Location / New package / Format / รายชื่อคนรับผิดชอบ) ครั้งเดียว ระบบจำไว้ในเครื่องนี้</p>${drop('sdb', 'ลากไฟล์ฐานข้อมูลจอมาวางที่นี่', 'ไฟล์ Excel (.xlsx) หรือคลิกเพื่อเลือกไฟล์', '.xlsx,.xlsm,.xls', 'drop-sdb', true)}`;
   if (D && Q) {
-    const M = Q.filter(x => x.who),
+    const M = Q.filter(x => x.who || x.gone),
       bad = M.filter(x => x.miss.length || x.moved.length || (x.unk || []).length),
       ok = M.filter(x => !x.miss.length && !x.moved.length && !(x.unk || []).length),
       nu = M.reduce((t, x) => t + (x.unk || []).length, 0),
-      un = Q.filter(x => !x.who),
+      un = Q.filter(x => !x.who && !x.gone),
       nm = bad.reduce((t, x) => t + x.miss.length, 0),
       nv = bad.reduce((t, x) => t + x.moved.length, 0);
-    const seen = new Set(M.map(x => sdbP(x.name))),
+    const seen = new Set(M.filter(x => x.who).map(x => sdbP(x.name))),
       left = [...new Map(D.rows.filter(r => !seen.has(r.p)).map(r => [r.p, sdbW(r.w)])).values()];
     const O = sdbOps(),
       tg = (kind, key, on, a, b) =>
@@ -16974,7 +16999,7 @@ function vSdb() {
           : ` — ตอนนี้อยู่ในใบ ${esc(r.at)}`;
     };
     const li = x =>
-      `<li><b>${esc(x.name)}</b> <small>${esc(x.who)} • จอในใบ ${x.n}</small><span class="do">${[
+      `<li><b>${esc(x.name)}</b> <small>${x.who ? esc(x.who) : esc(x.gone) + ' ไม่อยู่ในตารางถ่ายงานแล้ว — จอในใบนี้ย้ายไปใบของคนที่ตารางให้ได้'} • จอในใบ ${x.n}</small><span class="do">${[
         ...x.miss.map(r => {
           const k = sdbKy(x.name, r.c),
             a = !r.at && getA(x.name, r.c);
