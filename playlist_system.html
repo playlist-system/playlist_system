@@ -1749,6 +1749,10 @@ button.b5emp{width:100%;cursor:pointer;font:inherit;color:var(--tx2)}
  body:after{left:0;bottom:0;transform:scale(-1,-1)}
  .b5head:after{display:none}}
 [data-theme=dark] body:before,[data-theme=dark] body:after{opacity:.55;filter:drop-shadow(0 0 3px var(--cy))}
+/* พื้นฟ้าอ่อนมีแสง + แถบบนเป็นกระจก (แบบภาพที่ 2) */
+[data-theme=light] body{background-color:#EEF6FF!important;background-image:radial-gradient(900px 520px at 88% -8%,rgba(46,155,234,.20),transparent 70%),radial-gradient(820px 620px at -4% 104%,rgba(46,155,234,.16),transparent 70%),linear-gradient(180deg,#F5FAFF 0,#EDF6FF 55%,#E8F3FF 100%)!important;background-attachment:fixed!important}
+[data-theme=light] .hdr{background:rgba(255,255,255,.80);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(46,155,234,.40),0 10px 26px -18px rgba(46,155,234,.6)}
+.b5head h1{font-size:30px!important}
 @media (max-width:960px){.b5nav button svg{display:none}}
 @media (max-width:560px){.b5asm{width:60px!important;height:66px!important}.b5asb p{font-size:14px!important;padding:10px 16px!important;border-radius:18px;margin-left:8px}.b5asb:after{display:none}.b5no{width:44px;height:44px;font-size:16px}.b5rt li:before{top:21px}.b5rt b{font-size:13px!important}.b5rt small{font-size:12px!important}.b5ckss b{font-size:24px}}
 </style></head><body>
