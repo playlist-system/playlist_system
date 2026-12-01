@@ -203,6 +203,7 @@
  *   เวอร์ชัน 5.5.98: หน้าตาใหม่แนว ข รอบที่ 1 — หน้าเติมใบเช็ค ผลการเติม ดู Playlist (ดูอย่างเดียว) • ผลการเติมเหมือนเดิม
  *   เวอร์ชัน 5.5.99: แสดง BKJ2-A เป็น BKJ2-R ในผลการเติมและหน้าดู Playlist
  *   เวอร์ชัน 5.6.0: ธีมขาว / น้ำเงินกรม / ฟ้า • หน้าแรกหน้าเดียว (หน้าเริ่มงาน + รวมหน้าจัดการไฟล์ Playlist) • ดูทีละจอเป็นแผงเลื่อน
+ *   เวอร์ชัน 5.6.1: น้องโฟกัสท่าดีใจแบบเคลื่อนไหว • ข้อความของน้องโฟกัสเป็นแถบในหน้า ไม่ลอยบัง • ปุ่มเปิด/ปิดผู้ช่วยกลับมา
  * ======================================================================
  */
 
@@ -12947,7 +12948,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.0 (1 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.1 (1 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -13595,7 +13596,7 @@ const vNav = () => {
   const nb = (on, a, tx) =>
     `<button class="${on ? 'on' : ''}" data-a="${a}" ${on ? 'aria-current="page"' : ''}>${tx}</button>`;
   return `<div class="b5nav" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect">${nb(!t, 'fillsec', 'เติมใบเช็ค')}${nb(t && !tk, 'b5fold', 'โฟลเดอร์และรูป')}${nb(tk, 'b5tool', 'เครื่องมือ')}</div>
- <div class="b5hr" data-tour="hdr">${wd && !BASEERR ? (G => `<span class="b5dc">Playlist <b>${G ? rngTxt(G) : thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()) : ''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button><button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
+ <div class="b5hr" data-tour="hdr">${wd && !BASEERR ? (G => `<span class="b5dc">Playlist <b>${G ? rngTxt(G) : thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()) : ''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button>${(o => `<button class="b5hb ic${o ? '' : ' off'}" data-a="mqtoggle" aria-pressed="${o}" aria-label="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.smile}</button>`)(mqOn())}<button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
 };
 const shead = (t, p, extra = '') =>
   `<div class="shead"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>${extra}</div>`;
@@ -14663,7 +14664,7 @@ function b5route(cur) {
     cur = S.findIndex(x => !x[2]);
     if (cur < 0 || cur > 2) cur = 2;
   }
-  return `<ol class="b5rt" aria-label="ขั้นตอน">${S.map(([k, t, dn, sub], i) => `<li class="${i === cur ? 'on' : dn ? 'done' : ''}"><button data-a="tab" data-k="${k}" ${k === 'res' && !last ? 'disabled' : ''} ${i === cur ? 'aria-current="step"' : ''}><span class="b5no">${dn && i !== cur ? IC.check + '<span class="sr">ทำแล้ว</span>' : i + 1}</span><b>${t}</b><small>${sub}</small>${i === cur ? '<span class="b5here">อยู่ตรงนี้</span>' : ''}</button></li>`).join('')}</ol>`;
+  return `<ol class="b5rt" aria-label="ขั้นตอน">${S.map(([k, t, dn, sub], i) => `<li class="${i === cur ? 'on' : dn ? 'done' : ''}"><button data-a="tab" data-k="${k}" ${k === 'res' && !last ? 'disabled' : ''} ${i === cur ? 'aria-current="step"' : ''}><span class="b5no">${dn && i !== cur ? IC.check + '<span class="sr">ทำแล้ว</span>' : i + 1}</span><b>${t}</b><small>${sub}</small>${i === cur ? '<span class="b5here">อยู่ตรงนี้</span>' : ''}</button></li>`).join('')}</ol>${mqSlot()}`;
 }
 /* 5.6.0: วงแหวนแพค — 11 ช่อง ช่องละ 1 แพค สีประจำแพค ช่องเส้นประ = ยังไม่มี Playlist ของแพคนั้น */
 function b5gauge() {
@@ -16101,7 +16102,7 @@ function vTools() {
                   ? vSdb()
                   : vPicCk();
   const steps = `<ol class="tv-steps" data-tour="tsteps" aria-label="งานประจำวัน 4 ขั้น">${stp('src', 1, 'ใบเช็คที่ใช้', n ? s1[1] + '<br>' + s1[3] : 'ยังไม่ได้เลือก', ok1)}${stp('pic', 2, 'สร้างโฟลเดอร์แยกรูป', n ? tvSt(S.pic) : 'ทำหลังเลือกใบเช็ค', S.pic[0] === 'ok')}${stp('shot', 3, 'ใส่วันที่ถ่าย', n ? tvSt(S.shot) : 'ทำหลังช่างภาพวางรูปครบ', S.shot[0] === 'ok')}${stp('ph', 4, 'ส่งเข้าหน้ามือถือ', n ? tvSt(phSt()) : 'ทำหลังใส่วันที่ถ่าย', phSt()[0] === 'ok')}</ol>`;
-  const pnl = `<section class="tv-pnl" id="tdetail" data-tour="tguide" aria-labelledby="tvh"><div class="tv-ph"><div><h2 id="tvh">${M.t}</h2><p>${M.d}</p></div><span class="tv-bd st-${M.st[0]}">${tvSt(M.st).split(' — ')[0]}</span></div>
+  const pnl = `<section class="tv-pnl" id="tdetail" data-tour="tguide" aria-labelledby="tvh"><div class="tv-ph"><div><h2 id="tvh">${M.t}</h2><p>${M.d}</p></div><span class="tv-bd st-${M.st[0]}">${tvSt(M.st).split(' — ')[0]}</span></div>${mqSlot()}
  <div class="tv-cols"><div class="tv-l"><h3 class="tv-cap">ทำอย่างไร</h3><ol class="tv-how">${M.how.map(([t, d], i) => `<li${d ? ' class="tv-ok"' : ''}><span class="tv-sn" aria-hidden="true">${d ? IC.check : i + 1}</span><span>${t}${d ? '<span class="sr"> (ทำแล้ว)</span>' : ''}</span></li>`).join('')}</ol>
  <div class="tv-work">${work}</div>
  <details class="tv-faq"${TVFAQ ? ' open' : ''}><summary>${IC.tvChv}ถ้าเจอปัญหา<small>${M.faq.length} เรื่อง</small></summary><ul>${M.faq.map(([q, x]) => `<li><b>${q}</b><span>${x}</span></li>`).join('')}</ul></details></div>
@@ -16148,8 +16149,26 @@ const mqURL = k => {
   }
   return MQU[k] || 'data:image/webp;base64,' + MQIMG[k];
 };
-function mqPic(p) {
+let MQVU = {}; /* 5.6.1: blob URL ของท่าเคลื่อนไหว */
+const mqVid = p => {
+  try {
+    if (typeof MQV === 'undefined' || !MQV[p] || matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return '';
+    if (!MQVU[p]) {
+      const t = atob(MQV[p]),
+        u = new Uint8Array(t.length);
+      for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+      MQVU[p] = URL.createObjectURL(new Blob([u], { type: 'image/webp' }));
+    }
+    return MQVU[p];
+  } catch (_) {
+    return '';
+  }
+};
+function mqPic(p, still) {
   if (typeof MQIMG === 'undefined') return '';
+  const v = still ? '' : mqVid(p);
+  if (v) return `<img class="mq-pic mq-anim" src="${v}" alt="" draggable="false">`;
   const k = MQP[p] || MQP.idle;
   return `<img class="mq-pic mq-float" src="${mqURL(k)}" alt="" draggable="false">`;
 }
@@ -16157,25 +16176,38 @@ const mqKrub = t => {
   t = String(t || '').replace(/[\s.!]+$/, '');
   return !t || /ครับ/.test(t) ? t : t + (/[)\]”"…\d]$/.test(t) ? ' ครับ' : 'ครับ');
 }; /* 4.6.2: น้องโฟกัสพูดลงท้าย “ครับ” (เฉพาะข้อความในกล่องของน้องโฟกัส) */
+let MQS = null,
+  MQK =
+    ''; /* 5.6.1: ข้อความล่าสุดของน้องโฟกัส {pose,text,t} — แสดงเป็นแถบในหน้า อยู่จนกว่าจะปิด / มีข้อความใหม่ / เปลี่ยนหน้า */
+const MQAN = 4300; /* ท่าเคลื่อนไหวเล่นราว 3 รอบ แล้วเปลี่ยนเป็นรูปนิ่ง */
+const mqStrip = () => {
+  const S = MQS;
+  if (!S || !mqOn()) return '';
+  const an = Date.now() - S.t < MQAN;
+  return `<div class="b5asb b5as-${S.pose}"><span class="mq b5asm" aria-hidden="true">${mqPic(S.pose, !an)}</span><p>${esc(S.text)}</p><button type="button" class="b5asx" data-a="mqx" aria-label="ปิดข้อความของน้องโฟกัส">ปิด</button></div>`;
+};
+const mqSlot = () => `<div class="b5as" id="mqslot" role="status" aria-live="polite">${mqStrip()}</div>`;
 function mqShow(pose, text) {
   text = mqKrub(text);
-  const d = $('#mq');
-  if (!d) return;
   clearTimeout(MQT);
   const m = $('#msg');
   if (m) m.classList.remove('show');
-  d.innerHTML = `<div class="mqdock" role="status" aria-live="polite"><div class="mqt"><p>${esc(text)}</p><button type="button" class="mqx" data-a="mqx" aria-label="ปิดข้อความของน้องโฟกัส">ปิด</button></div><span class="mq" aria-hidden="true">${mqPic(pose)}</span></div>`;
-  {
-    const fb = $('.fillgo');
-    d.style.bottom = fb && innerWidth > 560 ? fb.offsetHeight + 20 + 'px' : '';
+  const d = $('#mqslot');
+  if (!d) {
+    MQS = null;
+    say(text);
+    return;
   }
-  MQT = setTimeout(
-    () => {
-      d.innerHTML = '';
-    },
-    /^(catch|catchck|idle)$/.test(pose) ? 3500 : 6000,
-  );
+  MQS = { pose, text, t: Date.now() };
+  d.innerHTML = mqStrip();
+  if (mqVid(pose))
+    MQT = setTimeout(() => {
+      const g = $('#mqslot .b5asm');
+      if (g && MQS && MQS.pose === pose) g.innerHTML = mqPic(pose, 1);
+    }, MQAN);
 }
+IC.smile =
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.6 14c.9 1.3 2 2 3.4 2s2.5-.7 3.4-2M9.5 10h.01M14.5 10h.01"/></svg>'; /* 5.6.1 */
 IC.bot =
   '<svg viewBox="0 0 24 24"><rect x="4.5" y="8" width="15" height="11" rx="4.5"/><path d="M12 8V5.5M9.5 13h.01M14.5 13h.01M10 16c1.2.8 2.8.8 4 0"/><circle cx="12" cy="4.5" r="1"/></svg>';
 IC.cam = '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>';
@@ -17668,7 +17700,7 @@ const vHelp =
 <li><b>ดู Playlist ทีละจอ (ดูอย่างเดียว)</b><span>กด “ดูทีละจอ” ในแผง Playlist เพื่อดูหนังของแต่ละจอ เลือกแพคด้านบนหรือค้นรหัสจอได้ • ระบบเติมตาม Playlist ที่ใส่เสมอ ถ้า Playlist ผิด ให้แก้ที่ไฟล์แล้วใส่ใหม่</span></li>
 <li><b>2 ใส่ใบเช็ครูป แล้วกดเติม</b><span>ลากใบเช็คของวันก่อนหน้าลงแผง “ใบเช็ครูป” ดูว่าแต่ละไฟล์ขึ้น “พร้อมเติม” วันที่ทำงานและรอบถูกต้อง แล้วกด “เติมใบเช็ค” • การตั้งค่าอยู่ที่ “ตั้งค่าอื่น” ปกติไม่ต้องเปลี่ยน</span></li>
 <li><b>3 ดูผล แล้วบันทึก</b><span>ดู “ต้องตรวจ” (ระบบใส่ให้แล้ว แค่ดูว่าถูกไหม จัดกลุ่มตามหนัง) แล้วกด “บันทึกทับไฟล์เดิม” หรือ “ดาวน์โหลด (.zip)” • ใบเช็คที่ได้คือไฟล์ตั้งต้นของวันถัดไป</span></li></ol>
-<h3>หน้าตาและผู้ช่วย</h3><ul class="hr2"><li>PHOTO CHECK STUDIO: แท็บด้านบนสลับ “เติมใบเช็ครูป” / “งานโฟลเดอร์และรูป” / “วิธีใช้” • เมนูด้านซ้ายคือขั้นของส่วนนั้น • “หน้าหลัก” สรุปงานของวันนี้และพาไปสิ่งที่ควรทำต่อ (ลากไฟล์ Playlist และใบเช็คมาวางที่หน้าหลักได้ ระบบแยกให้เอง)</li><li>โหมดมืดเป็นค่าเริ่มต้น สลับเป็นโหมดสว่างได้ที่ปุ่มมุมขวาบน (ระบบจำไว้ในเครื่อง)</li><li>“น้องโฟกัส” ผู้ช่วยตัวการ์ตูน โผล่มุมขวาล่างตอนรับไฟล์ ตอนทำงานเสร็จ และตอนมีเรื่องต้องดู แล้วหายไปเอง (กด “ปิด” ให้หายทันทีได้) และอยู่ในกล่องรอระหว่างทำงาน • ปิด / เปิดได้ที่ปุ่มหน้ายิ้มมุมขวาบน • เครื่องที่ตั้งค่าลดการเคลื่อนไหวไว้ ตัวการ์ตูนจะไม่ขยับ</li></ul>
+<h3>หน้าตาและผู้ช่วย</h3><ul class="hr2"><li>PHOTO CHECK STUDIO: แท็บด้านบนสลับ “เติมใบเช็ครูป” / “งานโฟลเดอร์และรูป” / “วิธีใช้” • เมนูด้านซ้ายคือขั้นของส่วนนั้น • “หน้าหลัก” สรุปงานของวันนี้และพาไปสิ่งที่ควรทำต่อ (ลากไฟล์ Playlist และใบเช็คมาวางที่หน้าหลักได้ ระบบแยกให้เอง)</li><li>โหมดมืดเป็นค่าเริ่มต้น สลับเป็นโหมดสว่างได้ที่ปุ่มมุมขวาบน (ระบบจำไว้ในเครื่อง)</li><li>“น้องโฟกัส” ผู้ช่วยตัวการ์ตูน บอกผลเป็นแถบในหน้า (ใต้เส้นทาง 4 ขั้น / ในแผงของเครื่องมือ) ตอนรับไฟล์ ตอนทำงานเสร็จ และตอนมีเรื่องต้องดู ไม่ลอยบังหน้า — แถบอยู่จนกว่าจะกด “ปิด” มีข้อความใหม่ หรือเปลี่ยนหน้า • ท่าดีใจ (เติมเสร็จ / บันทึกแล้ว) ขยับราว 4 วินาทีแล้วหยุด • อยู่ในกล่องรอระหว่างทำงาน • ปิด / เปิดได้ที่ปุ่มหน้ายิ้มมุมขวาบน • เครื่องที่ตั้งค่าลดการเคลื่อนไหวไว้ ตัวการ์ตูนจะไม่ขยับ</li></ul>
 <h3>งานโฟลเดอร์และรูป (หน้าแยก, Chrome / Edge)</h3><ul class="hr2"><li>กดปุ่ม “งานโฟลเดอร์และรูป” ด้านบน (กลับมาเติมใบเช็ค กด “เติมใบเช็ครูป” งานที่ค้างไว้ไม่หาย) • แถบ 3 ขั้นด้านบน (5.5.82): ใบเช็คที่ใช้ → สร้างโฟลเดอร์แยกรูป → ใส่วันที่ถ่าย กดที่ขั้นเพื่อเปิดแผงวิธีทำ ปุ่มของเครื่องมือ และภาพตัวอย่าง • ขั้น “ใบเช็คที่ใช้” คือชุดที่ทุกเครื่องมือในหน้านี้อ่าน: ถ้าเพิ่งเติม ระบบใช้ใบที่เพิ่งเติมให้เลย ถ้ายังไม่เติม ใช้ใบในขั้นที่ 3 หรือกด “เปิดใบเช็คทั้งโฟลเดอร์” / ลากไฟล์มาวาง ไม่ต้องใส่ Playlist • เครื่องมือต้นเดือนและเครื่องมือที่ใช้เป็นครั้งคราวเป็นการ์ดด้านล่าง บอกสถานะ (เหลือง = รอทำ เขียว = เรียบร้อย แดง = ต้องแก้) กด “เปิด” แล้วเครื่องมือขึ้นในแผงด้านบน</li><li>สร้างโฟลเดอร์แยกรูป (4.2 แบบ Gallary • 5.5 ดาวน์โหลดเป็น .zip ได้): <b>ดาวน์โหลดโครงโฟลเดอร์ (.zip)</b> ไม่ต้องเลือกโฟลเดอร์ ชื่อจอจากใบเช็คของแต่ละคน แล้วคัดลอกโฟลเดอร์ Pic @ ไปวางในโฟลเดอร์ Gallary • หรือเลือกโฟลเดอร์แยกรูปครั้งแรกครั้งเดียว ระบบสร้างโฟลเดอร์ที่ยังไม่มีของรอบปัจจุบัน — แพค (Pic @ …) → รอบ (เช่น 10 Oct 2026 16-31) → จอ (ชื่อตามรอบก่อน จอที่ยังไม่มีโฟลเดอร์ตั้งชื่อจากใบเช็ค) → #Fast Ads, #Module ขาว / ดำ / สี • รอบที่เริ่มแบบเดิมไว้แล้ว (จอ → 10 OCT 26 → 16-31) สร้างต่อแบบเดิมจนจบรอบ และหนังทุกเรื่องของรอบนั้นตามใบเช็ค (รอบ 16–สิ้นเดือน = หนังใต้แถบ 16 ขึ้นไป) • ตั้งแต่วันที่ 16 เลือกได้ว่าจะสร้างรอบนี้ / รอบ 1–15 (จอที่ยังไม่ได้สร้างรอบแรก) / ทั้ง 2 รอบ • ช่อง “หนังที่ขึ้นจอถึงวันที่” = ทุกเรื่องในรอบ (ค่าปกติ) หรือเลือกวันที่ เพื่อสร้างเฉพาะหนังที่ขึ้นจอ (อยู่ใต้แถบวันที่) ไม่เกินวันนั้น • จับคู่จอจากรหัส DGT / ID, เลขจอ BKJ / METRO หรือชื่อจอ • ไม่ลบ ไม่ย้าย ไม่เปลี่ยนชื่อ และไม่แตะจอปิดถาวร</li><li>ใส่วันที่ถ่าย: ใส่วันที่ถ่ายจากไฟล์รูปลงช่องหลังชื่อหนังที่ยังว่าง ช่องที่มีเลขแล้วไม่แตะ และบอกเรื่องที่น่าจะลืมหรือใส่ผิด ดูรายการก่อนกดใส่ แล้วดาวน์โหลด หรือบันทึกทับในโฟลเดอร์ใบเช็ค (ไฟล์เดิมเก็บไว้ใน สำรองก่อนใส่วันที่ถ่าย) • ง่ายที่สุด: “เปิดใบเช็คทั้งโฟลเดอร์” เลือกโฟลเดอร์ใบเช็คจริงก่อน ระบบบันทึกกลับโฟลเดอร์เดิม</li><li>ตรวจโฟลเดอร์เทียบจอ: กด “เลือกโฟลเดอร์เทียบจอแล้วตรวจ” ระบบหาโฟลเดอร์รอบ (เช่น 10 Oct 16-31) แล้วเทียบว่าจอในชีต 40 BLUE / 40 RED / 80 BLUE / 80 RED / CITY / Spare ของใบเช็ค อยู่ในโฟลเดอร์แพคเดียวกันไหม จอไหนไม่มีโฟลเดอร์ จอไหนมีโฟลเดอร์หลายแพค และชื่อจอในโฟลเดอร์รวม Plan B TV 240 ตรงกับชื่อในโฟลเดอร์แพคไหม • ผลแยกเป็น “ต้องแก้ในใบเช็ค” / “ต้องแก้ในโฟลเดอร์” / “ให้ตรวจเอง” แต่ละจอบอกสิ่งที่ต้องทำ (ใช้ Playlist วันนี้ที่ใส่ไว้ตัดสินว่าฝั่งไหนผิด) • ยังไม่มีโฟลเดอร์รอบใหม่ ระบบตรวจรอบล่าสุดแทน • อ่านอย่างเดียว ไม่ย้าย ไม่สร้าง ไม่เปลี่ยนชื่อ</li><li>ใบเปล่าเดือนใหม่ (4.8): ขึ้นเดือนใหม่ เลือกใบเช็คเดือนล่าสุดของทุกคน (เช่น เปิดทั้งโฟลเดอร์ 10 OCT 26 / 16-30) แล้วกด “ทำใบเปล่าจากใบเช็ค” ระบบทำสำเนาใหม่ทุกไฟล์ (ชื่อเดิม) ล้างตั้งแต่แถบวันที่แถวแรกลงไปในทุกชีตจอ — รายชื่อหนัง แถบวันที่ “ออกวันที่” วันที่ถ่าย และสีพื้น — เก็บหัวตาราง จอ รหัส Format สถานที่ และสูตรไว้ แบบเดียวกับใบเปล่าที่ทำเอง จากนั้น “บันทึกลงโฟลเดอร์ใหม่” (เลือกโฟลเดอร์ว่างของเดือนใหม่ ระบบไม่ยอมบันทึกลงโฟลเดอร์ใบเช็คเดิม) หรือดาวน์โหลด .zip • ไฟล์เดิมไม่ถูกแก้</li><li>จอใหม่ / ฐานข้อมูลจอ (4.8): ใส่ไฟล์ฐานข้อมูลจอ (ชีต Data Base ที่มี Code และ รายชื่อคนรับผิดชอบ) ครั้งเดียว ระบบจำไว้ในเครื่อง แล้วเทียบกับใบเช็คในขั้น “ใบเช็คที่ใช้” ว่าใบของใครขาดจอ (จอนั้นจะไม่ถูกเติม) หรือมีจอที่ฐานข้อมูลบอกว่าเป็นของคนอื่น • จับคู่จากชื่อไฟล์ (คุณปัน.xlsm = ปัน) ตรวจจอ DGT / ID / Bangkok Jams / Metro LED • ตอนเติมใบเช็ค ขั้นที่ 3 ขึ้นเตือนเรื่องเดียวกัน และในรายงานมีบรรทัด “ฐานข้อมูลจอ” • ดูอย่างเดียว ไม่แก้ใบเช็ค</li><li>หน้าแบบเดิม (3.12.3) ยังเปิดได้ชั่วคราวจากลิงก์ “เปิดหน้าเดิม (3.12.3)” ท้ายหน้า (เปิดจากลิงก์ระบบ)</li></ul>
 <h3>ระบบจัดให้อย่างไร</h3><ul class="hr2">
 <li>วันที่ 1 ลงหนังที่ออนอยู่ทั้งหมด หนัง # ขึ้นก่อน (ไฮไลต์เหลือง) แล้วเรียง A–Z</li>
@@ -18113,6 +18145,13 @@ function view() {
     tab = 'fl';
     if (DB.length) B5PV = true;
   }
+  {
+    const k = tab === 'tools' ? 'tools|' + TOOLV : tab;
+    if (k !== MQK) {
+      MQK = k;
+      MQS = null;
+    }
+  }
   logTick();
   const ae = document.activeElement,
     fk = focusKey(ae);
@@ -18134,9 +18173,10 @@ function view() {
   $('#steps').innerHTML = vSteps();
   $('#steps').style.display = tab === 'tools' ? 'none' : '';
   $('#ver').textContent = VERTXT;
-  $('#app').innerHTML = { home: vHome, dat: vData, pl: vPl, tl: vTl, fl: vFl, res: vRes, tools: vTools }[
-    tab
-  ]();
+  {
+    const h = { home: vHome, dat: vData, pl: vPl, tl: vTl, fl: vFl, res: vRes, tools: vTools }[tab]();
+    $('#app').innerHTML = tab === 'tools' && !h.includes('id="mqslot"') ? mqSlot() + h : h;
+  }
   if (tab === 'fl') {
     $('#o_media').value = OP.media;
     $('#o_sort').value = OP.sort;
@@ -21970,15 +22010,15 @@ const ACT = {
   },
   mqx: () => {
     clearTimeout(MQT);
-    const d = $('#mq');
+    MQS = null;
+    const d = $('#mqslot');
     if (d) d.innerHTML = '';
   },
   mqtoggle: () => {
     const on = !mqOn();
     store.set('ps_mascot', on ? 'on' : 'off');
     clearTimeout(MQT);
-    const d = $('#mq');
-    if (d) d.innerHTML = '';
+    MQS = null;
     if (on) {
       MQN = 'idle';
       note = 'สวัสดีครับ! น้องโฟกัสจะโผล่มาบอกตอนรับไฟล์ ตอนทำงานเสร็จ และตอนมีเรื่องต้องดู';
