@@ -204,6 +204,7 @@
  *   เวอร์ชัน 5.5.99: แสดง BKJ2-A เป็น BKJ2-R ในผลการเติมและหน้าดู Playlist
  *   เวอร์ชัน 5.6.0: ธีมขาว / น้ำเงินกรม / ฟ้า • หน้าแรกหน้าเดียว (หน้าเริ่มงาน + รวมหน้าจัดการไฟล์ Playlist) • ดูทีละจอเป็นแผงเลื่อน
  *   เวอร์ชัน 5.6.1: น้องโฟกัสท่าดีใจแบบเคลื่อนไหว • ข้อความของน้องโฟกัสเป็นแถบในหน้า ไม่ลอยบัง • ปุ่มเปิด/ปิดผู้ช่วยกลับมา
+ *   เวอร์ชัน 5.6.2: หน้าตาแบบผู้ช่วย (ตามภาพตัวอย่าง) หน้าเติมใบเช็ค / โฟลเดอร์และรูป / เครื่องมือ
  * ======================================================================
  */
 
@@ -12948,7 +12949,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.1 (1 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.2 (1 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -13593,9 +13594,9 @@ const vNav = () => {
     t = tab === 'tools',
     tk = t && B5TK.includes(TOOLV),
     wd = DB.length ? workDate() : null; /* 5.5.98: 3 เมนู + ช่วยเหลือ */
-  const nb = (on, a, tx) =>
-    `<button class="${on ? 'on' : ''}" data-a="${a}" ${on ? 'aria-current="page"' : ''}>${tx}</button>`;
-  return `<div class="b5nav" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect">${nb(!t, 'fillsec', 'เติมใบเช็ค')}${nb(t && !tk, 'b5fold', 'โฟลเดอร์และรูป')}${nb(tk, 'b5tool', 'เครื่องมือ')}</div>
+  const nb = (on, a, tx, ic) =>
+    `<button class="${on ? 'on' : ''}" data-a="${a}" ${on ? 'aria-current="page"' : ''}>${ic || ''}<span>${tx}</span></button>`; /* 5.6.2: ไอคอนหน้าเมนู */
+  return `<div class="b5nav" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect">${nb(!t, 'fillsec', 'เติมใบเช็ค', IC.fillI)}${nb(t && !tk, 'b5fold', 'โฟลเดอร์และรูป', IC.folder)}${nb(tk, 'b5tool', 'เครื่องมือ', IC.wrench)}</div>
  <div class="b5hr" data-tour="hdr">${wd && !BASEERR ? (G => `<span class="b5dc">Playlist <b>${G ? rngTxt(G) : thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()) : ''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button>${(o => `<button class="b5hb ic${o ? '' : ' off'}" data-a="mqtoggle" aria-pressed="${o}" aria-label="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.smile}</button>`)(mqOn())}<button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
 };
 const shead = (t, p, extra = '') =>
@@ -14664,7 +14665,19 @@ function b5route(cur) {
     cur = S.findIndex(x => !x[2]);
     if (cur < 0 || cur > 2) cur = 2;
   }
-  return `<ol class="b5rt" aria-label="ขั้นตอน">${S.map(([k, t, dn, sub], i) => `<li class="${i === cur ? 'on' : dn ? 'done' : ''}"><button data-a="tab" data-k="${k}" ${k === 'res' && !last ? 'disabled' : ''} ${i === cur ? 'aria-current="step"' : ''}><span class="b5no">${dn && i !== cur ? IC.check + '<span class="sr">ทำแล้ว</span>' : i + 1}</span><b>${t}</b><small>${sub}</small>${i === cur ? '<span class="b5here">อยู่ตรงนี้</span>' : ''}</button></li>`).join('')}</ol>${mqSlot()}`;
+  const hi = !DB.length ? 0 : !C.length ? 1 : !lf ? 2 : 3,
+    sv = !!(last && last.saved) /* 5.6.2: น้องโฟกัสบอกขั้นต่อไป */,
+    H = [
+      ['catch', 'ต่อไป: ลาก Playlist ของวันนี้มาวาง (ลากใบเช็ครูปมาพร้อมกันได้ ระบบแยกให้เอง)'],
+      ['catchck', 'ต่อไป: ลากใบเช็ครูปของวันก่อนหน้ามาวาง'],
+      ['list', 'ต่อไป: กดปุ่ม “เติมใบเช็ค”'],
+      sv
+        ? ['done', 'บันทึกแล้ว — ต่อไปทำงานโฟลเดอร์และรูปได้เลย']
+        : cur === 3
+          ? ['list', 'ต่อไป: ดูเรื่อง “ต้องตรวจ” ให้ครบ แล้วกดบันทึกที่มุมขวาบน']
+          : ['list', 'เติมแล้ว — กดขั้น “บันทึก” ด้านบน เพื่อดูผลการเติมและบันทึก'],
+    ][hi];
+  return `<ol class="b5rt" aria-label="ขั้นตอน">${S.map(([k, t, dn, sub], i) => `<li class="${i === cur ? 'on' : dn ? 'done' : ''}"><button data-a="tab" data-k="${k}" ${k === 'res' && !last ? 'disabled' : ''} ${i === cur ? 'aria-current="step"' : ''}><span class="b5no">${dn && i !== cur ? IC.check + '<span class="sr">ทำแล้ว</span>' : i + 1}</span><b>${i + 1}. ${t}</b><small>${sub}</small>${i === cur ? '<span class="b5here">อยู่ตรงนี้</span>' : ''}</button></li>`).join('')}</ol>${mqSlot(H)}`;
 }
 /* 5.6.0: วงแหวนแพค — 11 ช่อง ช่องละ 1 แพค สีประจำแพค ช่องเส้นประ = ยังไม่มี Playlist ของแพคนั้น */
 function b5gauge() {
@@ -14728,12 +14741,12 @@ function vFl() {
       nd = !n && ready && need.has(K.k);
     return `<li class="${n ? '' : 'miss'}${nd ? ' need' : ''}" style="--c:${b5c(K.k)}"><span class="b5dot" aria-hidden="true"></span><b>${esc(K.k)}${!n && K.tip ? `<small>${esc(K.tip)}</small>` : ''}</b><span class="b5n">${n ? n.toLocaleString() + ' จอ' : nd ? 'ยังไม่มี • ต้องใช้' : 'ยังไม่มี'}</span></li>`;
   }).join('');
-  const plP = `<section class="b5pn b5pl" data-dz="pl" data-tour="drop-pl" aria-labelledby="b5h1"><h2 id="b5h1">Playlist ทุกแพค<small>แต่ละแพคมีสีประจำ</small></h2>
- ${has ? pnote + b5gauge() + `<ul class="b5ln">${lnL}</ul>` : b5gauge() + `<div class="b5emp">${IC.up}<b>ลาก Playlist มาวางที่นี่</b><span>ไฟล์ .xlsx หรือ .zip ทั้งโฟลเดอร์ก็ได้</span></div>`}
+  const plP = `<section class="b5pn b5pl" data-dz="pl" data-tour="drop-pl" aria-labelledby="b5h1"><h2 id="b5h1">${IC.folder}Playlist ทุกแพค<small>แต่ละแพคมีสีประจำ</small></h2>
+ ${has ? pnote + `<div class="b5plg">${b5gauge()}<ul class="b5ln">${lnL}</ul></div>` : b5gauge() + `<div class="b5emp">${IC.up}<b>ลาก Playlist มาวางที่นี่</b><span>ไฟล์ .xlsx หรือ .zip ทั้งโฟลเดอร์ก็ได้</span></div>`}
  <div class="b5bt"><button class="btn secondary" data-a="pick" data-k="pl">${IC.up}${has ? 'เพิ่มไฟล์ Playlist' : 'เลือกไฟล์ Playlist'}</button>${plpBtn('secondary')}</div>
  ${has ? `<div class="b5bt b5lks"><button class="b5lk" data-a="b5pv" aria-haspopup="dialog">ดูทีละจอ</button><button class="b5lk" data-a="b5files">ไฟล์ที่ใส่แล้ว</button></div>` : ''}</section>`;
   /* แผง 2: ใบเช็ครูป */
-  const ckP = `<section class="b5pn b5ck" data-tour="ready" aria-labelledby="b5h2"><h2 id="b5h2">ใบเช็ครูป<small>${C.length ? C.length + ' ไฟล์' : 'ของวันก่อนหน้า'}</small></h2>
+  const ckP = `<section class="b5pn b5ck" data-tour="ready" aria-labelledby="b5h2"><h2 id="b5h2">${IC.fillI}ใบเช็ครูป<small>${C.length ? C.length + ' ไฟล์' : 'ของวันก่อนหน้า'}</small></h2>
  ${C.length ? `<div class="ckl">${C.map((f, i) => vCk(f, R[i], i, wd && per(wd).two ? 2 : 1)).join('')}</div>` : ''}
  ${drop('ck', C.length ? 'ลากใบเช็คมาวางเพิ่ม' : 'ลากใบเช็ครูปมาวางที่นี่', C.length ? 'หรือคลิกเพื่อเลือกไฟล์ (.xlsm / .xlsx) ไฟล์ชื่อซ้ำจะแทนที่ของเดิม' : 'ใบเช็คของวันก่อนหน้า (.xlsm หรือ .xlsx) ของทุกคนพร้อมกัน หรือเฉพาะของคุณก็ได้ คลิกเพื่อเลือกไฟล์ก็ได้', '.xlsx,.xlsm', 'drop-ck', C.length > 0)}
  ${FSA ? `<div class="b5bt"><button class="btn secondary" data-a="ckdir">${IC.folder}เปิดใบเช็คทั้งโฟลเดอร์${CKDIR ? ` (ล่าสุด: ${esc(CKDIR.name)})` : ''}</button></div>` : ''}
@@ -14754,8 +14767,8 @@ function vFl() {
   <div class="b5more" ${B5COL ? '' : 'hidden'}><div class="cols"><div class="crow"><span>รอบ 1–15</span>${vColPick(1)}</div><div class="crow"><span>รอบ 16–สิ้นเดือน</span>${vColPick(2)}</div><small>“ตามชีต” = ใช้สีที่ชีตนั้นใช้อยู่ (รอบ 16 ถ้าชีตยังไม่มีแถบรอบ 2 ใช้สีฟ้า) เลือกสีแยกรายไฟล์ได้ในรายการใบเช็ค ระบบจำไว้ใช้ครั้งต่อไป</small></div>
   <div class="cols"><p class="cl">สีช่องว่างเหนือแถบวันที่</p><div class="crow">${vPadPick()}</div><small>แถบสีในช่องว่างใต้รายการของจอที่หนังน้อยกว่า ก่อนถึงแถบวันที่ถัดไป (ปกติสีฟ้าอ่อน)</small></div></div></div>`;
   const setRow = `<div class="b5kv"><span>ตั้งค่าอื่น</span><b>${nset ? `เปลี่ยนแล้ว ${nset} ข้อ` : 'ใช้ค่าที่แนะนำ'}</b><button class="b5lk" data-a="b5set" aria-haspopup="dialog">ดู 4 ข้อ</button></div>`;
-  const goB = `<div class="b5gob">${C.length && can ? `<p class="b5gs">${busy ? 'กำลังตรวจใบเช็ค…' : nOk === C.length ? `พร้อมเติมทั้ง ${C.length} ไฟล์` : `พร้อมเติม ${nOk} จาก ${C.length} ไฟล์`}</p>` : ''}<button class="btn primary big b5go" data-a="fill" data-tour="fill" ${can ? '' : 'disabled'}>${IC.fillI}เติมใบเช็ค${C.length ? ` ${C.length} ไฟล์` : ''}${MD ? ` • ${MD.length} วัน` : ''}</button>${BASEERR && !MD ? '<p class="hint">แก้วันที่ทำงานให้ถูกต้องก่อน แล้วปุ่มนี้จะกดได้</p>' : !has ? '<p class="hint">ใส่ Playlist ก่อน แล้วปุ่มนี้จะกดได้</p>' : !C.length ? '<p class="hint">ใส่ใบเช็ครูปอย่างน้อย 1 ไฟล์ แล้วปุ่มนี้จะกดได้</p>' : FSA ? '<p class="hint b5bk">ตอนบันทึกทับ ระบบเก็บไฟล์เดิมไว้ในโฟลเดอร์ “สำรองก่อนเติม” ก่อนเสมอ</p>' : ''}</div>`;
-  const flP = `<section class="b5pn b5fill" aria-labelledby="b5h3"><h2 id="b5h3">เติม</h2>
+  const goB = `<div class="b5gob">${C.length && can ? `<p class="b5gs">${busy ? 'กำลังตรวจใบเช็ค…' : nOk === C.length ? `พร้อมเติมทั้ง ${C.length} ไฟล์` : `พร้อมเติม ${nOk} จาก ${C.length} ไฟล์`}</p>` : ''}<span class="b5bigw b5gow"><button class="btn primary big b5go" data-a="fill" data-tour="fill" ${can ? '' : 'disabled'}>${IC.fillI}เติมใบเช็ค${C.length ? ` ${C.length} ไฟล์` : ''}${MD ? ` • ${MD.length} วัน` : ''}</button></span>${BASEERR && !MD ? '<p class="hint">แก้วันที่ทำงานให้ถูกต้องก่อน แล้วปุ่มนี้จะกดได้</p>' : !has ? '<p class="hint">ใส่ Playlist ก่อน แล้วปุ่มนี้จะกดได้</p>' : !C.length ? '<p class="hint">ใส่ใบเช็ครูปอย่างน้อย 1 ไฟล์ แล้วปุ่มนี้จะกดได้</p>' : FSA ? `<p class="b5pnote b5bk">${IC.info}<span>ตอนบันทึกทับ ระบบเก็บไฟล์เดิมไว้ในโฟลเดอร์ “สำรองก่อนเติม” ก่อนเสมอ</span></p>` : ''}</div>`;
+  const flP = `<section class="b5pn b5fill" aria-labelledby="b5h3"><h2 id="b5h3">${IC.cog}เติม</h2>
  ${LF ? `<p class="b5note ok">${IC.okc}<span><b>เติมชุดนี้แล้ว</b>${LF.saved ? ' และบันทึกแล้ว' : ' ยังไม่ได้บันทึก'}<button class="b5lk" data-a="tab" data-k="res">ดูผลการเติม</button></span></p>` : ''}
  ${dateRow}${colRow}${setRow}${OP.hand ? '' : alertHTML('wr', 'ปิด “เติมแบบที่ทีมทำมือ” อยู่', '<p>ใบเช็คจะไม่มีแถบวันที่และ “ออกวันที่” ถ้าจะส่งงานจริง เปิดไว้ที่ “ตั้งค่าอื่น”</p>')}${goB}</section>`;
   /* แผงตั้งค่า (อยู่ในหน้าเสมอ ซ่อนไว้จนกว่าจะเปิด) */
@@ -14783,7 +14796,7 @@ function vFl() {
  <div class="b5dwf"><button class="btn secondary" data-a="optreset" ${optChanged().length ? '' : 'disabled'}>คืนค่าแนะนำทั้งหมด</button><button class="btn primary" data-a="b5set">เสร็จ</button></div></aside></div>`;
   /* 5.6.0: ยังไม่มีไฟล์เลย = หน้าเริ่มงาน (ช่องวางไฟล์ใหญ่ช่องเดียว ระบบแยก Playlist / ใบเช็คให้เอง) */
   if (!has && !C.length)
-    return `<div class="b5head"><div><h1>เริ่มงานเติมใบเช็ควันนี้</h1><p>ใส่ Playlist ของวันนี้ กับใบเช็ครูปของวันก่อนหน้า แล้วกดเติม</p></div></div>
+    return `<div class="b5head"><div><h1>${IC.fillI}เริ่มงานเติมใบเช็ควันนี้</h1><p>ใส่ Playlist ของวันนี้ กับใบเช็ครูปของวันก่อนหน้า แล้วกดเติม</p></div></div>
  ${b5route(0)}<section class="b5pn b5start" data-dz="any" data-tour="hflow" aria-labelledby="b5s1">${b5gauge()}
  <div class="b5stx"><h2 id="b5s1">ลาก Playlist และใบเช็ครูปมาวางที่นี่</h2><p>วางพร้อมกันได้ทั้งหมด หรือทั้งโฟลเดอร์ ระบบแยกให้เอง: ไฟล์ Playlist (.xlsx / .zip) เข้าแผง Playlist • ไฟล์ใบเช็ค (.xlsm) เข้าแผงใบเช็ครูป</p>
  <div class="b5bt"><button class="btn primary" data-a="pick" data-k="any">${IC.up}เลือกไฟล์</button>${plpBtn('secondary')}${FSA ? `<button class="btn secondary" data-a="ckdir">${IC.folder}เปิดใบเช็คทั้งโฟลเดอร์${CKDIR ? ` (ล่าสุด: ${esc(CKDIR.name)})` : ''}</button>` : ''}</div></div></section>
@@ -14791,7 +14804,7 @@ function vFl() {
  <div class="b5tri"><section class="b5pn"><h2>Playlist</h2><p>ยังไม่มี • ใส่ Playlist ของวันนี้ ใบเช็คใช้แพคไหน ต้องมี Playlist ของแพคนั้น</p></section>
  <section class="b5pn"><h2>ใบเช็ครูป</h2><p>ยังไม่มี • ใส่ใบเช็คของวันก่อนหน้า ของทุกคนพร้อมกัน หรือเฉพาะของคุณก็ได้</p></section>
  <section class="b5pn"><h2>ต้นเดือน?</h2><p>ยังไม่มีใบเช็คของเดือนใหม่ ทำใบเปล่าจากใบเดือนก่อนได้</p><button class="b5lk" data-a="htool" data-k="blank">ไปที่ เครื่องมือ › ใบเปล่าเดือนใหม่</button></section></div>${drw}`;
-  return `<div class="b5head"><div><h1>เติมใบเช็ค${wd && !BASEERR ? ` <span class="b5hd">วันที่ ${MD ? rngTxt(MD) : thd(wd)}</span>` : ''}</h1><p>ลากไฟล์มาวางตรงไหนก็ได้ในหน้านี้ ระบบแยก Playlist กับใบเช็คให้เอง</p></div></div>
+  return `<div class="b5head"><div><h1>${IC.fillI}เติมใบเช็ค${wd && !BASEERR ? ` <span class="b5hd">วันที่ ${MD ? rngTxt(MD) : thd(wd)}</span>` : ''}</h1><p>ลากไฟล์มาวางตรงไหนก็ได้ในหน้านี้ ระบบแยก Playlist กับใบเช็คให้เอง</p></div></div>
  ${b5route()}<div class="b5g">${plP}${ckP}${flP}</div>${has ? vData('more') : vData('alerts')}${drw}${B5PV ? b5pvDw() : ''}`;
 }
 const b5txt = h =>
@@ -15299,9 +15312,42 @@ const vPic = () => {
           .join('')}</div></div>`
       : '';
   let b = '';
-  if (!P)
-    b = `${sel}${usel}<p class="hint"><b>ดาวน์โหลดเป็น .zip</b> (ไม่ต้องเลือกโฟลเดอร์): ระบบทำโฟลเดอร์ว่าง<b>แบบ Gallary: Pic @ แพค → ${esc(rndName(D.getUTCFullYear(), D.getUTCMonth(), two ? 2 : 1, null))} → จอ</b> (ชื่อจอ${PZM === 'fd' ? 'ตามโฟลเดอร์ที่มีอยู่ จอที่ยังไม่มีใช้ชื่อจากใบเช็ค' : 'จากใบเช็คของแต่ละคน'}) → ${dsc} • เปิดไฟล์ .zip แล้วคัดลอกโฟลเดอร์ Pic @ ไปวางในโฟลเดอร์ Gallary โฟลเดอร์ที่มีอยู่แล้วจะรวมกัน รูปเดิมไม่หาย</p>${pzOpt()}<div class="picb"><button class="btn primary" data-a="piczip">${IC.folder}ดาวน์โหลดโครงโฟลเดอร์ (.zip)</button>${FSA ? `<button class="btn secondary" data-a="picscan">${IC.folder}เลือกโฟลเดอร์แยกรูปแล้วตรวจ</button>` : ''}</div><p class="hint">${FSA ? '<b>หรือเลือกโฟลเดอร์แยกรูป</b> ให้ระบบสร้างเฉพาะที่ยังไม่มีลงในโฟลเดอร์นั้นเลย (จอที่ยังไม่มีโฟลเดอร์ ระบบตั้งชื่อจากใบเช็ค) • ถ้ารอบนี้เริ่มแบบเดิมไว้แล้ว (จอ → เดือน → รอบ) สร้างต่อแบบเดิมจนจบรอบ • ไม่ลบ ไม่ย้าย ไม่เปลี่ยนชื่อโฟลเดอร์หรือรูปที่มีอยู่ ดูรายการก่อนกดสร้าง' : 'การเลือกโฟลเดอร์ให้ระบบสร้างเองใช้ได้ใน Chrome / Edge บนคอมพิวเตอร์'}</p>${vPz(L)}`;
-  else {
+  if (!P) {
+    const Z = (() => {
+        const zk = PICR + '|' + picUp();
+        if (L.tvzk !== zk) {
+          L.tvzk = zk;
+          try {
+            L.tvz = pzPlan(L.W, L.res, PICR, picUp(), null);
+          } catch (_) {
+            L.tvz = null;
+          }
+        }
+        return L.tvz;
+      })(),
+      npk = Z ? new Set(Z.list.map(x => x.pack)).size : 0 /* 5.6.2: แบบภาพที่ 2 */,
+      osum = [
+        two
+          ? rs === '1'
+            ? 'รอบ 1–15'
+            : rs === 'both'
+              ? 'ทั้ง 2 รอบ'
+              : 'รอบ ' + r2 + ' (รอบนี้)'
+          : 'รอบ 1–15',
+        up ? 'หนังที่ขึ้นถึงวันที่ ' + up : 'ทุกเรื่องในรอบ',
+        PZM === 'fd' ? 'ชื่อจอตามโฟลเดอร์ที่มีอยู่' : 'ชื่อจอตามใบเช็ค',
+      ].join(' • ');
+    b = `<div class="b5cks"><h3>${IC.layers}รายการใบเช็คที่ใช้</h3><ul>${L.res
+      .slice(0, 6)
+      .map(
+        r => `<li><span title="${esc(r.name)}">${esc(r.name)}</span><b>${(r.fold || []).length} จอ</b></li>`,
+      )
+      .join('')}${L.res.length > 6 ? `<li class="b5cksm">… และอีก ${L.res.length - 6} ไฟล์</li>` : ''}</ul>
+ <p class="b5ckss">${IC.folder}<span>${Z && Z.n ? `<span>จะสร้าง <b>${Z.n.toLocaleString()}</b> โฟลเดอร์ ใน ${npk} แพค</span><small>รอบ ${esc(rn)}</small>` : `<span>ยังไม่มีโฟลเดอร์ที่ต้องสร้าง</span><small>รอบ ${esc(rn)}</small>`}</span></p></div>
+ <div class="b5pgo"><span class="b5bigw">${FSA ? `<button class="btn primary b5bigb" data-a="picscan">${IC.folder}เลือกโฟลเดอร์แล้วสร้าง</button>` : `<button class="btn primary b5bigb" data-a="piczip">${IC.dl}ดาวน์โหลดโครงโฟลเดอร์ (.zip)</button>`}</span>
+ <p class="b5pgn">${FSA ? 'เลือกโฟลเดอร์แยกรูป (Gallary) ระบบสร้างเฉพาะที่ยังไม่มี และให้ดูรายการก่อนกดสร้างจริง • ไม่ลบ ไม่ย้ายของเดิม' : 'ใช้ได้ทุกเบราว์เซอร์ เปิด .zip แล้วคัดลอกโฟลเดอร์ Pic @ ไปวางในโฟลเดอร์ Gallary'}</p>${FSA ? `<button class="btn secondary" data-a="piczip">${IC.dl}ดาวน์โหลดเป็น .zip แทน</button>` : ''}</div>
+ <details class="b5opt"${PICOPT ? ' open' : ''}><summary>${IC.tvChv}ตัวเลือกเพิ่มเติม<small>${osum}</small></summary><div class="b5optb">${sel}${usel}${pzOpt()}<p class="hint"><b>ดาวน์โหลดเป็น .zip</b> (ไม่ต้องเลือกโฟลเดอร์): ระบบทำโฟลเดอร์ว่าง<b>แบบ Gallary: Pic @ แพค → ${esc(rndName(D.getUTCFullYear(), D.getUTCMonth(), two ? 2 : 1, null))} → จอ</b> (ชื่อจอ${PZM === 'fd' ? 'ตามโฟลเดอร์ที่มีอยู่ จอที่ยังไม่มีใช้ชื่อจากใบเช็ค' : 'จากใบเช็คของแต่ละคน'}) → ${dsc} • เปิดไฟล์ .zip แล้วคัดลอกโฟลเดอร์ Pic @ ไปวางในโฟลเดอร์ Gallary โฟลเดอร์ที่มีอยู่แล้วจะรวมกัน รูปเดิมไม่หาย</p><p class="hint">${FSA ? '<b>หรือเลือกโฟลเดอร์แยกรูป</b> ให้ระบบสร้างเฉพาะที่ยังไม่มีลงในโฟลเดอร์นั้นเลย (จอที่ยังไม่มีโฟลเดอร์ ระบบตั้งชื่อจากใบเช็ค) • ถ้ารอบนี้เริ่มแบบเดิมไว้แล้ว (จอ → เดือน → รอบ) สร้างต่อแบบเดิมจนจบรอบ • ไม่ลบ ไม่ย้าย ไม่เปลี่ยนชื่อโฟลเดอร์หรือรูปที่มีอยู่ ดูรายการก่อนกดสร้าง' : 'การเลือกโฟลเดอร์ให้ระบบสร้างเองใช้ได้ใน Chrome / Edge บนคอมพิวเตอร์'}</p></div></details>${vPz(L)}`;
+  } else {
     const W = P.plan.filter(x => x.need.length || x.mk.length),
       nm = x => esc(x.label),
       nW = new Set(W.map(x => x.bk + '|' + x.label)).size,
@@ -15340,7 +15386,7 @@ const vPic = () => {
   }
   const srcL =
     L.bad && L.bad.length ? `<p class="hint">อ่านไม่ได้ / ไม่พบจอ: ${esc(L.bad.join(', '))}</p>` : '';
-  return `<section class="pic" data-tour="tpic"><h3>${IC.folder}สร้างโฟลเดอร์แยกรูป รอบ ${rn}</h3>${srcL}${b}</section>`;
+  return `<section class="pic${P ? '' : ' b5pic'}" data-tour="tpic">${P ? `<h3>${IC.folder}สร้างโฟลเดอร์แยกรูป รอบ ${rn}</h3>` : ''}${srcL}${b}</section>`;
 };
 let SHOT = null; /* ใส่วันที่ถ่าย (3.12): {sig, d = โฟลเดอร์แยกรูป, R = ผลตรวจ, done = ไฟล์ที่ใส่แล้ว} */
 const shotFill = () => {
@@ -15394,9 +15440,25 @@ const vShot = () => {
       ? `<details class="picd"><summary><b>${t}</b> ${A.length} ช่อง</summary>${note ? `<p class="shm">${note}</p>` : ''}${lst(A, fx)}</details>`
       : '';
   let b = '';
-  if (!R)
-    b = `<p class="hint">ระบบดูรูปในโฟลเดอร์แยกรูปของแต่ละจอ (เดือน → รอบ → ชื่อหนัง) แล้วใส่วันที่ถ่ายจากไฟล์รูปลงช่องหลังชื่อหนังที่ยังว่าง <b>ช่องที่มีเลขอยู่แล้วไม่เปลี่ยนเลข</b> (ถ้ายังไม่ใช่พื้นดำตัวเลขขาว ระบบแก้สีให้) และบอกเรื่องที่น่าจะลืมใส่หรือใส่ผิด ก่อนใส่จะให้ดูก่อน ระบบไม่แก้รูปหรือโฟลเดอร์</p><div><button class="btn secondary" data-a="shotscan">${IC.folder}ตรวจวันที่ถ่ายจากโฟลเดอร์แยกรูป</button><button class="linkb" data-a="shotup">เลือกแบบอัปโหลดโฟลเดอร์</button></div>${SHOTSLOW ? shotSlowH() : '<p class="hint">ใช้ “เลือกแบบอัปโหลดโฟลเดอร์” เมื่อเลือกโฟลเดอร์บนไดรฟ์เครือข่าย (เช่น N:) แล้วไม่มีอะไรเกิดขึ้น</p>'}`;
-  else {
+  if (!R) {
+    const L = PICX && PICX.res && PICX.res.length ? PICX : null,
+      ns = L ? L.res.reduce((t, r) => t + (r.fold || []).length, 0) : 0; /* 5.6.2: แบบภาพที่ 2 */
+    b = `${
+      L
+        ? `<div class="b5cks"><h3>${IC.layers}รายการใบเช็คที่ใช้</h3><ul>${L.res
+            .slice(0, 6)
+            .map(
+              r =>
+                `<li><span title="${esc(r.name)}">${esc(r.name)}</span><b>${(r.fold || []).length} จอ</b></li>`,
+            )
+            .join(
+              '',
+            )}${L.res.length > 6 ? `<li class="b5cksm">… และอีก ${L.res.length - 6} ไฟล์</li>` : ''}</ul><p class="b5ckss">${IC.cam}<span><span>จะตรวจวันที่ถ่ายของ <b>${ns.toLocaleString()}</b> จอ</span><small>ดูรูปในโฟลเดอร์แยกรูปของแต่ละจอ</small></span></p></div>`
+        : ''
+    }
+ <div class="b5pgo"><span class="b5bigw"><button class="btn primary b5bigb" data-a="shotscan">${IC.folder}เลือกโฟลเดอร์แยกรูปแล้วตรวจ</button></span><p class="b5pgn">ระบบอ่านวันที่ถ่ายจากไฟล์รูป แล้วให้ดูรายการก่อนใส่ลงใบเช็ค • ไม่แก้รูปหรือโฟลเดอร์</p><button class="btn secondary" data-a="shotup">${IC.up}เลือกแบบอัปโหลดโฟลเดอร์</button></div>${SHOTSLOW ? shotSlowH() : ''}
+ <details class="b5opt"${PICOPT ? ' open' : ''}><summary>${IC.tvChv}ดูคำอธิบาย<small>ระบบใส่อะไร ไม่ใส่อะไร และเมื่อไหร่ใช้แบบอัปโหลดโฟลเดอร์</small></summary><div class="b5optb"><p class="hint">ระบบดูรูปในโฟลเดอร์แยกรูปของแต่ละจอ (เดือน → รอบ → ชื่อหนัง) แล้วใส่วันที่ถ่ายจากไฟล์รูปลงช่องหลังชื่อหนังที่ยังว่าง <b>ช่องที่มีเลขอยู่แล้วไม่เปลี่ยนเลข</b> (ถ้ายังไม่ใช่พื้นดำตัวเลขขาว ระบบแก้สีให้) และบอกเรื่องที่น่าจะลืมใส่หรือใส่ผิด ก่อนใส่จะให้ดูก่อน ระบบไม่แก้รูปหรือโฟลเดอร์</p><p class="hint">ใช้ “เลือกแบบอัปโหลดโฟลเดอร์” เมื่อเลือกโฟลเดอร์บนไดรฟ์เครือข่าย (เช่น N:) แล้วไม่มีอะไรเกิดขึ้น</p></div></details>`;
+  } else {
     const nr = new Set(FL.map(x => x.scr + '|' + x.f)).size,
       n1 = R.none.filter(x => x.rnd === '1-15').length,
       n2 = R.none.length - n1;
@@ -15441,7 +15503,7 @@ const vShot = () => {
  ${R.miss.length ? `<details class="picd"><summary><b>หาโฟลเดอร์จอไม่เจอ</b> ${R.miss.length} จอ</summary><ul>${R.miss.map(x => `<li><b>${esc(x.id)}</b><small>${esc(x.f)} • ชีต ${esc(x.sn)}</small></li>`).join('')}</ul></details>` : ''}</div>
  ${D && !D.bad ? `<div class="tsb"><button class="btn primary" data-a="toolv" data-k="ph">ไปขั้นที่ 4 ส่งเข้าหน้ามือถือ</button></div>` : ''}<div class="picb">${D ? `<button class="btn secondary" data-a="shotdl">ดาวน์โหลดใบเช็คที่ใส่แล้ว (.zip)</button>${D.saved ? '' : CKDIR ? `<button class="btn secondary" data-a="shotsave">${IC.folder}บันทึกทับในโฟลเดอร์ “${esc(CKDIR.name)}”</button>` : `<button class="btn secondary" data-a="shotsave" data-k="pick">${IC.folder}บันทึกลงโฟลเดอร์ใบเช็ค…</button>`}${D.saved || CKDIR ? `<button class="linkb" data-a="shotsave" data-k="pick">${D.saved ? 'บันทึกไปโฟลเดอร์อื่นด้วย…' : 'บันทึกลงโฟลเดอร์อื่น…'}</button>` : ''}` : NF || NS ? `<button class="btn primary" data-a="shotapply">${NF && NS ? `ใส่วันที่ถ่าย ${NF.toLocaleString()} ช่อง + แก้สี ${NS.toLocaleString()} ช่อง` : NF ? `ใส่วันที่ถ่าย ${NF.toLocaleString()} ช่องลงใบเช็ค` : `แก้สีช่องวันที่ถ่าย ${NS.toLocaleString()} ช่อง`}</button>` : ''}<button class="btn secondary" data-a="shotscan" data-k="again">ตรวจอีกครั้ง</button><button class="linkb" data-a="shotscan" data-k="pick">เลือกโฟลเดอร์อื่น</button><button class="linkb" data-a="shotup">เลือกแบบอัปโหลดโฟลเดอร์</button></div>${SHOTSLOW ? shotSlowH() : ''}`;
   }
-  return `<section class="pic" data-tour="tshot"><h3>${IC.folder}ใส่วันที่ถ่ายจากโฟลเดอร์แยกรูป</h3>${b}</section>`;
+  return `<section class="pic${R ? '' : ' b5pic'}" data-tour="tshot">${R ? `<h3>${IC.folder}ใส่วันที่ถ่ายจากโฟลเดอร์แยกรูป</h3>` : ''}${b}</section>`;
 };
 const vPicCk = () => {
   if (!TC.length) return '';
@@ -15627,7 +15689,9 @@ const tlinkHTML = (k, t, p, cls) =>
 IC.tvArr = '<svg viewBox="0 0 24 24"><path d="M4 12h15M14 7l5 5-5 5"/></svg>';
 IC.tvChv = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
 const TVK = ['src', 'pic', 'shot', 'ph', 'blank', 'sdb', 'cmp', 'clr'];
-let TVFAQ = false; /* เปิด “ถ้าเจอปัญหา” ค้างไว้ระหว่างวาดหน้าใหม่ */
+let TVFAQ = false,
+  TVHOW = false,
+  PICOPT = false; /* 5.6.2: วิธีทำทีละข้อ พับไว้ */ /* เปิด “ถ้าเจอปัญหา” ค้างไว้ระหว่างวาดหน้าใหม่ */
 const tvSt = x =>
   x[1] === '—'
     ? x[3]
@@ -15891,8 +15955,12 @@ function vTools() {
       d: 'ทำโฟลเดอร์ว่างให้หนังทุกเรื่องในใบเช็ค ช่างภาพวางรูปลงโฟลเดอร์ของหนังเรื่องนั้นได้เลย',
       st: S.pic,
       how: [
-        ['เลือกรอบ (ปกติคือรอบนี้)', pk],
-        ['เลือกโฟลเดอร์แยกรูปที่ใช้อยู่ หรือดาวน์โหลดโครงโฟลเดอร์ (.zip)', pk],
+        [
+          FSA
+            ? 'กด “เลือกโฟลเดอร์แล้วสร้าง” แล้วเลือกโฟลเดอร์แยกรูป (Gallary) — หรือดาวน์โหลด .zip แทน'
+            : 'กด “ดาวน์โหลดโครงโฟลเดอร์ (.zip)”',
+          pk,
+        ],
         ['ดูรายการที่จะสร้าง แล้วกด “สร้าง … โฟลเดอร์”', S.pic[0] === 'ok'],
       ],
       faq: [
@@ -15950,7 +16018,7 @@ function vTools() {
       d: 'ทำใบเปล่าของเดือนใหม่จากใบเช็คเดือนล่าสุด ไฟล์เดิมไม่ถูกแก้',
       st: S.blank,
       how: [
-        ['เลือกใบเช็คเดือนล่าสุดของทุกคนในขั้นที่ 1 “ใบเช็คที่ใช้”', ok1],
+        ['เลือกใบเช็คเดือนล่าสุดของทุกคนที่ “ใบเช็คที่ใช้” ด้านบน', ok1],
         ['กดทำใบเปล่า แล้วดูรายการ', !!(B0 && B0.ok)],
         ['บันทึกลงโฟลเดอร์ของเดือนใหม่ หรือดาวน์โหลด .zip', !!(B0 && B0.sv)],
       ],
@@ -16053,7 +16121,7 @@ function vTools() {
       d: 'เปลี่ยนสีแถบต่าง ๆ ในใบเช็คทุกไฟล์ของชุดนี้ให้เป็นชุดเดียวกัน ทุกชีตรวมหน้า Analysis ไฟล์เดิมเก็บไว้ในโฟลเดอร์สำรอง',
       st: clrSt(),
       how: [
-        ['เลือกใบเช็คในขั้นที่ 1 “ใบเช็คที่ใช้”', ok1],
+        ['เลือกใบเช็คที่ “ใบเช็คที่ใช้” ด้านบน', ok1],
         ['เลือกชุดสี หรือกดที่ช่องสีเพื่อเลือกเอง ดูภาพด้านขวา', !!(CLR.done && CLR.sig === ckSig())],
         [
           'กด “เปลี่ยนสีใบเช็ค” แล้วบันทึกทับ (ไฟล์เดิมอยู่ในโฟลเดอร์สำรอง) หรือดาวน์โหลด .zip',
@@ -16082,12 +16150,24 @@ function vTools() {
       ],
     },
   }[K];
+  const srcW = n
+    ? `<div class="b5cks"><h3>${IC.layers}รายการใบเช็คที่ใช้</h3><ul>${(ok1
+        ? L.res
+        : TC.map(f => ({ name: f.name }))
+      )
+        .slice(0, 6)
+        .map(
+          r =>
+            `<li><span title="${esc(r.name)}">${esc(r.name)}</span>${r.fold ? `<b>${r.fold.length} จอ</b>` : ''}</li>`,
+        )
+        .join(
+          '',
+        )}${(ok1 ? L.res.length : n) > 6 ? `<li class="b5cksm">… และอีก ${(ok1 ? L.res.length : n) - 6} ไฟล์</li>` : ''}</ul><p class="b5ckss">${IC.layers}<span>${ok1 ? `<span>อ่านได้ <b>${nsc.toLocaleString()}</b> จอ</span><small>${src} • ${s1[3]}</small>` : `<span>อ่านรายชื่อหนังไม่ได้</span><small>${src}</small>`}</span></p></div>
+ ${ok1 ? `<div class="b5pgo"><span class="b5bigw"><button class="btn primary b5bigb" data-a="toolv" data-k="pic">${IC.folder}ไปขั้นที่ 2 สร้างโฟลเดอร์แยกรูป</button></span></div>` : ''}${srcB.slice(srcB.indexOf('<div class="tsb">'))}`
+    : `<div class="b5pgo"><span class="b5bigw">${FSA ? `<button class="btn primary b5bigb" data-a="tcdir">${IC.folder}เปิดใบเช็คทั้งโฟลเดอร์</button>` : `<button class="btn primary b5bigb" data-a="pick" data-k="tc">${IC.up}เลือกไฟล์ใบเช็ค</button>`}</span><p class="b5pgn">ใช้ใบเช็คที่เติมแล้ว ไม่ต้องใส่ Playlist${CKDIR ? ` • ล่าสุด: ${esc(CKDIR.name)}` : ''} • หรือลากไฟล์มาวางในกล่องด้านล่าง</p>${qb ? `<div class="tsb">${qb}</div>` : ''}</div>${drop('tc', 'ลากใบเช็ครูปมาวางที่นี่', 'ใบเช็คที่เติมแล้ว (.xlsm หรือ .xlsx) หรือคลิกเพื่อเลือกไฟล์ เลือกหลายไฟล์ได้', '.xlsx,.xlsm', 'drop-tc', true)}`;
   const work =
     K === 'src'
-      ? srcB +
-        (ok1
-          ? `<div class="tsb"><button class="btn primary" data-a="toolv" data-k="pic">${IC.folder}ไปขั้นที่ 2 สร้างโฟลเดอร์แยกรูป</button></div>`
-          : '')
+      ? srcW
       : K === 'clr'
         ? vClr()
         : K === 'ph'
@@ -16101,18 +16181,93 @@ function vTools() {
                 : K === 'sdb'
                   ? vSdb()
                   : vPicCk();
-  const steps = `<ol class="tv-steps" data-tour="tsteps" aria-label="งานประจำวัน 4 ขั้น">${stp('src', 1, 'ใบเช็คที่ใช้', n ? s1[1] + '<br>' + s1[3] : 'ยังไม่ได้เลือก', ok1)}${stp('pic', 2, 'สร้างโฟลเดอร์แยกรูป', n ? tvSt(S.pic) : 'ทำหลังเลือกใบเช็ค', S.pic[0] === 'ok')}${stp('shot', 3, 'ใส่วันที่ถ่าย', n ? tvSt(S.shot) : 'ทำหลังช่างภาพวางรูปครบ', S.shot[0] === 'ok')}${stp('ph', 4, 'ส่งเข้าหน้ามือถือ', n ? tvSt(phSt()) : 'ทำหลังใส่วันที่ถ่าย', phSt()[0] === 'ok')}</ol>`;
-  const pnl = `<section class="tv-pnl" id="tdetail" data-tour="tguide" aria-labelledby="tvh"><div class="tv-ph"><div><h2 id="tvh">${M.t}</h2><p>${M.d}</p></div><span class="tv-bd st-${M.st[0]}">${tvSt(M.st).split(' — ')[0]}</span></div>${mqSlot()}
- <div class="tv-cols"><div class="tv-l"><h3 class="tv-cap">ทำอย่างไร</h3><ol class="tv-how">${M.how.map(([t, d], i) => `<li${d ? ' class="tv-ok"' : ''}><span class="tv-sn" aria-hidden="true">${d ? IC.check : i + 1}</span><span>${t}${d ? '<span class="sr"> (ทำแล้ว)</span>' : ''}</span></li>`).join('')}</ol>
+  const isT = B5TK.includes(TOOLV),
+    FST = !isT && ['src', 'pic', 'shot', 'ph'].includes(K),
+    nx = M.how.find(h => !h[1]),
+    HP = {
+      src: 'catchck',
+      pic: 'photo',
+      shot: 'photo',
+      ph: 'list',
+      blank: 'list',
+      sdb: 'find',
+      clr: 'list',
+      cmp: 'find',
+    } /* 5.6.2 */,
+    hint = [
+      HP[K] || 'idle',
+      nx
+        ? 'ต่อไป: ' +
+          String(nx[0])
+            .replace(/<[^>]+>/g, '')
+            .replace(/: /g, ' — ')
+        : K === 'ph'
+          ? 'ส่งเข้าหน้ามือถือแล้ว งานโฟลเดอร์และรูปของรอบนี้ครบแล้ว'
+          : isT
+            ? 'เครื่องมือนี้ทำเสร็จแล้ว'
+            : 'ขั้นนี้เรียบร้อยแล้ว ไปขั้นถัดไปได้เลย',
+    ],
+    RS = [
+      ['src', 'ใบเช็คที่ใช้', ok1, n ? s1[1] : 'ยังไม่ได้เลือก'],
+      [
+        'pic',
+        'สร้างโฟลเดอร์แยกรูป',
+        S.pic[0] === 'ok',
+        n ? tvSt(S.pic).split(' — ')[0] : 'ทำหลังเลือกใบเช็ค',
+      ],
+      [
+        'shot',
+        'ใส่วันที่ถ่าย',
+        S.shot[0] === 'ok',
+        n ? tvSt(S.shot).split(' — ')[0] : 'ทำหลังช่างภาพวางรูปครบ',
+      ],
+      [
+        'ph',
+        'ส่งเข้าหน้ามือถือ',
+        phSt()[0] === 'ok',
+        n ? tvSt(phSt()).split(' — ')[0] : 'ทำหลังใส่วันที่ถ่าย',
+      ],
+    ],
+    ci = RS.findIndex(x => x[0] === K);
+  const steps = `<ol class="b5rt b5rtf" data-tour="tsteps" aria-label="งานประจำวัน 4 ขั้น">${RS.map(([k, t, dn, sub], i) => `<li class="${i === ci ? 'on' : dn ? 'done' : ''}"><button data-a="toolv" data-k="${k}"${i === ci ? ' aria-current="step"' : ''}${k === 'src' ? ' data-tour="tsrc"' : ''}><span class="b5no">${dn && i !== ci ? IC.check + '<span class="sr">ทำแล้ว</span>' : i + 1}</span><b>${i + 1}. ${t}</b><small>${esc(sub)}</small>${i === ci ? '<span class="b5here">อยู่ตรงนี้</span>' : ''}</button></li>`).join('')}</ol>`;
+  const pnl = `<section class="tv-pnl" id="tdetail" data-tour="tguide" aria-labelledby="tvh"><div class="tv-ph${FST ? ' b5phx' : ''}"><div><h2 id="tvh">${M.t}</h2><p>${M.d}</p></div><span class="tv-bd st-${M.st[0]}">${tvSt(M.st).split(' — ')[0]}</span></div>
+ <div class="tv-cols"><div class="tv-l">${FST && K !== 'pic' ? `<p class="b5lead">${M.d}</p>` : ''}
  <div class="tv-work">${work}</div>
+ <details class="tv-howd"${TVHOW ? ' open' : ''}><summary>${IC.tvChv}วิธีทำทีละข้อ<small>ทำแล้ว ${M.how.filter(h => h[1]).length} จาก ${M.how.length} ข้อ</small></summary><ol class="tv-how">${M.how.map(([t, d], i) => `<li${d ? ' class="tv-ok"' : ''}><span class="tv-sn" aria-hidden="true">${d ? IC.check : i + 1}</span><span>${t}${d ? '<span class="sr"> (ทำแล้ว)</span>' : ''}</span></li>`).join('')}</ol></details>
  <details class="tv-faq"${TVFAQ ? ' open' : ''}><summary>${IC.tvChv}ถ้าเจอปัญหา<small>${M.faq.length} เรื่อง</small></summary><ul>${M.faq.map(([q, x]) => `<li><b>${q}</b><span>${x}</span></li>`).join('')}</ul></details></div>
- <figure class="tv-fig"><figcaption class="tv-cap">จะได้แบบนี้<small>${M.real ? M.real.src : 'ภาพตัวอย่าง'}</small></figcaption>${M.real ? `<p class="tv-cap2"><span>${M.real.cap}</span>${M.real.n > 1 ? `<button class="linkb" data-a="${M.real.ph ? 'phnext' : 'tvnext'}">${M.real.ph ? 'คนถัดไป' : 'จอถัดไป'}</button>` : ''}</p>` : ''}<div class="tv-box">${M.real ? M.real.html : M.fig}</div>${M.real ? (K === 'shot' ? TVLG.shotR : M.real.zip ? TVLG.zip : M.lg || '') : M.lg || ''}${!M.real && M.ex ? `<p class="tv-note">${M.ex}</p>` : ''}<dl class="tv-dl">${M.dl.map(([x, y]) => `<dt>${x}</dt><dd>${y}</dd>`).join('')}</dl></figure></div></section>`;
-  const oc = (k, t, d, fig, st) =>
-    `<article class="tv-card${K === k ? ' on' : ''}"><div class="tv-ill" aria-hidden="true">${fig}</div><div class="tv-cb"><h3>${t}</h3><p>${d}</p><div class="tv-st st-${st[0]}">${st[0] === 'ok' ? IC.okc : st[0] === 'mu' ? IC.info : IC.warn}<span><b>${tvSt(st)}</b><small>${st[1] === '—' ? TVHINT[k] : st[3]}</small></span></div>${n ? `<button class="btn ${K === k ? 'primary' : 'secondary'}" data-a="toolv" data-k="${k}" aria-controls="tdetail">${K === k ? 'เปิดอยู่ด้านบน' : 'เปิด'}</button>` : ''}</div></article>`;
-  return `${shead('งานโฟลเดอร์และรูป', 'หลังเติมใบเช็คแต่ละวัน ทำ 4 ขั้นนี้ตามลำดับ กดที่ขั้นเพื่อดูวิธีทำและภาพตัวอย่าง • ใช้ใบเช็คที่เติมแล้ว ไม่ต้องใส่ Playlist ทุกเครื่องมือให้ดูรายการก่อน แล้วค่อยกดยืนยัน')}
- ${FSA ? '' : alertHTML('wr', 'ใช้ได้ใน Chrome / Edge บนคอมพิวเตอร์', '<p>เครื่องมือในหน้านี้ต้องเปิดโฟลเดอร์ในเครื่อง ซึ่งเบราว์เซอร์นี้ทำไม่ได้</p>')}${steps}${K !== 'src' && qb ? `<div class="tv-qb"><span>มีใบเช็คชุดอื่นให้เลือก</span>${qb}</div>` : ''}${pnl}
- <h2 class="tv-h2">เครื่องมืออื่น<small>ต้นเดือน และตรวจเป็นครั้งคราว</small></h2><div class="tv-grid" data-tour="tother">${oc('blank', 'ใบเปล่าเดือนใหม่', 'ล้างรายชื่อหนังและวันที่ เก็บหัวตาราง จอ และสูตรไว้', tvMini('blank'), S.blank)}${oc('sdb', 'จอใหม่ / ฐานข้อมูลจอ', 'มีจอใหม่ใส่ลงใบเช็คของคนที่ดูแล • ดูว่าใบไหนขาดจอ', tvMini('db'), S.sdq)}${oc('clr', 'สีใบเช็ค', 'เปลี่ยนสีแถบของใบเช็คทุกไฟล์ในชุดนี้ เป็นชุดเดียวกัน', tvClrMini(), clrSt())}${oc('cmp', 'ตรวจโฟลเดอร์เทียบจอ', 'เทียบจอในใบเช็คกับโฟลเดอร์เทียบจอ ว่าอยู่ถูกแพคไหม', tvMini('cmp'), S.cmp)}</div>
- <p class="hint tsafe">ไม่ลบ ไม่ย้ายรูปหรือโฟลเดอร์ที่มีอยู่ • บันทึกทับใบเช็คเมื่อไหร่ เก็บไฟล์เดิมไว้ในโฟลเดอร์สำรองเสมอ • กลับไปเติมใบเช็ค กด “เติมใบเช็ครูป” ด้านบน งานที่ค้างไว้ไม่หาย</p>`;
+ <figure class="tv-fig${FST ? ' b5pfig' : ''}"><figcaption class="tv-cap">${FST ? IC.eye + { src: 'ใบเช็คที่ระบบอ่าน', pic: 'ตัวอย่างโครงสร้างโฟลเดอร์', shot: 'ตัวอย่างวันที่ที่จะใส่', ph: 'ตัวอย่างหน้ามือถือ' }[K] : 'จะได้แบบนี้'}<small>${M.real ? M.real.src : 'ภาพตัวอย่าง'}</small></figcaption>${M.real ? `<p class="tv-cap2"><span>${M.real.cap}</span>${M.real.n > 1 ? `<button class="linkb" data-a="${M.real.ph ? 'phnext' : 'tvnext'}">${M.real.ph ? 'คนถัดไป' : 'จอถัดไป'}</button>` : ''}</p>` : ''}<div class="tv-box">${M.real ? M.real.html : M.fig}</div>${M.real ? (K === 'shot' ? TVLG.shotR : M.real.zip ? TVLG.zip : M.lg || '') : M.lg || ''}${!M.real && M.ex ? `<p class="tv-note">${M.ex}</p>` : ''}${FST ? `<p class="b5pnote">${IC.info}<span>${{ src: 'ใช้ใบเช็คที่เติมแล้ว ไม่ต้องใส่ Playlist ทุกขั้นในหน้านี้อ่านใบเช็คชุดนี้', pic: 'รูปจะเก็บแยกตามแพค → รอบ → จอ → หนัง ช่างภาพวางรูปลงโฟลเดอร์ของหนังเรื่องนั้นได้เลย', shot: 'ใส่เฉพาะช่องที่ยังว่าง เป็นพื้นดำ ตัวเลขขาว ช่องที่มีเลขแล้วไม่เปลี่ยนเลข', ph: 'คนถ่ายรูปแต่ละคนเห็นเฉพาะใบเช็คของตัวเอง หัวหน้าเห็นทุกคน' }[K]}</span></p><details class="b5pdl"><summary>${IC.tvChv}ความหมายของแต่ละชั้น</summary><dl class="tv-dl">${M.dl.map(([x, y]) => `<dt>${x}</dt><dd>${y}</dd>`).join('')}</dl></details>` : `<dl class="tv-dl">${M.dl.map(([x, y]) => `<dt>${x}</dt><dd>${y}</dd>`).join('')}</dl>`}</figure></div></section>`;
+  const fsa = FSA
+      ? ''
+      : alertHTML(
+          'wr',
+          'ใช้ได้ใน Chrome / Edge บนคอมพิวเตอร์',
+          '<p>เครื่องมือในหน้านี้ต้องเปิดโฟลเดอร์ในเครื่อง ซึ่งเบราว์เซอร์นี้ทำไม่ได้</p>',
+        ),
+    safe = `<p class="hint tsafe">ไม่ลบ ไม่ย้ายรูปหรือโฟลเดอร์ที่มีอยู่ • บันทึกทับใบเช็คเมื่อไหร่ เก็บไฟล์เดิมไว้ในโฟลเดอร์สำรองเสมอ • กลับไปเติมใบเช็ค กด “เติมใบเช็ค” ด้านบน งานที่ค้างไว้ไม่หาย</p>`;
+  if (isT) {
+    const TK = [
+        ['blank', 'ใบเปล่าเดือนใหม่', IC.fillI, S.blank],
+        ['sdb', 'จอใหม่ / ฐานข้อมูลจอ', IC.clip, S.sdq],
+        ['clr', 'สีใบเช็ค', IC.pal, clrSt()],
+        ['cmp', 'ตรวจโฟลเดอร์เทียบจอ', IC.cmpi, S.cmp],
+      ],
+      btns = srcB.slice(srcB.indexOf('<div class="tsb">')),
+      bar = `<section class="b5tsrc tsrc" aria-labelledby="b5tsh"><h2 id="b5tsh">${IC.layers}ใบเช็คที่ใช้${n ? `<small>${s1[1]}${ok1 ? ' • ' + s1[3] : ''}</small>` : ''}</h2>${
+        n
+          ? `<p class="hint"><b>${src}</b></p><details class="b5tsd"><summary>${IC.tvChv}ดูรายชื่อไฟล์ (${n})</summary><ul class="tsl">${TC.slice(
+              0,
+              40,
+            )
+              .map(f => `<li title="${esc(f.name)}">${esc(f.name)}</li>`)
+              .join('')}${n > 40 ? `<li>… และอีก ${n - 40} ไฟล์</li>` : ''}</ul></details>${btns}`
+          : srcB
+      }</section>`;
+    return `<div class="b5fp b5tp"><div class="b5head"><div><h1>${IC.wrench}เครื่องมือ</h1><p>ใช้ต้นเดือน และตรวจเป็นครั้งคราว • ทุกเครื่องมือให้ดูรายการก่อน แล้วค่อยกดยืนยัน</p></div></div>${fsa}
+ <div class="b5tk" data-tour="tother" role="group" aria-label="เลือกเครื่องมือ">${TK.map(([k, t, ic, st]) => `<button class="b5tkb${TOOLV === k ? ' on' : ''}" data-a="toolv" data-k="${k}"${TOOLV === k ? ' aria-current="page"' : ''}><span class="b5tki" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${tvSt(st).split(' — ')[0]}</small></span></button>`).join('')}</div>
+ ${bar}${mqSlot(n ? hint : ['catchck', 'ต่อไป: เลือกใบเช็คที่ใช้ก่อน แล้วเครื่องมือจะขึ้นตรงนี้'])}${n ? pnl : ''}${safe}</div>`;
+  }
+  return `<div class="b5fp"><div class="b5head"><div><h1>${IC.folder}งานโฟลเดอร์และรูป</h1><p>หลังเติมใบเช็คแต่ละวัน ทำ 4 ขั้นนี้ตามลำดับ • ใช้ใบเช็คที่เติมแล้ว ไม่ต้องใส่ Playlist • ทุกขั้นให้ดูรายการก่อน แล้วค่อยกดยืนยัน</p></div></div>${fsa}
+ ${steps}${K !== 'src' && qb ? `<div class="tv-qb"><span>มีใบเช็คชุดอื่นให้เลือก</span>${qb}</div>` : ''}${mqSlot(hint)}${pnl}${safe}</div>`;
 }
 /* ===== น้องโฟกัส (3.14): ผู้ช่วยตัวการ์ตูน (ออกแบบใหม่สำหรับระบบนี้) — โผล่มุมขวาล่างตอนรับไฟล์ ตอนเสร็จ และตอนมีเรื่องต้องดู แล้วหายเอง
    อยู่ในกล่องรอระหว่างทำงาน และในกล่องลากไฟล์ตอนยังว่าง • ปิด / เปิดได้ที่ปุ่มหน้ายิ้มมุมขวาบน (ps_mascot) • เครื่องที่ตั้งค่าลดการเคลื่อนไหว ตัวการ์ตูนไม่ขยับ ===== */
@@ -16186,7 +16341,12 @@ const mqStrip = () => {
   const an = Date.now() - S.t < MQAN;
   return `<div class="b5asb b5as-${S.pose}"><span class="mq b5asm" aria-hidden="true">${mqPic(S.pose, !an)}</span><p>${esc(S.text)}</p><button type="button" class="b5asx" data-a="mqx" aria-label="ปิดข้อความของน้องโฟกัส">ปิด</button></div>`;
 };
-const mqSlot = () => `<div class="b5as" id="mqslot" role="status" aria-live="polite">${mqStrip()}</div>`;
+const mqHint = h =>
+  h && mqOn()
+    ? `<div class="b5asb b5as-hint"><span class="mq b5asm" aria-hidden="true">${mqPic(h[0], 1)}</span><p>${esc(mqKrub(h[1]))}</p></div>`
+    : ''; /* 5.6.2: ขั้นต่อไป [ท่า, ข้อความ] */
+const mqSlot = h =>
+  `<div class="b5as" id="mqslot" role="status" aria-live="polite">${mqStrip() || mqHint(h)}</div>`;
 function mqShow(pose, text) {
   text = mqKrub(text);
   clearTimeout(MQT);
@@ -16206,6 +16366,12 @@ function mqShow(pose, text) {
       if (g && MQS && MQS.pose === pose) g.innerHTML = mqPic(pose, 1);
     }, MQAN);
 }
+IC.eye =
+  '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; /* 5.6.2 */
+IC.cog =
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.4"/></svg>'; /* 5.6.2 */
+IC.wrench =
+  '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>'; /* 5.6.2 */
 IC.smile =
   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.6 14c.9 1.3 2 2 3.4 2s2.5-.7 3.4-2M9.5 10h.01M14.5 10h.01"/></svg>'; /* 5.6.1 */
 IC.bot =
@@ -17700,7 +17866,7 @@ const vHelp =
 <li><b>ดู Playlist ทีละจอ (ดูอย่างเดียว)</b><span>กด “ดูทีละจอ” ในแผง Playlist เพื่อดูหนังของแต่ละจอ เลือกแพคด้านบนหรือค้นรหัสจอได้ • ระบบเติมตาม Playlist ที่ใส่เสมอ ถ้า Playlist ผิด ให้แก้ที่ไฟล์แล้วใส่ใหม่</span></li>
 <li><b>2 ใส่ใบเช็ครูป แล้วกดเติม</b><span>ลากใบเช็คของวันก่อนหน้าลงแผง “ใบเช็ครูป” ดูว่าแต่ละไฟล์ขึ้น “พร้อมเติม” วันที่ทำงานและรอบถูกต้อง แล้วกด “เติมใบเช็ค” • การตั้งค่าอยู่ที่ “ตั้งค่าอื่น” ปกติไม่ต้องเปลี่ยน</span></li>
 <li><b>3 ดูผล แล้วบันทึก</b><span>ดู “ต้องตรวจ” (ระบบใส่ให้แล้ว แค่ดูว่าถูกไหม จัดกลุ่มตามหนัง) แล้วกด “บันทึกทับไฟล์เดิม” หรือ “ดาวน์โหลด (.zip)” • ใบเช็คที่ได้คือไฟล์ตั้งต้นของวันถัดไป</span></li></ol>
-<h3>หน้าตาและผู้ช่วย</h3><ul class="hr2"><li>PHOTO CHECK STUDIO: แท็บด้านบนสลับ “เติมใบเช็ครูป” / “งานโฟลเดอร์และรูป” / “วิธีใช้” • เมนูด้านซ้ายคือขั้นของส่วนนั้น • “หน้าหลัก” สรุปงานของวันนี้และพาไปสิ่งที่ควรทำต่อ (ลากไฟล์ Playlist และใบเช็คมาวางที่หน้าหลักได้ ระบบแยกให้เอง)</li><li>โหมดมืดเป็นค่าเริ่มต้น สลับเป็นโหมดสว่างได้ที่ปุ่มมุมขวาบน (ระบบจำไว้ในเครื่อง)</li><li>“น้องโฟกัส” ผู้ช่วยตัวการ์ตูน บอกผลเป็นแถบในหน้า (ใต้เส้นทาง 4 ขั้น / ในแผงของเครื่องมือ) ตอนรับไฟล์ ตอนทำงานเสร็จ และตอนมีเรื่องต้องดู ไม่ลอยบังหน้า — แถบอยู่จนกว่าจะกด “ปิด” มีข้อความใหม่ หรือเปลี่ยนหน้า • ท่าดีใจ (เติมเสร็จ / บันทึกแล้ว) ขยับราว 4 วินาทีแล้วหยุด • อยู่ในกล่องรอระหว่างทำงาน • ปิด / เปิดได้ที่ปุ่มหน้ายิ้มมุมขวาบน • เครื่องที่ตั้งค่าลดการเคลื่อนไหวไว้ ตัวการ์ตูนจะไม่ขยับ</li></ul>
+<h3>หน้าตาและผู้ช่วย</h3><ul class="hr2"><li>PHOTO CHECK STUDIO: แท็บด้านบน “เติมใบเช็ค” / “โฟลเดอร์และรูป” / “เครื่องมือ” • แต่ละหน้ามีเส้นทางขั้นตอนแบบวงกลมด้านบน บอกว่าทำถึงไหน กดที่ขั้นเพื่อไปขั้นนั้น • หน้าเติมใบเช็ค ลากไฟล์ Playlist และใบเช็คมาวางได้ ระบบแยกให้เอง • ทัวร์แนะนำ และ “ระบบทำงานอย่างไร” อยู่ในปุ่ม “ช่วยเหลือ” มุมขวาบน</li><li>โหมดมืดเป็นค่าเริ่มต้น สลับเป็นโหมดสว่างได้ที่ปุ่มมุมขวาบน (ระบบจำไว้ในเครื่อง)</li><li>“น้องโฟกัส” ผู้ช่วยตัวการ์ตูน บอกผลเป็นแถบในหน้า (ใต้เส้นทาง 4 ขั้น / ในแผงของเครื่องมือ) ตอนรับไฟล์ ตอนทำงานเสร็จ และตอนมีเรื่องต้องดู ไม่ลอยบังหน้า — แถบอยู่จนกว่าจะกด “ปิด” มีข้อความใหม่ หรือเปลี่ยนหน้า • ท่าดีใจ (เติมเสร็จ / บันทึกแล้ว) ขยับราว 4 วินาทีแล้วหยุด • อยู่ในกล่องรอระหว่างทำงาน • ปิด / เปิดได้ที่ปุ่มหน้ายิ้มมุมขวาบน • เครื่องที่ตั้งค่าลดการเคลื่อนไหวไว้ ตัวการ์ตูนจะไม่ขยับ</li></ul>
 <h3>งานโฟลเดอร์และรูป (หน้าแยก, Chrome / Edge)</h3><ul class="hr2"><li>กดปุ่ม “งานโฟลเดอร์และรูป” ด้านบน (กลับมาเติมใบเช็ค กด “เติมใบเช็ครูป” งานที่ค้างไว้ไม่หาย) • แถบ 3 ขั้นด้านบน (5.5.82): ใบเช็คที่ใช้ → สร้างโฟลเดอร์แยกรูป → ใส่วันที่ถ่าย กดที่ขั้นเพื่อเปิดแผงวิธีทำ ปุ่มของเครื่องมือ และภาพตัวอย่าง • ขั้น “ใบเช็คที่ใช้” คือชุดที่ทุกเครื่องมือในหน้านี้อ่าน: ถ้าเพิ่งเติม ระบบใช้ใบที่เพิ่งเติมให้เลย ถ้ายังไม่เติม ใช้ใบในขั้นที่ 3 หรือกด “เปิดใบเช็คทั้งโฟลเดอร์” / ลากไฟล์มาวาง ไม่ต้องใส่ Playlist • เครื่องมือต้นเดือนและเครื่องมือที่ใช้เป็นครั้งคราวเป็นการ์ดด้านล่าง บอกสถานะ (เหลือง = รอทำ เขียว = เรียบร้อย แดง = ต้องแก้) กด “เปิด” แล้วเครื่องมือขึ้นในแผงด้านบน</li><li>สร้างโฟลเดอร์แยกรูป (4.2 แบบ Gallary • 5.5 ดาวน์โหลดเป็น .zip ได้): <b>ดาวน์โหลดโครงโฟลเดอร์ (.zip)</b> ไม่ต้องเลือกโฟลเดอร์ ชื่อจอจากใบเช็คของแต่ละคน แล้วคัดลอกโฟลเดอร์ Pic @ ไปวางในโฟลเดอร์ Gallary • หรือเลือกโฟลเดอร์แยกรูปครั้งแรกครั้งเดียว ระบบสร้างโฟลเดอร์ที่ยังไม่มีของรอบปัจจุบัน — แพค (Pic @ …) → รอบ (เช่น 10 Oct 2026 16-31) → จอ (ชื่อตามรอบก่อน จอที่ยังไม่มีโฟลเดอร์ตั้งชื่อจากใบเช็ค) → #Fast Ads, #Module ขาว / ดำ / สี • รอบที่เริ่มแบบเดิมไว้แล้ว (จอ → 10 OCT 26 → 16-31) สร้างต่อแบบเดิมจนจบรอบ และหนังทุกเรื่องของรอบนั้นตามใบเช็ค (รอบ 16–สิ้นเดือน = หนังใต้แถบ 16 ขึ้นไป) • ตั้งแต่วันที่ 16 เลือกได้ว่าจะสร้างรอบนี้ / รอบ 1–15 (จอที่ยังไม่ได้สร้างรอบแรก) / ทั้ง 2 รอบ • ช่อง “หนังที่ขึ้นจอถึงวันที่” = ทุกเรื่องในรอบ (ค่าปกติ) หรือเลือกวันที่ เพื่อสร้างเฉพาะหนังที่ขึ้นจอ (อยู่ใต้แถบวันที่) ไม่เกินวันนั้น • จับคู่จอจากรหัส DGT / ID, เลขจอ BKJ / METRO หรือชื่อจอ • ไม่ลบ ไม่ย้าย ไม่เปลี่ยนชื่อ และไม่แตะจอปิดถาวร</li><li>ใส่วันที่ถ่าย: ใส่วันที่ถ่ายจากไฟล์รูปลงช่องหลังชื่อหนังที่ยังว่าง ช่องที่มีเลขแล้วไม่แตะ และบอกเรื่องที่น่าจะลืมหรือใส่ผิด ดูรายการก่อนกดใส่ แล้วดาวน์โหลด หรือบันทึกทับในโฟลเดอร์ใบเช็ค (ไฟล์เดิมเก็บไว้ใน สำรองก่อนใส่วันที่ถ่าย) • ง่ายที่สุด: “เปิดใบเช็คทั้งโฟลเดอร์” เลือกโฟลเดอร์ใบเช็คจริงก่อน ระบบบันทึกกลับโฟลเดอร์เดิม</li><li>ตรวจโฟลเดอร์เทียบจอ: กด “เลือกโฟลเดอร์เทียบจอแล้วตรวจ” ระบบหาโฟลเดอร์รอบ (เช่น 10 Oct 16-31) แล้วเทียบว่าจอในชีต 40 BLUE / 40 RED / 80 BLUE / 80 RED / CITY / Spare ของใบเช็ค อยู่ในโฟลเดอร์แพคเดียวกันไหม จอไหนไม่มีโฟลเดอร์ จอไหนมีโฟลเดอร์หลายแพค และชื่อจอในโฟลเดอร์รวม Plan B TV 240 ตรงกับชื่อในโฟลเดอร์แพคไหม • ผลแยกเป็น “ต้องแก้ในใบเช็ค” / “ต้องแก้ในโฟลเดอร์” / “ให้ตรวจเอง” แต่ละจอบอกสิ่งที่ต้องทำ (ใช้ Playlist วันนี้ที่ใส่ไว้ตัดสินว่าฝั่งไหนผิด) • ยังไม่มีโฟลเดอร์รอบใหม่ ระบบตรวจรอบล่าสุดแทน • อ่านอย่างเดียว ไม่ย้าย ไม่สร้าง ไม่เปลี่ยนชื่อ</li><li>ใบเปล่าเดือนใหม่ (4.8): ขึ้นเดือนใหม่ เลือกใบเช็คเดือนล่าสุดของทุกคน (เช่น เปิดทั้งโฟลเดอร์ 10 OCT 26 / 16-30) แล้วกด “ทำใบเปล่าจากใบเช็ค” ระบบทำสำเนาใหม่ทุกไฟล์ (ชื่อเดิม) ล้างตั้งแต่แถบวันที่แถวแรกลงไปในทุกชีตจอ — รายชื่อหนัง แถบวันที่ “ออกวันที่” วันที่ถ่าย และสีพื้น — เก็บหัวตาราง จอ รหัส Format สถานที่ และสูตรไว้ แบบเดียวกับใบเปล่าที่ทำเอง จากนั้น “บันทึกลงโฟลเดอร์ใหม่” (เลือกโฟลเดอร์ว่างของเดือนใหม่ ระบบไม่ยอมบันทึกลงโฟลเดอร์ใบเช็คเดิม) หรือดาวน์โหลด .zip • ไฟล์เดิมไม่ถูกแก้</li><li>จอใหม่ / ฐานข้อมูลจอ (4.8): ใส่ไฟล์ฐานข้อมูลจอ (ชีต Data Base ที่มี Code และ รายชื่อคนรับผิดชอบ) ครั้งเดียว ระบบจำไว้ในเครื่อง แล้วเทียบกับใบเช็คในขั้น “ใบเช็คที่ใช้” ว่าใบของใครขาดจอ (จอนั้นจะไม่ถูกเติม) หรือมีจอที่ฐานข้อมูลบอกว่าเป็นของคนอื่น • จับคู่จากชื่อไฟล์ (คุณปัน.xlsm = ปัน) ตรวจจอ DGT / ID / Bangkok Jams / Metro LED • ตอนเติมใบเช็ค ขั้นที่ 3 ขึ้นเตือนเรื่องเดียวกัน และในรายงานมีบรรทัด “ฐานข้อมูลจอ” • ดูอย่างเดียว ไม่แก้ใบเช็ค</li><li>หน้าแบบเดิม (3.12.3) ยังเปิดได้ชั่วคราวจากลิงก์ “เปิดหน้าเดิม (3.12.3)” ท้ายหน้า (เปิดจากลิงก์ระบบ)</li></ul>
 <h3>ระบบจัดให้อย่างไร</h3><ul class="hr2">
 <li>วันที่ 1 ลงหนังที่ออนอยู่ทั้งหมด หนัง # ขึ้นก่อน (ไฮไลต์เหลือง) แล้วเรียง A–Z</li>
@@ -17922,8 +18088,8 @@ const TOURS = {
     },
     {
       t: 'tsteps',
-      h: 'งานประจำวัน 3 ขั้น',
-      p: 'ใบเช็คที่ใช้ → สร้างโฟลเดอร์แยกรูป → ใส่วันที่ถ่าย ทำตามลำดับ วงสีเขียว = ทำแล้ว กดที่ขั้นเพื่อเปิดวิธีทำ',
+      h: 'งานประจำวัน 4 ขั้น',
+      p: 'ใบเช็คที่ใช้ → สร้างโฟลเดอร์แยกรูป → ใส่วันที่ถ่าย → ส่งเข้าหน้ามือถือ ทำตามลำดับ วงมีเครื่องหมายถูก = ทำแล้ว กดที่ขั้นเพื่อเปิดวิธีทำ • ใต้เส้นทาง น้องโฟกัสบอกว่าต้องทำอะไรต่อ',
     },
     {
       t: 'tsrc',
@@ -17957,8 +18123,8 @@ const TOURS = {
     },
     {
       t: 'tother',
-      h: 'เครื่องมืออื่น',
-      p: 'ใช้ต้นเดือน หรือเป็นครั้งคราว การ์ดบอกสถานะ กด “เปิด” แล้วเครื่องมือขึ้นในแผงด้านบน',
+      h: 'เลือกเครื่องมือ',
+      p: 'ใช้ต้นเดือน หรือเป็นครั้งคราว แต่ละปุ่มบอกสถานะ กดแล้วเครื่องมือนั้นขึ้นในแผงด้านล่าง',
     },
   ],
 };
@@ -18165,12 +18331,12 @@ function view() {
     tbs = tb ? [tb.scrollTop, tb.scrollLeft] : null;
   $('#hnav').innerHTML = vNav();
   $('#sect').innerHTML = vSect();
-  $('#side').innerHTML = tab === 'tools' ? vSide() : '';
+  $('#side').innerHTML = '';
   {
     const sh = $('.shell');
-    if (sh) sh.classList.toggle('b5w', tab !== 'tools');
+    if (sh) sh.classList.add('b5w');
   }
-  $('#steps').innerHTML = vSteps();
+  /* 5.6.2: หน้าโฟลเดอร์และรูป / เครื่องมือ ก็ไม่มีเมนูซ้าย */ $('#steps').innerHTML = vSteps();
   $('#steps').style.display = tab === 'tools' ? 'none' : '';
   $('#ver').textContent = VERTXT;
   {
@@ -18714,8 +18880,8 @@ const vPh = () => {
     return `<div class="mrtc"><b>วางลิงก์หน้ามือถือ (ครั้งแรกครั้งเดียว)</b><small>ในชีต “หน้ามือถือคนถ่ายรูป” กดเมนู หน้ามือถือ → ลิงก์หน้ามือถือ แล้วคัดลอกลิงก์แรกมาวาง</small><label class="fld"><input id="phurl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/…/exec" value="${esc(u)}" aria-label="ลิงก์หน้ามือถือคนถ่ายรูป"></label><div class="mrtb"><button class="btn primary" data-a="phsave">บันทึกลิงก์</button>${u ? '<button class="btn secondary" data-a="phset">ยกเลิก</button>' : ''}</div></div>`;
   const ok = m && !m.err;
   return `${!D && !ok ? alertHTML('wr', 'ยังไม่ได้ใส่วันที่ถ่ายของใบเช็คชุดนี้', '<p>ส่งได้เลย แต่ถ้ามีรูปใหม่ ใส่วันที่ถ่ายในขั้นที่ 3 ก่อน คนถ่ายรูปจะได้เห็นว่าเรื่องไหนถ่ายได้แล้ว</p>') : ''}${ok ? alertHTML('ok', `ส่งแล้ว ${new Date(m.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} — ${m.people} คน ${m.screens} จอ`, `<p>คนถ่ายรูปเปิดลิงก์เดิมเห็นข้อมูลใหม่ทันที${m.noMail.length ? ` • ยังไม่มีอีเมลคนถ่ายรูปของ ${esc(m.noMail.join(', '))} — ใส่ในแท็บ ผู้ใช้และสิทธิ์` : ''}${m.skipped.length ? ` • ไม่ได้ส่ง ${esc(m.skipped.join(', '))} (ไม่ใช่ใบที่คุณเป็นคนคัดรูป)` : ''}</p>`) : m && m.err ? alertHTML('er', 'ส่งไม่สำเร็จ', `<p>${esc(m.err)}</p>`) : ''}
- <div class="picb"><button class="btn ${ok ? 'secondary' : 'primary'}" data-a="phsend" ${busy ? 'disabled' : ''}>${busy ? (PHW.stage === 'open' ? 'กำลังเปิดหน้ามือถือ…' : 'กำลังส่ง…') : ok ? 'ส่งอีกครั้ง' : `ส่งเข้าหน้ามือถือ (${fs.length} ไฟล์)`}</button><button class="linkb" data-a="phset">เปลี่ยนลิงก์หน้ามือถือ</button></div>
- ${phPlTxt()}<p class="hint">ส่งเฉพาะรายชื่อหนังต่อจอ (ถ่ายแล้ว / ยังไม่ถ่าย / วันที่หนังออก) และ Playlist ของจอ ไม่ส่งไฟล์ใบเช็ค • หน้าต่างเล็กเปิดขึ้นแล้วปิดเอง</p>`;
+ <div class="b5pgo"><span class="b5bigw"><button class="btn ${ok ? 'secondary' : 'primary'} b5bigb" data-a="phsend" ${busy ? 'disabled' : ''}>${IC.up}${busy ? (PHW.stage === 'open' ? 'กำลังเปิดหน้ามือถือ…' : 'กำลังส่ง…') : ok ? 'ส่งอีกครั้ง' : `ส่งเข้าหน้ามือถือ (${fs.length} ไฟล์)`}</button></span><p class="b5pgn">ส่งเฉพาะรายชื่อหนังต่อจอ (ถ่ายแล้ว / ยังไม่ถ่าย / วันที่หนังออก) และ Playlist ของจอ ไม่ส่งไฟล์ใบเช็ค • หน้าต่างเล็กเปิดขึ้นแล้วปิดเอง</p><button class="linkb" data-a="phset">เปลี่ยนลิงก์หน้ามือถือ</button></div>
+ ${phPlTxt()}`;
 };
 /* 5.5.94: บอกว่าส่ง Playlist ของจอไปด้วยไหม (หน้ามือถือใช้ทำปุ่ม “ดู Playlist ของจอนี้”) */
 const phPlTxt = () => {
@@ -19276,6 +19442,8 @@ document.addEventListener(
   e => {
     if (e.target.matches && e.target.matches('details.files')) FLOPEN = e.target.open;
     if (e.target.matches && e.target.matches('details.tv-faq')) TVFAQ = e.target.open;
+    if (e.target.matches && e.target.matches('details.tv-howd')) TVHOW = e.target.open;
+    if (e.target.matches && e.target.matches('details.b5opt')) PICOPT = e.target.open;
   },
   true,
 );
@@ -22005,7 +22173,10 @@ const ACT = {
     }
     /* 5.5.92 */ setTimeout(() => {
       const d = $('#tdetail');
-      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (d) {
+        const r = d.getBoundingClientRect().top;
+        if (r < 0 || r > innerHeight * 0.7) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }, 60);
   },
   mqx: () => {
