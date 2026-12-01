@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="th"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><title>PHOTO CHECK STUDIO — ระบบเติมใบเช็ครูป</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%236D4AFF%22/%3E%3Cstop offset=%221%22 stop-color=%22%232563EB%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23g)%22/%3E%3Cg transform=%22translate(6.4 6.4) scale(2.133)%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.3%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%227%22 width=%2218%22 height=%2213%22 rx=%223.5%22/%3E%3Cpath d=%22M8 7l2-3h4l2 3%22/%3E%3Cpath d=%22M9.2 13.6l2 2 3.8-4%22/%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="https://playlist-system.github.io/playlist_system/icons/studio-180.png"><!-- 5.5.42: ไอคอนแท็บ (เดิมเป็นรูปลูกโลก) --><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>try{var t=localStorage.getItem('ps_theme');document.documentElement.dataset.theme=t||'dark'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Bai+Jamjuree:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+<script>try{var t=localStorage.getItem('ps_theme');document.documentElement.dataset.theme=t||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Bai+Jamjuree:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet"><style>
 /* ===== ธีม: สว่าง / มืด — สีหลักมาจากใบเช็ครูป (แถบน้ำเงิน 002060, แถบเขียว 375623, ไฮไลต์เหลือง) ===== */
 :root{--f-ui:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;--f-hd:"Prompt","IBM Plex Sans Thai","Leelawadee UI",Tahoma,sans-serif;
  --r-s:8px;--r-m:12px;--r-l:18px;
@@ -1472,6 +1472,156 @@ h1,h2,h3{font-family:var(--f-ui);letter-spacing:0}
 .b5off{margin-top:14px}
 .b5off summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--tx2)}
 @media (max-width:860px){.b5pv{grid-template-columns:minmax(0,1fr)}.b5list{max-height:360px}}
+/* ===== 5.6 แนวหน้าจอ HUD: น้ำเงิน ฟ้า ขาว — เส้นบาง มุมเหลี่ยม วงแหวนบอกขั้นตอน ===== */
+:root{--f-ui:"Bai Jamjuree","IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;--f-hd:"Chakra Petch","Bai Jamjuree","Noto Sans Thai",Tahoma,sans-serif;--r-s:3px;--r-m:4px;--r-l:6px;
+ color-scheme:light;--bg:#F6FAFE;--sf:#FFFFFF;--sf2:#F4F9FE;--sf3:#E6F1FC;--ln:#C9DDF1;--ln2:#97C2EA;--tx:#0A1A3A;--tx2:#3A5276;--mu:#43597C;--acd:#0B2559;--focus:#2E9BEA;
+ --b5p:#0B2559;--b5pt:#FFFFFF;--b5ph:#173A7E;--cy:#2E9BEA;--cy2:#8CD3FF;--cyg:rgba(46,155,234,.26);--hudln:rgba(46,155,234,.07);--glowP:0 6px 18px -8px rgba(11,37,89,.55);
+ --acsoft:#E2F3FF;--nsoft:#EAF5FF;--nln:#A9D2F2;--b5hl:#FFF2A8;--b5hlt:#061A33}
+[data-theme=dark]{color-scheme:dark;--bg:#020B18;--sf:rgba(7,26,52,.80);--sf2:#0A2242;--sf3:#0D2C52;--ln:rgba(70,190,255,.28);--ln2:rgba(70,190,255,.48);--tx:#E6F6FF;--tx2:#93BCDC;--mu:#93BCDC;--acd:#5FD4FF;--focus:#5FD4FF;
+ --b5p:#32C8FF;--b5pt:#021022;--b5ph:#62D8FF;--cy:#3FD0FF;--cy2:#9BE6FF;--cyg:rgba(63,208,255,.40);--hudln:rgba(70,200,255,.05);--glowP:0 0 22px -4px rgba(50,200,255,.65);
+ --acsoft:rgba(50,200,255,.12);--nsoft:rgba(50,200,255,.08);--nln:rgba(70,190,255,.35);--b5hl:#4A3F0C;--b5hlt:#FFF0A0}
+body{background-color:var(--bg)!important;background-image:radial-gradient(1200px 460px at 50% -180px,rgba(31,168,230,.14),transparent 72%),linear-gradient(180deg,#FFFFFF 0,var(--bg) 420px)!important;background-size:auto!important;background-attachment:fixed!important}
+[data-theme=dark] body{background-image:radial-gradient(1200px 520px at 50% -180px,rgba(30,120,210,.38),transparent 72%)!important;background-size:auto!important}
+h1,h2,h3,.b5nav button,.b5hb,.btn,.b5rt b,.b5n,.b5chip,.b5lb,.b5sv{font-family:var(--f-hd)}
+/* แถบบน: เส้นฟ้าเรืองใต้แถบ */
+.hdr,[data-theme=dark] .hdr{position:relative;background:var(--sf);border-bottom:1px solid var(--ln)}
+[data-theme=dark] .hdr{background:rgba(2,11,24,.88)}
+.hdr:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--cy) 18%,var(--cy) 82%,transparent);box-shadow:0 0 10px var(--cyg)}
+.brand{border-radius:3px;padding:7px 14px 7px 10px;background:var(--b5p);box-shadow:inset 3px 0 0 var(--cy)}
+[data-theme=dark] .brand{background:transparent;color:var(--cy);border:1px solid var(--cy);box-shadow:0 0 14px -4px var(--cyg),inset 0 0 12px -6px var(--cyg)}
+.brand b{font-family:var(--f-hd);font-weight:700;letter-spacing:.14em}
+.b5nav button{font-weight:600;letter-spacing:.02em}
+.b5nav button.on{border-bottom-color:var(--cy);color:var(--tx)}
+[data-theme=dark] .b5nav button.on{text-shadow:0 0 12px var(--cyg)}
+.b5hb{border-radius:4px;border:1px solid var(--ln2);background:transparent}
+.b5hb:hover{border-color:var(--cy);box-shadow:0 0 0 3px var(--cyg)}
+/* หัวหน้า */
+.b5head h1,.b5rh h1{font-family:var(--f-hd);font-weight:700;letter-spacing:.01em}
+.b5head h1:before,.b5rh h1:before{content:"";display:inline-block;width:6px;height:.8em;margin-right:12px;background:var(--cy);box-shadow:0 0 12px var(--cyg);vertical-align:-.04em}
+.b5rh h1:before{display:none}
+/* แผง: มุมเหลี่ยม + ขีดมุมสีฟ้า */
+.b5pn,.b5chk{position:relative;border-radius:6px;border:1px solid var(--ln);background:var(--sf);box-shadow:0 1px 0 rgba(6,26,51,.03)}
+[data-theme=dark] .b5pn{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 40px -24px var(--cyg)}
+.b5pn:before{content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:6px;
+ background:linear-gradient(var(--cy),var(--cy)) left top/20px 2px no-repeat,linear-gradient(var(--cy),var(--cy)) left top/2px 20px no-repeat,
+ linear-gradient(var(--cy),var(--cy)) right top/20px 2px no-repeat,linear-gradient(var(--cy),var(--cy)) right top/2px 20px no-repeat,
+ linear-gradient(var(--cy),var(--cy)) left bottom/20px 2px no-repeat,linear-gradient(var(--cy),var(--cy)) left bottom/2px 20px no-repeat,
+ linear-gradient(var(--cy),var(--cy)) right bottom/20px 2px no-repeat,linear-gradient(var(--cy),var(--cy)) right bottom/2px 20px no-repeat}
+[data-theme=dark] .b5pn:before{filter:drop-shadow(0 0 4px var(--cy))}
+.b5chk{border:1px solid var(--wrln)}
+.b5pn>h2{font-family:var(--f-hd);font-weight:700;letter-spacing:.01em;padding-bottom:10px;border-bottom:1px dashed var(--ln)}
+.b5pn>h2:before{content:"";width:9px;height:9px;border:2px solid var(--cy);border-radius:50%;align-self:center;box-shadow:0 0 8px var(--cyg)}
+/* เส้นทาง: วงแหวน HUD */
+.b5rt li:before{height:2px;top:22px;background:repeating-linear-gradient(90deg,var(--ln2) 0 6px,transparent 6px 11px)}
+.b5rt li.done:before,.b5rt li.on:before{background:var(--cy);box-shadow:0 0 8px var(--cyg)}
+.b5no{width:46px;height:46px;border:2px solid var(--ln2);background:var(--sf);font-family:var(--f-hd);font-size:17px;box-shadow:inset 0 0 0 4px var(--sf),inset 0 0 0 5px var(--ln)}
+.b5rt li.done .b5no{background:var(--b5p);border-color:var(--cy);color:var(--b5pt);box-shadow:inset 0 0 0 4px var(--b5p),inset 0 0 0 5px var(--cy2),0 0 12px -2px var(--cyg)}
+.b5rt li.on .b5no{border-color:var(--cy);color:var(--tx);box-shadow:inset 0 0 0 4px var(--sf),inset 0 0 0 5px var(--cy),0 0 16px -2px var(--cyg)}
+.b5rt li.on .b5no:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px dashed var(--cy);opacity:.75;animation:hudspin 14s linear infinite}
+@keyframes hudspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.b5rt li.on .b5no:after{animation:none}}
+.b5here{border-radius:3px;background:transparent;color:var(--acd);border:1px solid var(--cy);font-family:var(--f-hd);letter-spacing:.04em}
+/* รายการแพค */
+.b5ln li:before{background:var(--ln)}
+.b5dot{box-shadow:0 0 0 3px var(--sf)}
+[data-theme=dark] .b5dot{box-shadow:0 0 0 3px #071a34,0 0 10px -1px var(--c)}
+.b5n{font-weight:600;color:var(--tx2)}
+.b5note{border-radius:4px}
+.b5note.in{background:var(--nsoft);border-color:var(--nln)}
+/* ปุ่ม */
+.btn{border-radius:4px}
+.btn.secondary,[data-theme=dark] .btn.secondary{border-radius:4px;border:1px solid var(--ln2);background:transparent}
+.btn.secondary:hover:not(:disabled){border-color:var(--cy);box-shadow:0 0 0 3px var(--cyg)}
+.btn.primary,[data-theme=dark] .btn.primary{border-radius:4px;background:linear-gradient(180deg,var(--b5ph),var(--b5p));box-shadow:var(--glowP),inset 0 0 0 1px rgba(127,216,255,.55)}
+.b5go,[data-theme=dark] .b5go{border-radius:0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);font-family:var(--f-hd);font-size:19px;letter-spacing:.04em;box-shadow:none;filter:drop-shadow(0 6px 14px rgba(10,61,145,.35))}
+[data-theme=dark] .b5go{filter:drop-shadow(0 0 14px rgba(50,200,255,.55))}
+.b5go:disabled{filter:none;opacity:.5}
+.b5lk{color:var(--acd);text-decoration-color:var(--cy)}
+/* กล่องลากไฟล์ */
+.drop,.b5emp{border-radius:4px!important;border:1.5px dashed var(--ln2)!important;background:var(--sf2)!important}
+.drop:hover{border-color:var(--cy)!important}
+/* ผลการเติม */
+.b5sv{border-radius:3px}
+.b5lb{border-radius:3px}
+.b5fl li{border-radius:4px}
+.b5chip{border-radius:4px}.b5chip.on{box-shadow:0 0 0 3px var(--cyg)}
+.b5sc.on{box-shadow:inset 3px 0 0 var(--cy)}
+.foot{font-family:var(--f-hd);letter-spacing:.02em}
+.b5pn .alert,.b5ck .ckl>div,.b5ck .ckl span,.b5pn .rnd i,.b5dwp,.b5dwb .rec{border-radius:4px}
+.b5ck .ckl>div{border-color:var(--ln)}
+/* วงแหวนแพค (หัวใจของแผง Playlist) */
+.b5gz{position:relative;width:min(220px,70%);aspect-ratio:1;margin:4px auto 14px}
+.b5gz svg{display:block;width:100%;height:100%;overflow:visible}
+.b5gt line{stroke:var(--ln2);stroke-width:1.2}
+.b5gi{fill:none;stroke:var(--ln);stroke-width:1;stroke-dasharray:2 4}
+.b5ga path{fill:none;stroke-width:14;stroke-linecap:butt}
+.b5ga path.off{stroke:var(--ln2)!important;stroke-width:10;stroke-dasharray:3 4;opacity:.8}
+[data-theme=dark] .b5ga path:not(.off){filter:drop-shadow(0 0 4px var(--cyg))}
+.b5gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.b5gc b{font:700 44px/1 var(--f-hd);color:var(--tx);letter-spacing:.02em}
+.b5gc b small{font-size:22px;color:var(--tx2);font-weight:600}
+.b5gc span{margin-top:4px;font:600 13px var(--f-hd);color:var(--tx2);letter-spacing:.08em}
+[data-theme=dark] .b5gc b{text-shadow:0 0 18px var(--cyg)}
+.b5pl .b5ln{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.b5pl .b5ln li{grid-template-columns:18px minmax(0,1fr) auto;gap:8px;min-height:36px;border-bottom:1px dashed var(--ln)}
+.b5pl .b5ln li:before{display:none}
+.b5pl .b5dot{width:12px;height:12px;margin:0;border-width:3px}
+.b5pl .b5ln b{font-size:15px}
+.b5hd{color:var(--acd)}
+[data-theme=dark] .b5hd{color:var(--cy);text-shadow:0 0 16px var(--cyg)}
+.b5go svg{width:20px;height:20px;margin-right:8px;vertical-align:-3px}
+@media (max-width:560px){.b5pl .b5ln{grid-template-columns:1fr}}
+/* 5.6.0: หน้าจัดการไฟล์ Playlist */
+.b5dg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.b5dc2{display:flex;flex-direction:column;gap:16px}.b5dc2>.b5pn+.b5pn{margin-top:0}
+.b5big{margin:2px 0 4px;font:700 34px/1.15 var(--f-hd);color:var(--tx)}
+.b5big.b5mut{font-size:26px;color:var(--tx2)}
+.b5dt2 .rnd{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:14px;color:var(--tx2)}
+.b5dt2 .rnd i{flex:none;padding:1px 8px;border-radius:4px;color:#fff;font:600 13px/1.6 var(--f-hd);font-style:normal}
+.b5col{flex-direction:column;align-items:stretch}.b5col .btn{justify-content:center;min-height:46px}
+.b5pl .b5ln li.odd .b5n,.b5pl .b5ln li.odd small{color:var(--wr);font-weight:600}
+.b5pl .b5ln b small{display:block;font:400 12.5px var(--f-ui);color:var(--tx2)}
+button.b5emp{width:100%;cursor:pointer;font:inherit;color:var(--tx2)}
+.b5oth{margin-top:16px}.b5go2{justify-content:flex-end;border-top:1px dashed var(--ln);padding-top:14px}
+.b5stl{margin:10px 0 0;gap:4px 8px}.b5stl .btn{min-height:44px}
+.b5g+.stack,.b5g~.b5days,.b5start~.stack{margin-top:16px}
+.b5g~.files{margin-top:16px}
+.b5pn .dmq{display:none}
+.files{border-radius:6px!important;border-color:var(--ln)!important;background:var(--sf)!important}
+@media (max-width:900px){.b5dg{grid-template-columns:minmax(0,1fr)}}
+/* 5.6.0 (UI Design Review): แท็บเล็ตใช้แถบบนแบบ 2 แถว • จุดกดสูงอย่างน้อย 44px • ป้ายแพคใช้สีประจำแพค */
+@media (min-width:761px) and (max-width:960px){
+ .hdr,[data-theme=dark] .hdr{flex-wrap:wrap;padding:8px 12px 0 20px;gap:0}
+ .hnav{display:contents}.b5hr{order:1;margin-left:auto}.b5dc{display:none}
+ .b5nav{order:2;flex:1 1 100%;margin:8px -12px 0 -20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ln);gap:0}
+ .b5nav button{min-height:50px;justify-content:center}}
+.b5lk,.b5kv>.b5lk{min-height:44px}
+.b5ck .linkb{display:inline-flex;align-items:center;min-height:44px}
+.foot a{display:inline-flex;align-items:center;min-height:44px}
+#flq{min-height:44px}
+.files button[data-a="flv"]{min-height:44px!important;height:auto!important}.files summary{min-height:44px}
+.b5sm{min-height:44px!important}
+@media (max-width:760px){.rhead .ib{width:44px;height:44px}}
+.b5ck .need:before{background:var(--c,var(--ok))}
+.b5ck .need.miss:before{background:transparent;border:1.5px dashed var(--c,var(--wr))}
+@media (max-width:760px){.b5ck .ckl .ib{width:44px;height:44px}}
+/* 5.6.0: หน้าเริ่มงาน (ยังไม่มีไฟล์) */
+.b5start{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:center;padding:32px 40px}
+.b5start .b5gz{width:220px;margin:0 auto;position:relative}
+.b5start .b5gz:after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px dashed var(--cy);opacity:.55;animation:hudspin 20s linear infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.b5start .b5gz:after{animation:none}}
+.b5stx h2{margin:0 0 8px;font:700 26px/1.3 var(--f-hd);color:var(--tx)}
+.b5stx p{margin:0;font-size:15.5px;line-height:1.6;color:var(--tx2);max-width:62ch}
+.b5stx .b5bt{margin-top:20px}.b5stx .btn{min-height:48px}
+.b5tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.b5tri .b5pn{margin-top:0}.b5tri p{margin:0;font-size:14.5px;line-height:1.55;color:var(--tx2)}
+@media (max-width:860px){.b5start{grid-template-columns:minmax(0,1fr);padding:24px 20px;text-align:center}.b5start .b5gz{width:170px}.b5stx p{margin:0 auto}.b5stx .b5bt{justify-content:center}.b5tri{grid-template-columns:minmax(0,1fr)}}
+/* 5.6.0: ดู Playlist ทีละจอ = แผงเลื่อนกว้างบนหน้าแรก */
+.b5pvp{width:min(1180px,96vw)}
+.b5pvp .b5dwh small{display:block;margin-top:2px;font-size:13px;color:var(--tx2)}
+.b5pvp .b5list{max-height:calc(100vh - 250px)}
+.b5pvp .b5pv{grid-template-columns:minmax(240px,340px) minmax(0,1fr)}
+@media (max-width:860px){.b5pvp{width:100vw}.b5pvp .b5pv{grid-template-columns:minmax(0,1fr)}.b5pvp .b5list{max-height:320px}}
 </style></head><body>
 <div class="wrap"><header class="hdr"><div class="brand"><span class="logo5" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M8 7l2-3h4l2 3"/><path d="M9.2 13.6l2 2 3.8-4"/></svg></span><b>PHOTO CHECK STUDIO</b></div><nav id="hnav" class="hnav" aria-label="เมนูหลัก"></nav></header><div class="shell"><nav id="side" class="side" aria-label="เมนู" data-tour="steps"></nav><div class="mainc"><nav id="sect" class="sect" aria-label="ส่วนของระบบ"></nav><nav id="steps" class="band" aria-label="ขั้นตอน"></nav><main id="app"><div class="boot">กำลังเปิดระบบ …<p class="bootx">ถ้าค้างอยู่หน้านี้นาน หรือระบบเปิดไม่ขึ้น ลองกด Ctrl+F5 ก่อน — ถ้ายังไม่ได้ <a href="https://playlist-system.github.io/playlist_system/versions/">ใช้เวอร์ชันก่อนหน้า</a></p></div></main></div></div><footer class="foot"><span id="ver"></span><span>ไฟล์ทั้งหมดประมวลผลในเครื่องนี้ ไม่ถูกส่งออกไปที่ใด</span><a id="prevv" class="prevv" href="https://playlist-system.github.io/playlist_system/versions/" title="ใช้เมื่อเวอร์ชันล่าสุดมีปัญหา เช่น เปิดไม่ขึ้น หรือเติมผิด">ใช้เวอร์ชันก่อนหน้า</a></footer></div><input type="color" id="colpick" class="sr" tabindex="-1" aria-hidden="true"><input type="file" id="picker" class="sr" tabindex="-1" aria-hidden="true" multiple><input type="file" id="pickdir" class="sr" tabindex="-1" aria-hidden="true" webkitdirectory multiple><div id="ovl"></div><div id="busy"></div><div id="tour"></div><div id="msg" role="status" aria-live="polite"></div><div id="mq"></div>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -4728,7 +4878,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.5.99 (30 พ.ย. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.0 (1 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
@@ -5040,20 +5190,29 @@ function vFiles(MD,wd){let G=MD;
  ${body?`<div class="ftbl"><div role="table" aria-label="ไฟล์ Playlist ที่ใส่แล้ว" ${style}>${head}${body}</div></div>`:`<p class="fempty">${V==='w'?'ไม่มีแบบที่ต้องดู — ไฟล์ครบทุกวัน':'ยังไม่มีไฟล์'}</p>`}
  <div class="ffoot"><span>ชี้ที่ชื่อไฟล์เพื่อดูชื่อเต็ม · “+2 ฉบับ” = ใส่ไฟล์แบบเดียวกันวันเดียวกันหลายไฟล์ ระบบใช้ไฟล์ที่ใส่ทีหลัง</span>${nW?'<span>แถวสีเหลือง = ต้องดูก่อนเติม</span>':''}</div></details>`}
 function flApply(){const q=FLQ.trim().toLowerCase();document.querySelectorAll('.ftbl .ftr[data-s]').forEach(r=>{r.hidden=!!q&&!r.dataset.s.includes(q)});document.querySelectorAll('.ftbl .ftr.tg[data-g]').forEach(h=>{h.hidden=![...document.querySelectorAll(`.ftbl .ftr[data-s][data-g="${h.dataset.g}"]`)].some(r=>!r.hidden)})}
-function vData(){const has=DB.length>0,wd=has?workDate():null,sdc=KINDS.filter(K=>K.latest),MD=plDays();
+function vData(part){ /* 5.6.0: รวมเข้าหน้าเติมใบเช็คแล้ว — part=alerts / more ใช้ในหน้าเติมใบเช็ค */const has=DB.length>0,wd=has?workDate():null,sdc=KINDS.filter(K=>K.latest),MD=plDays(); /* 5.6.0: หน้าจัดการไฟล์ Playlist แบบใหม่ */
  const fl=MD?PFS.map(e=>[e.f,e.d]).sort((a,b)=>a[1]-b[1]||(a[0]<b[0]?-1:1)):(()=>{const M=new Map();for(const x of DB)if(x.pf&&(!M.has(x.pf)||x.pd>M.get(x.pf)))M.set(x.pf,x.pd||0);return[...M]})();
  const isSdc=([f])=>DB.some(s=>s.pf===f&&sdc.some(K=>K.has(s))); /* Show DC / LA PlanB มีช่องบอกสถานะของตัวเอง ไม่นับเป็น “หลายวันปนกัน” */
  const ds=[...new Set(fl.filter(x=>!isSdc(x)).map(x=>x[1]).filter(Boolean))].sort((a,b)=>a-b);
- return`${shead('จัดการไฟล์ Playlist','ลากไฟล์ Playlist ทุกไฟล์ของวันมาวางพร้อมกัน ช่องในเช็กลิสต์จะขึ้นเมื่อได้ไฟล์แบบนั้นแล้ว • หยุดหลายวัน ใส่ของทุกวันพร้อมกันได้ ระบบจะเติมต่อกันให้ทีละวัน',`<div class="go"><button class="btn secondary" data-a="tab" data-k="fl">${IC.back}กลับไปหน้าเติมใบเช็ค</button></div>`)}
- <div class="s1">${drop('pl',has?'เพิ่มหรือเปลี่ยนไฟล์ Playlist':'ลากไฟล์ Playlist มาวางที่นี่','หรือคลิกเพื่อเลือกไฟล์ .xlsx / .xls / .zip (ไม่ต้องแตกไฟล์) เลือกหลายไฟล์พร้อมกันได้ ไฟล์ใหม่ของจอเดียวกันจะแทนที่ของเดิม • ลากโฟลเดอร์ของแต่ละวันมาทั้งโฟลเดอร์ก็ได้','.xlsx,.xls,.xlsm','drop-pl',has)}${vDateCard(wd,has)}</div>
- <div class="plrow"><button class="btn quiet ckdir pldir" data-a="pickdir" data-k="pl">${IC.folder}เลือกทั้งโฟลเดอร์ (เช่น โฟลเดอร์วันที่ 1 กับ 2 หรือโฟลเดอร์เดือน)</button>${plpBtn('ckdir pldir')}${plwBtn('quiet ckdir pldir')}</div>
- ${vDays(MD)}${vWall(wd)}
- <div class="stack">${PLX.some(x=>x.info)?alertHTML('info',`ไม่ได้ใช้ ${PLX.filter(x=>x.info).length} ไฟล์ — ระบบข้ามให้แล้ว`,`<ul>${PLX.filter(x=>x.info).map(x=>`<li><b>${esc(x.f)}</b><br>${esc(x.why)}</li>`).join('')}</ul><button class="btn quiet" data-a="clrx">ซ่อนรายการนี้</button>`):''}${PLX.some(x=>!x.info)?alertHTML('er',`อ่านไม่ได้ ${PLX.filter(x=>!x.info).length} ไฟล์ ไฟล์เหล่านี้ยังไม่ได้นำเข้าระบบ`,`<ul>${PLX.filter(x=>!x.info).map(x=>`<li><b>${esc(x.f)}</b><br>${esc(x.why)}</li>`).join('')}</ul><p>ตรวจว่าเป็นไฟล์ Playlist .xlsx ที่ถูกต้อง ไม่ใช่ PDF หรือไฟล์อื่นที่แนบมาในอีเมลเดียวกัน ถ้าถูกแล้วแต่ยังอ่านไม่ได้ ส่งไฟล์ให้ผู้ดูแลระบบ</p><button class="btn quiet" data-a="clrx">ซ่อนรายการนี้</button>`):''}
+ const KS=KINDS.filter(K=>!K.x||DB.some(K.has)),nk=KINDS.filter(K=>!K.x&&DB.some(K.has)).length;
+ const item=K=>{const A=DB.filter(K.has),D=[...new Set(A.map(s=>s.pd).filter(Boolean))],odd=!!(A.length&&wd&&!MD&&!K.latest&&D.some(d=>Math.abs(d-wd)>432e5));
+  return`<li class="${A.length?'':'miss'}${odd?' odd':''}" style="--c:${b5c(K.k)}"><span class="b5dot" aria-hidden="true"></span><b>${esc(K.k)}${A.length?(odd||MD?`<small>${D.map(d=>thdS(new Date(d))).join(', ')}${odd?' • คนละวันกับแพคอื่น':''}</small>`:''):`<small>${K.tip?esc(K.tip):'ยังไม่ได้ใส่'}</small>`}</b><span class="b5n">${A.length?A.length.toLocaleString()+' จอ':'—'}</span></li>`};
+ const dd=MD?new Date(MD[MD.length-1].d):wd;
+ const AL=` <div class="stack">${PLX.some(x=>x.info)?alertHTML('info',`ไม่ได้ใช้ ${PLX.filter(x=>x.info).length} ไฟล์ — ระบบข้ามให้แล้ว`,`<ul>${PLX.filter(x=>x.info).map(x=>`<li><b>${esc(x.f)}</b><br>${esc(x.why)}</li>`).join('')}</ul><button class="btn quiet" data-a="clrx">ซ่อนรายการนี้</button>`):''}${PLX.some(x=>!x.info)?alertHTML('er',`อ่านไม่ได้ ${PLX.filter(x=>!x.info).length} ไฟล์ ไฟล์เหล่านี้ยังไม่ได้นำเข้าระบบ`,`<ul>${PLX.filter(x=>!x.info).map(x=>`<li><b>${esc(x.f)}</b><br>${esc(x.why)}</li>`).join('')}</ul><p>ตรวจว่าเป็นไฟล์ Playlist .xlsx ที่ถูกต้อง ไม่ใช่ PDF หรือไฟล์อื่นที่แนบมาในอีเมลเดียวกัน ถ้าถูกแล้วแต่ยังอ่านไม่ได้ ส่งไฟล์ให้ผู้ดูแลระบบ</p><button class="btn quiet" data-a="clrx">ซ่อนรายการนี้</button>`):''}
  ${vPLI()}
- ${!MD&&ds.length>1?alertHTML('wr',`ไฟล์ Playlist มีหลายวันปนกัน (${ds.map(d=>thd(new Date(d))).join(', ')})`,`<p>ระบบใช้ ${thd(wd)} เป็นวันทำงาน ช่องไฟเหลืองในเช็กลิสต์คือแบบที่ไฟล์เป็นวันอื่น ใส่ไฟล์ของวันที่ถูกต้องแทน หรือกด “ล้าง Playlist (เริ่มวันใหม่)” แล้วใส่เฉพาะไฟล์ของวันนั้น</p>`):''}</div>
- ${vFiles(MD,wd)}
- <div class="actbar"><div class="tools">${has?`<button class="btn quiet" data-a="savepj">${IC.save}บันทึกโปรเจกต์</button>`:''}<button class="btn quiet" data-a="pick" data-k="pj">${IC.folder}เปิดโปรเจกต์</button>${has?`<button class="btn quiet" data-a="expx">${IC.dl}ส่งออก Playlist (.xlsx)</button><button class="btn quiet" data-a="reset">${IC.reset}ล้าง Playlist (เริ่มวันใหม่)</button>`:''}</div>
- <div class="go"><button class="btn secondary" data-a="tab" data-k="pl" ${has?'':'disabled'}>ตรวจ / แก้ไขก่อน</button><button class="btn primary" data-a="tab" data-k="fl" data-tour="next1" ${has?'':'disabled'}>ไปเติมใบเช็ครูป</button></div></div>`}
+ ${!MD&&ds.length>1?alertHTML('wr',`ไฟล์ Playlist มีหลายวันปนกัน (${ds.map(d=>thd(new Date(d))).join(', ')})`,`<p>ระบบใช้ ${thd(wd)} เป็นวันทำงาน ช่องไฟเหลืองในเช็กลิสต์คือแบบที่ไฟล์เป็นวันอื่น ใส่ไฟล์ของวันที่ถูกต้องแทน หรือกด “ล้าง Playlist (เริ่มวันใหม่)” แล้วใส่เฉพาะไฟล์ของวันนั้น</p>`):''}</div>`;
+ const OTH=`<section class="b5pn b5oth" aria-labelledby="b5d4"><h2 id="b5d4">อื่น ๆ เกี่ยวกับ Playlist<small>ใช้เป็นครั้งคราว</small></h2><div class="b5bt"><button class="btn secondary" data-a="pickdir" data-k="pl">${IC.folder}เลือก Playlist ทั้งโฟลเดอร์</button>${plwBtn('secondary')}${has?`<button class="btn secondary" data-a="savepj">${IC.save}บันทึกงานไว้ทำต่อ</button>`:''}<button class="btn secondary" data-a="pick" data-k="pj">${IC.folder}เปิดงานที่บันทึกไว้</button>${has?`<button class="btn secondary" data-a="expx">${IC.dl}ส่งออก Playlist (.xlsx)</button><button class="btn secondary" data-a="reset">${IC.reset}ล้าง Playlist (เริ่มวันใหม่)</button>`:''}</div></section>`;
+ if(part==='alerts')return AL;
+ if(part==='more')return`${vDays(MD)}${AL}${vFiles(MD,wd)}${OTH}`;
+ return`<div class="b5head"><div><h1>จัดการไฟล์ Playlist</h1><p>ลากไฟล์ Playlist ทุกไฟล์ของวันมาวางตรงไหนก็ได้ในหน้านี้ • หยุดหลายวัน ใส่ของทุกวันพร้อมกันได้ ระบบเติมต่อกันให้ทีละวัน</p></div><button class="btn secondary" data-a="tab" data-k="fl">${IC.back}กลับไปหน้าเติมใบเช็ค</button></div>
+ <div class="b5dg"><section class="b5pn b5pl" data-dz="pl" data-tour="drop-pl" aria-labelledby="b5d1"><h2 id="b5d1">Playlist ทุกแพค<small>${nk} จาก 11 แบบ</small></h2>
+  ${b5gauge()}${has?`<ul class="b5ln">${KS.map(item).join('')}</ul>`:`<button class="b5emp" data-a="pick" data-k="pl">${IC.up}<b>ลาก Playlist มาวางที่นี่</b><span>หรือคลิกเพื่อเลือกไฟล์ .xlsx / .xls / .zip ไม่ต้องแตกไฟล์</span></button>`}</section>
+ <div class="b5dc2"><section class="b5pn b5dt2" aria-labelledby="b5d2"><h2 id="b5d2">วันที่ของ Playlist</h2>
+  ${has&&dd?`<p class="b5big">${MD?rngTxt(MD):thd(dd)}</p>${MD?`<p class="b5dts">เติมต่อกัน ${MD.length} วัน ทีละวัน ตามวันที่ในไฟล์</p>`:'<p class="b5dts">ระบบอ่านจากไฟล์ Playlist ถ้าไม่ตรง แก้ได้ที่หน้าเติมใบเช็ค</p>'}${rndHTML(dd)}`:'<p class="b5big b5mut">ยังไม่มี Playlist</p><p class="b5dts">วันที่จะขึ้นเองเมื่อใส่ไฟล์ ระบบอ่านจากไฟล์ให้</p>'}</section>
+ <section class="b5pn" aria-labelledby="b5d3"><h2 id="b5d3">เพิ่มไฟล์</h2>
+  <div class="b5bt b5col"><button class="btn primary" data-a="pick" data-k="pl">${IC.up}${has?'เพิ่มหรือเปลี่ยนไฟล์ Playlist':'เลือกไฟล์ Playlist'}</button>${plpBtn('secondary')}<button class="btn secondary" data-a="pickdir" data-k="pl">${IC.folder}เลือกทั้งโฟลเดอร์</button>${plwBtn('secondary')}</div>
+  <p class="b5dts">ไฟล์ใหม่ของจอเดียวกันจะแทนที่ของเดิม • เลือกทั้งโฟลเดอร์ได้ เช่น โฟลเดอร์วันที่ 1 กับ 2 หรือโฟลเดอร์เดือน</p></section></div></div>
+ ${vDays(MD)}${AL}${vFiles(MD,wd)}${OTH}`}
 
 /* ----- ขั้นที่ 2 ----- */
 const mediaChips=()=>['ทั้งหมด',...new Set(DB.map(s=>s.m))].map(m=>`<button class="chip ${m===fm?'on':''}" data-a="media" data-k="${esc(m)}" aria-pressed="${m===fm}">${esc(m)}</button>`).join('');
@@ -5098,13 +5257,13 @@ function vCk(f,r,i,rk){const fp=fcol(f.name).p||'',pcu=fp&&!PADS.some(x=>x[0]===
  else if(r.bad){pill='<span class="pill er">จะไม่ถูกเติม</span>';body=`<p class="nfline">${esc(r.bad)} เอาไฟล์นี้ออกด้วยปุ่ม × แล้วใส่ใบเช็ครูปที่ถูกต้องแทน</p>`}
  else if(r.empty){pill='<span class="pill er">ไม่พบชีตของใบเช็ครูป</span>';body='<p class="nfline">ไฟล์นี้อาจไม่ใช่ใบเช็ครูป (เช่น เป็นไฟล์ Playlist) ระบบจะไม่เติมอะไรในไฟล์นี้ ตรวจว่าใส่ถูกไฟล์</p>'}
  else{pill=r.ok?`<span class="pill ok">${IC.check}พร้อมเติม</span>`:(r.miss?`<span class="pill wr">ยังขาด Playlist ${r.miss} แบบ</span>`:'')+(r.nf.length?`<span class="pill wr">หาไม่พบ ${r.nf.length} จอ</span>`:'');
-  body=`<div class="needs">${r.items.map(x=>`<span class="need${x.ok?'':' miss'}" title="ชีต: ${esc(x.sheets.join(', '))}">${esc(x.k)}${x.ok?'':' ยังไม่ได้ใส่'}</span>`).join('')}${r.nf.slice(0,12).map(x=>`<span class="need miss">ไม่พบจอ ${esc(x)}</span>`).join('')}${r.nf.length>12?`<span class="need miss">และอีก ${r.nf.length-12} จอ</span>`:''}</div>${r.warn.length?`<p class="nfline">ใช้รายการแทน (จะขึ้นใน “ต้องแก้”): ${esc(r.warn.join(', '))}</p>`:''}${r.skip.length?`<p class="hint" style="margin-top:6px">ข้าม ${r.skip.length} จอตามตัวเลือก “สื่อ” (จะขึ้นใน “ต้องแก้” ว่าไม่พบจอ)</p>`:''}`}
+  body=`<div class="needs">${r.items.map(x=>`<span class="need${x.ok?'':' miss'}" style="--c:${b5c(x.k)}" title="ชีต: ${esc(x.sheets.join(', '))}">${esc(x.k)}${x.ok?'':' ยังไม่ได้ใส่'}</span>`).join('')}${r.nf.slice(0,12).map(x=>`<span class="need miss">ไม่พบจอ ${esc(x)}</span>`).join('')}${r.nf.length>12?`<span class="need miss">และอีก ${r.nf.length-12} จอ</span>`:''}</div>${r.warn.length?`<p class="nfline">ใช้รายการแทน (จะขึ้นใน “ต้องแก้”): ${esc(r.warn.join(', '))}</p>`:''}${r.skip.length?`<p class="hint" style="margin-top:6px">ข้าม ${r.skip.length} จอตามตัวเลือก “สื่อ” (จะขึ้นใน “ต้องแก้” ว่าไม่พบจอ)</p>`:''}`}
  const fx=fcol(f.name),chg=!!(fx[rk]||fx.p||(rk===2&&fx.k16)),op=CKX.has(f.name);
  return`<div class="ck"><div class="ckh"><span class="nm">${esc(f.name)}${r&&!r.bad&&!r.empty?`<small>${r.sheets} ชีต ใช้ Playlist ${r.items.length} แบบ</small>`:''}</span>${pill}${rm}</div>${body}${r&&!r.bad&&!r.empty?`<div class="ckx"><button class="linkb" data-a="ckx" data-k="${esc(f.name)}" aria-expanded="${op}">${op?'ซ่อนการตั้งค่าของไฟล์นี้':'ตั้งค่าเฉพาะไฟล์นี้'}${chg?' <em class="chg">ตั้งไว้แล้ว</em>':''}</button>${op?`<div class="ckxb">${sel+psel+(rk===2&&OP.r2!=='new'?`<div class="f16"><label class="fcol"><span>แถวเดิมของหนังต่อสัญญาวันที่ 16</span><select data-f16="${esc(f.name)}" aria-label="แถวเดิมของหนังต่อสัญญาวันที่ 16 ใน ${esc(f.name)}"><option value="0" ${fcol(f.name).k16?'':'selected'}>เขียน “ออก 16” (ปกติ)</option><option value="1" ${fcol(f.name).k16?'selected':''}>ไม่ต้องเขียน</option></select></label><small>หนังที่ต่อสัญญาวันที่ 16 ระบบลงแถวใหม่ใต้แถบ 16 ให้อยู่แล้ว ช่องนี้คือแถวเดิมของเรื่องนั้น เลือกให้ตรงกับที่ใบนี้ทำ (ระบบจำไว้สำหรับไฟล์นี้)</small></div>`:'')}</div>`:''}</div>`:''}</div>`}
 /* 5.1: คำเตือนก่อนเติม (เดิมอยู่ใน vFl) — คืน [{lv,t,b}] • lv: er / wr / ok / info / hint */
 function flAlerts(){const wd=workDate(),MD=plDays(),R=C.map(readyOf),busy=R.some(r=>!r),nBad=R.filter(r=>r&&(r.bad||r.empty)).length,nMiss=R.filter(r=>r&&!r.bad&&!r.empty&&!r.ok).length,nOk=R.filter(r=>r&&r.ok).length,AL=(lv,t,b)=>({lv,t,b});
  const lines=[];
- if(!DB.length)lines.push(AL('wr','ยังไม่ได้ใส่ Playlist','<p>กลับไปใส่ Playlist ของวันนี้ก่อน แล้วปุ่มเติมจะกดได้</p>'+(FSA?'<p>ถ้าจะสร้างโฟลเดอร์แยกรูป หรือใส่วันที่ถ่ายอย่างเดียว ไม่ต้องใส่ Playlist: ไปที่หน้า “งานโฟลเดอร์และรูป” (ปุ่มด้านบน)</p>':'')));
+ if(!DB.length&&C.length)lines.push(AL('wr','ยังไม่ได้ใส่ Playlist','<p>กลับไปใส่ Playlist ของวันนี้ก่อน แล้วปุ่มเติมจะกดได้</p>'+(FSA?'<p>ถ้าจะสร้างโฟลเดอร์แยกรูป หรือใส่วันที่ถ่ายอย่างเดียว ไม่ต้องใส่ Playlist: ไปที่เมนู “โฟลเดอร์และรูป” ด้านบน</p>':'')));
  else if(C.length&&busy)lines.push(AL('hint','','<p class="hint">กำลังตรวจว่าใบเช็คแต่ละไฟล์ใช้ Playlist แบบไหน…</p>'));
  else if(C.length){
   if(nBad)lines.push(AL('er',`${nBad} ไฟล์เปิดไม่ได้หรือไม่ใช่ใบเช็ครูป`,'<p>ไฟล์เหล่านี้จะไม่ถูกเติม ไฟล์อื่นยังเติมได้ตามปกติ เอาออกด้วยปุ่ม × แล้วใส่ไฟล์ที่ถูกต้องแทน</p>'));
@@ -5125,7 +5284,8 @@ function flAlerts(){const wd=workDate(),MD=plDays(),R=C.map(readyOf),busy=R.some
 /* ===== 5.5.98: หน้าตาแนว ข “สายจอ” — 1 แพค = 1 สาย มีสีประจำ ใช้สีเดียวกันทุกหน้า =====
    หน้าเติมใบเช็ค = เส้นทาง 4 สถานี (Playlist › ใบเช็ครูป › เติม › บันทึก) + 3 แผง • ตั้งค่าอยู่ในแผงเลื่อนจากขวา
    ผลการเติม = “ต้องตรวจ” จัดกลุ่มตามหนัง จอเป็นสถานีบนสายแพค • ดู Playlist = ดูอย่างเดียว */
-let B5SET=false,B5DT=false,B5COL=false;
+let B5SET=false,B5DT=false,B5COL=false,B5PV=false;
+const b5pvDw=()=>`<div class="b5dw b5pvw"><button class="b5scr" data-a="b5pv" tabindex="-1" aria-label="ปิดดู Playlist"></button><aside class="b5dwp b5pvp" role="dialog" aria-modal="true" aria-labelledby="b5pvt"><div class="b5dwh"><div><h2 id="b5pvt">ดู Playlist ทีละจอ</h2><small>ดูอย่างเดียว ระบบเติมตาม Playlist ที่ใส่เสมอ ถ้า Playlist ผิด ให้แก้ที่ไฟล์แล้วใส่ใหม่</small></div><button class="ib" data-a="b5pv" aria-label="ปิด">${IC.x}</button></div><div class="b5dwb">${vPl(1)}</div></aside></div>`;
 const B5C={'40Blue':'l40b','40Red':'l40r','80Blue':'l80b','80Red':'l80r','CITY':'lcity','Spare':'lspare','Signature Max':'lsig','Show DC':'lshow','BKJ1':'lbkj1','BKJ2':'lbkj2','Metro LED':'lmetro'};
 const B5O=Object.keys(B5C),B5TK=['blank','sdb','clr','cmp'];
 const b5c=k=>`var(--${B5C[k]||'loth'})`;
@@ -5142,9 +5302,15 @@ const b5lb=k=>`<span class="b5lb${/^BKJ/.test(k)?' lt':''}" style="--c:${b5c(k)}
 const b5code=c=>String(c==null?'':c).replace(/^(BKJ\s*2)[-_ ]?A$/i,'BKJ2-R'); /* 5.5.99: แสดง BKJ2-A เป็น BKJ2-R ตามชื่อชีต / Playlist (BKJ 2-RED) */
 const b5ord=k=>{const i=B5O.indexOf(k);return i<0?99:i};
 function b5route(cur){const nk=KINDS.filter(K=>!K.x&&DB.some(K.has)).length,lf=!!(last&&C.length&&last.csig===sigOf(C));
- const S=[['dat','Playlist',DB.length>0,DB.length?`${nk} จาก 11 แบบ`:'ยังไม่ได้ใส่'],['fl','ใบเช็ครูป',C.length>0,C.length?`${C.length} ไฟล์`:'ยังไม่ได้ใส่'],['fl','เติม',lf,lf?'เติมแล้ว':'กดปุ่มเติม'],['res','บันทึก',!!(last&&last.saved),last?(last.saved?'บันทึกแล้ว':'ยังไม่ได้บันทึก'):'หลังเติม']];
+ const S=[['fl','Playlist',DB.length>0,DB.length?`${nk} จาก 11 แบบ`:'ยังไม่ได้ใส่'],['fl','ใบเช็ครูป',C.length>0,C.length?`${C.length} ไฟล์`:'ยังไม่ได้ใส่'],['fl','เติม',lf,lf?'เติมแล้ว':'กดปุ่มเติม'],['res','บันทึก',!!(last&&last.saved),last?(last.saved?'บันทึกแล้ว':'ยังไม่ได้บันทึก'):'หลังเติม']];
  if(cur==null){cur=S.findIndex(x=>!x[2]);if(cur<0||cur>2)cur=2}
  return`<ol class="b5rt" aria-label="ขั้นตอน">${S.map(([k,t,dn,sub],i)=>`<li class="${i===cur?'on':dn?'done':''}"><button data-a="tab" data-k="${k}" ${k==='res'&&!last?'disabled':''} ${i===cur?'aria-current="step"':''}><span class="b5no">${dn&&i!==cur?IC.check+'<span class="sr">ทำแล้ว</span>':i+1}</span><b>${t}</b><small>${sub}</small>${i===cur?'<span class="b5here">อยู่ตรงนี้</span>':''}</button></li>`).join('')}</ol>`}
+/* 5.6.0: วงแหวนแพค — 11 ช่อง ช่องละ 1 แพค สีประจำแพค ช่องเส้นประ = ยังไม่มี Playlist ของแพคนั้น */
+function b5gauge(){const K=KINDS.filter(K=>!K.x),n=K.length,R=74,C=100,gap=4,sg=360/n,rad=a=>(a-90)*Math.PI/180,pt=(a,r)=>[(C+r*Math.cos(rad(a))).toFixed(1),(C+r*Math.sin(rad(a))).toFixed(1)];
+ const arcs=K.map((k,i)=>{const[x0,y0]=pt(i*sg+gap/2,R),[x1,y1]=pt((i+1)*sg-gap/2,R),on=DB.some(k.has);return`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}" class="${on?'':'off'}" style="stroke:${b5c(k.k)}"><title>${esc(k.k)}${on?'':' — ยังไม่มี'}</title></path>`}).join('');
+ const ticks=Array.from({length:60},(_,i)=>{const[x0,y0]=pt(i*6,R+13),[x1,y1]=pt(i*6,R+(i%5?17:22));return`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`}).join('');
+ const nk=K.filter(k=>DB.some(k.has)).length;
+ return`<div class="b5gz"><svg viewBox="0 0 200 200" role="img" aria-label="Playlist ${nk} จาก ${n} แบบ"><g class="b5gt" aria-hidden="true">${ticks}</g><circle cx="100" cy="100" r="${R-15}" class="b5gi" aria-hidden="true"/><g class="b5ga">${arcs}</g></svg><div class="b5gc" aria-hidden="true"><b>${nk}<small>/${n}</small></b><span>แบบ</span></div></div>`}
 function vFl(){const ms=['ทั้งหมด',...new Set(DB.filter(s=>/^(40|80|CITY|Spare)/.test(s.m)).map(s=>s.m))];if(!ms.includes(OP.media))OP.media='ทั้งหมด';
  const ab=PLD||autoBase(),wd=workDate(),MD=plDays();
  const R=C.map(readyOf),busy=R.some(r=>!r),nOk=R.filter(r=>r&&r.ok).length;
@@ -5161,9 +5327,9 @@ function vFl(){const ms=['ทั้งหมด',...new Set(DB.filter(s=>/^(40|8
   :`<p class="b5note in">${IC.info}<span><b>ขาด ${esc(miss.join(', '))}</b> ${ready?'ใบเช็คที่ใส่ไม่ได้ใช้ เติมได้':'ถ้าใบเช็คไม่ได้ใช้ ไม่ต้องใส่'}</span></p>`;
  const lnL=KS.map(K=>{const n=DB.filter(K.has).length,nd=!n&&ready&&need.has(K.k);return`<li class="${n?'':'miss'}${nd?' need':''}" style="--c:${b5c(K.k)}"><span class="b5dot" aria-hidden="true"></span><b>${esc(K.k)}${!n&&K.tip?`<small>${esc(K.tip)}</small>`:''}</b><span class="b5n">${n?n.toLocaleString()+' จอ':nd?'ยังไม่มี • ต้องใช้':'ยังไม่มี'}</span></li>`}).join('');
  const plP=`<section class="b5pn b5pl" data-dz="pl" data-tour="drop-pl" aria-labelledby="b5h1"><h2 id="b5h1">Playlist ทุกแพค<small>แต่ละแพคมีสีประจำ</small></h2>
- ${has?pnote+`<ul class="b5ln">${lnL}</ul>`:`<div class="b5emp">${IC.up}<b>ลาก Playlist มาวางที่นี่</b><span>ไฟล์ .xlsx หรือ .zip ทั้งโฟลเดอร์ก็ได้</span></div>`}
+ ${has?pnote+b5gauge()+`<ul class="b5ln">${lnL}</ul>`:b5gauge()+`<div class="b5emp">${IC.up}<b>ลาก Playlist มาวางที่นี่</b><span>ไฟล์ .xlsx หรือ .zip ทั้งโฟลเดอร์ก็ได้</span></div>`}
  <div class="b5bt"><button class="btn secondary" data-a="pick" data-k="pl">${IC.up}${has?'เพิ่มไฟล์ Playlist':'เลือกไฟล์ Playlist'}</button>${plpBtn('secondary')}</div>
- ${has?`<div class="b5bt b5lks"><button class="b5lk" data-a="tab" data-k="pl">ดูทีละจอ</button><button class="b5lk" data-a="tab" data-k="dat">จัดการไฟล์ Playlist</button></div>`:''}</section>`;
+ ${has?`<div class="b5bt b5lks"><button class="b5lk" data-a="b5pv" aria-haspopup="dialog">ดูทีละจอ</button><button class="b5lk" data-a="b5files">ไฟล์ที่ใส่แล้ว</button></div>`:''}</section>`;
  /* แผง 2: ใบเช็ครูป */
  const ckP=`<section class="b5pn b5ck" data-tour="ready" aria-labelledby="b5h2"><h2 id="b5h2">ใบเช็ครูป<small>${C.length?C.length+' ไฟล์':'ของวันก่อนหน้า'}</small></h2>
  ${C.length?`<div class="ckl">${C.map((f,i)=>vCk(f,R[i],i,wd&&per(wd).two?2:1)).join('')}</div>`:''}
@@ -5173,7 +5339,7 @@ function vFl(){const ms=['ทั้งหมด',...new Set(DB.filter(s=>/^(40|8
  /* แผง 3: เติม */
  const LF=last&&C.length&&last.csig===sigOf(C)?last:null,dOpen=B5DT||!!BASEERR||!!OP.base||!ab;
  const colOwn=!!(OP.col1||OP.col2||OP.padc),nset=optChanged().length+(OP.nostAdd?1:0)+(OP.amv?0:1);
- const dateRow=MD?`<div class="b5kv"><span>วันที่ทำงาน</span><b>${rngTxt(MD)} • ${MD.length} วัน</b><span></span><small>เติมต่อกันทีละวันตามวันที่ในไฟล์ Playlist (${MD.map(g=>thdS(new Date(g.d))).join(' → ')}) ถ้าจะเติมวันเดียว เอาวันอื่นออกที่ “จัดการไฟล์ Playlist”</small>${rndHTML(new Date(MD[MD.length-1].d))}</div>`
+ const dateRow=!has?'<div class="b5kv"><span>วันที่ทำงาน</span><b>รอ Playlist</b><span></span><small>วันที่ขึ้นเองเมื่อใส่ Playlist</small></div>':MD?`<div class="b5kv"><span>วันที่ทำงาน</span><b>${rngTxt(MD)} • ${MD.length} วัน</b><span></span><small>เติมต่อกันทีละวันตามวันที่ในไฟล์ Playlist (${MD.map(g=>thdS(new Date(g.d))).join(' → ')}) ถ้าจะเติมวันเดียว เอาวันอื่นออกที่ “ไฟล์ Playlist ที่ใส่แล้ว” ด้านล่าง</small>${rndHTML(new Date(MD[MD.length-1].d))}</div>`
   :`<div class="b5kv"><span>วันที่ทำงาน</span><b>${wd&&!BASEERR?thd(wd):'ยังไม่รู้วันที่'}</b>${ab&&!BASEERR&&!OP.base?`<button class="b5lk" data-a="b5dt" aria-expanded="${dOpen}">${dOpen?'ปิด':'เปลี่ยน'}</button>`:'<span></span>'}${!dOpen&&ab?'<small>จากไฟล์ Playlist</small>':''}
    <label class="b5din" ${dOpen?'':'hidden'}><span class="sr">วันที่ทำงาน</span><input id="o_base" class="${BASEERR?'bad':''}" placeholder="${end(ab)||'เช่น 12-Oct-26'}" autocomplete="off" aria-invalid="${!!BASEERR}">${dmsg}</label>
    ${wd&&!BASEERR?rndHTML(wd)+(wd.getUTCDate()===1?'<small>วันที่ 1 ยังไม่ใส่ “ออกวันที่”</small>':''):''}</div>`;
@@ -5181,7 +5347,7 @@ function vFl(){const ms=['ทั้งหมด',...new Set(DB.filter(s=>/^(40|8
   <div class="b5more" ${B5COL?'':'hidden'}><div class="cols"><div class="crow"><span>รอบ 1–15</span>${vColPick(1)}</div><div class="crow"><span>รอบ 16–สิ้นเดือน</span>${vColPick(2)}</div><small>“ตามชีต” = ใช้สีที่ชีตนั้นใช้อยู่ (รอบ 16 ถ้าชีตยังไม่มีแถบรอบ 2 ใช้สีฟ้า) เลือกสีแยกรายไฟล์ได้ในรายการใบเช็ค ระบบจำไว้ใช้ครั้งต่อไป</small></div>
   <div class="cols"><p class="cl">สีช่องว่างเหนือแถบวันที่</p><div class="crow">${vPadPick()}</div><small>แถบสีในช่องว่างใต้รายการของจอที่หนังน้อยกว่า ก่อนถึงแถบวันที่ถัดไป (ปกติสีฟ้าอ่อน)</small></div></div></div>`;
  const setRow=`<div class="b5kv"><span>ตั้งค่าอื่น</span><b>${nset?`เปลี่ยนแล้ว ${nset} ข้อ`:'ใช้ค่าที่แนะนำ'}</b><button class="b5lk" data-a="b5set" aria-haspopup="dialog">ดู 4 ข้อ</button></div>`;
- const goB=`<div class="b5gob">${C.length&&can?`<p class="b5gs">${busy?'กำลังตรวจใบเช็ค…':nOk===C.length?`พร้อมเติมทั้ง ${C.length} ไฟล์`:`พร้อมเติม ${nOk} จาก ${C.length} ไฟล์`}</p>`:''}<button class="btn primary big b5go" data-a="fill" data-tour="fill" ${can?'':'disabled'}>เติมใบเช็ค${C.length?` ${C.length} ไฟล์`:''}${MD?` • ${MD.length} วัน`:''}</button>${BASEERR&&!MD?'<p class="hint">แก้วันที่ทำงานให้ถูกต้องก่อน แล้วปุ่มนี้จะกดได้</p>':!has?'<p class="hint">ใส่ Playlist ก่อน แล้วปุ่มนี้จะกดได้</p>':!C.length?'<p class="hint">ใส่ใบเช็ครูปอย่างน้อย 1 ไฟล์ แล้วปุ่มนี้จะกดได้</p>':FSA?'<p class="hint b5bk">ตอนบันทึกทับ ระบบเก็บไฟล์เดิมไว้ในโฟลเดอร์ “สำรองก่อนเติม” ก่อนเสมอ</p>':''}</div>`;
+ const goB=`<div class="b5gob">${C.length&&can?`<p class="b5gs">${busy?'กำลังตรวจใบเช็ค…':nOk===C.length?`พร้อมเติมทั้ง ${C.length} ไฟล์`:`พร้อมเติม ${nOk} จาก ${C.length} ไฟล์`}</p>`:''}<button class="btn primary big b5go" data-a="fill" data-tour="fill" ${can?'':'disabled'}>${IC.fillI}เติมใบเช็ค${C.length?` ${C.length} ไฟล์`:''}${MD?` • ${MD.length} วัน`:''}</button>${BASEERR&&!MD?'<p class="hint">แก้วันที่ทำงานให้ถูกต้องก่อน แล้วปุ่มนี้จะกดได้</p>':!has?'<p class="hint">ใส่ Playlist ก่อน แล้วปุ่มนี้จะกดได้</p>':!C.length?'<p class="hint">ใส่ใบเช็ครูปอย่างน้อย 1 ไฟล์ แล้วปุ่มนี้จะกดได้</p>':FSA?'<p class="hint b5bk">ตอนบันทึกทับ ระบบเก็บไฟล์เดิมไว้ในโฟลเดอร์ “สำรองก่อนเติม” ก่อนเสมอ</p>':''}</div>`;
  const flP=`<section class="b5pn b5fill" aria-labelledby="b5h3"><h2 id="b5h3">เติม</h2>
  ${LF?`<p class="b5note ok">${IC.okc}<span><b>เติมชุดนี้แล้ว</b>${LF.saved?' และบันทึกแล้ว':' ยังไม่ได้บันทึก'}<button class="b5lk" data-a="tab" data-k="res">ดูผลการเติม</button></span></p>`:''}
  ${dateRow}${colRow}${setRow}${OP.hand?'':alertHTML('wr','ปิด “เติมแบบที่ทีมทำมือ” อยู่','<p>ใบเช็คจะไม่มีแถบวันที่และ “ออกวันที่” ถ้าจะส่งงานจริง เปิดไว้ที่ “ตั้งค่าอื่น”</p>')}${goB}</section>`;
@@ -5207,8 +5373,17 @@ function vFl(){const ms=['ทั้งหมด',...new Set(DB.filter(s=>/^(40|8
  <div class="opt"><label class="cb"><input type="checkbox" id="o_off" aria-describedby="d_off"> รวมรายการปลดต่อท้าย</label><small id="d_off">เขียนรายชื่อหนังที่ปลด/ถอดแล้วต่อท้ายตาราง ใช้ตรวจว่าเรื่องไหนถอดไปแล้ว อย่าใช้กับไฟล์ที่จะส่งงาน <b>แนะนำ: ไม่ติ๊ก</b></small></div>
  </div></div>
  <div class="b5dwf"><button class="btn secondary" data-a="optreset" ${optChanged().length?'':'disabled'}>คืนค่าแนะนำทั้งหมด</button><button class="btn primary" data-a="b5set">เสร็จ</button></div></aside></div>`;
- return`<div class="b5head"><div><h1>เติมใบเช็ค${wd&&!BASEERR?` วันที่ ${MD?rngTxt(MD):thd(wd)}`:''}</h1><p>ลากไฟล์มาวางตรงไหนก็ได้ในหน้านี้ ระบบแยก Playlist กับใบเช็คให้เอง</p></div></div>
- ${b5route()}<div class="b5g">${plP}${ckP}${flP}</div>${drw}`}
+ /* 5.6.0: ยังไม่มีไฟล์เลย = หน้าเริ่มงาน (ช่องวางไฟล์ใหญ่ช่องเดียว ระบบแยก Playlist / ใบเช็คให้เอง) */
+ if(!has&&!C.length)return`<div class="b5head"><div><h1>เริ่มงานเติมใบเช็ควันนี้</h1><p>ใส่ Playlist ของวันนี้ กับใบเช็ครูปของวันก่อนหน้า แล้วกดเติม</p></div></div>
+ ${b5route(0)}<section class="b5pn b5start" data-dz="any" data-tour="hflow" aria-labelledby="b5s1">${b5gauge()}
+ <div class="b5stx"><h2 id="b5s1">ลาก Playlist และใบเช็ครูปมาวางที่นี่</h2><p>วางพร้อมกันได้ทั้งหมด หรือทั้งโฟลเดอร์ ระบบแยกให้เอง: ไฟล์ Playlist (.xlsx / .zip) เข้าแผง Playlist • ไฟล์ใบเช็ค (.xlsm) เข้าแผงใบเช็ครูป</p>
+ <div class="b5bt"><button class="btn primary" data-a="pick" data-k="any">${IC.up}เลือกไฟล์</button>${plpBtn('secondary')}${FSA?`<button class="btn secondary" data-a="ckdir">${IC.folder}เปิดใบเช็คทั้งโฟลเดอร์${CKDIR?` (ล่าสุด: ${esc(CKDIR.name)})`:''}</button>`:''}</div></div></section>
+ <div class="b5bt b5stl"><button class="btn quiet" data-a="pickdir" data-k="pl">${IC.folder}เลือก Playlist ทั้งโฟลเดอร์</button>${plwBtn('quiet')}<button class="btn quiet" data-a="pick" data-k="pj">${IC.folder}เปิดงานที่บันทึกไว้</button></div>${vData('alerts')}
+ <div class="b5tri"><section class="b5pn"><h2>Playlist</h2><p>ยังไม่มี • ใส่ Playlist ของวันนี้ ใบเช็คใช้แพคไหน ต้องมี Playlist ของแพคนั้น</p></section>
+ <section class="b5pn"><h2>ใบเช็ครูป</h2><p>ยังไม่มี • ใส่ใบเช็คของวันก่อนหน้า ของทุกคนพร้อมกัน หรือเฉพาะของคุณก็ได้</p></section>
+ <section class="b5pn"><h2>ต้นเดือน?</h2><p>ยังไม่มีใบเช็คของเดือนใหม่ ทำใบเปล่าจากใบเดือนก่อนได้</p><button class="b5lk" data-a="htool" data-k="blank">ไปที่ เครื่องมือ › ใบเปล่าเดือนใหม่</button></section></div>${drw}`;
+ return`<div class="b5head"><div><h1>เติมใบเช็ค${wd&&!BASEERR?` <span class="b5hd">วันที่ ${MD?rngTxt(MD):thd(wd)}</span>`:''}</h1><p>ลากไฟล์มาวางตรงไหนก็ได้ในหน้านี้ ระบบแยก Playlist กับใบเช็คให้เอง</p></div></div>
+ ${b5route()}<div class="b5g">${plP}${ckP}${flP}</div>${has?vData('more'):vData('alerts')}${drw}${B5PV?b5pvDw():''}`}
 const b5txt=h=>h.replace(/>([^<]+)</g,(m,t)=>'>'+t.replace(/\bBKJ\s?2-A\b/g,'BKJ2-R')+'<'); /* 5.5.99: เฉพาะข้อความที่แสดง ไม่แตะค่าในปุ่ม */
 function vRes(){return b5txt(vRes0())}
 function vRes0(){if(!last)return vFl();
@@ -5257,8 +5432,9 @@ function vRes0(){if(!last)return vFl();
  <button class="ib" data-a="dlf" data-k="${i}" aria-label="ดาวน์โหลด ${esc(r.name)}" title="ดาวน์โหลดไฟล์นี้" ${r.blob?'':'disabled'}>${IC.dl}</button><button class="ib tog" data-a="rx" data-k="${i}" aria-expanded="${open}" aria-label="ดูรายละเอียด ${esc(r.name)}" title="ดูรายละเอียด">${IC.chev}</button></div>
  ${open?`<div class="issues">${o.bad.map(x=>/^ไม่พบจอนี้ใน Playlist/.test(x[2])&&shutOk(x[1])?(shutHas(x[1])?`<div class="iss shx"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: จดเป็นจอปิดถาวรแล้ว — กด “กลับไปเติมใหม่” แล้วเติมอีกครั้ง ระบบจะเอาจอนี้ออกจากใบเช็คทั้งช่อง</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}">ยกเลิก</button></div>`:`<div class="iss shx"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: ${esc(x[2])}</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}" title="จอนี้ปิดถาวรแล้ว — เติมครั้งต่อไปเอาออกจากใบเช็ค">จอนี้ปิดถาวร</button></div>`):`<div class="iss"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`).join('')}${o.nts.length?`<details class="isn"><summary>แจ้งให้ทราบ ${o.nts.length} รายการ <small>ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น / มาช้า — ไม่ต้องแก้</small></summary>${o.nts.map(x=>`<div class="iss nt"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`).join('')}</details>`:''}${o.scr.length?`<p class="ish">สรุปการจัดแต่ละชีต</p>${[...new Set(o.scr.map(x=>x[0]))].map(sn=>{const L=o.scr.filter(x=>x[0]===sn),f=o.inf.find(x=>x[0]===sn),I=o.info.filter(x=>x[0]===sn);return`<div class="iss inf"><b>${esc(sn)}</b><span><span class="scrs">เติม ${L.length} จอ: ${L.map(x=>{const m=x[2].match(/จอ (?:Spare ใช้รายการของสื่อ|CITY ใช้รายการ) ([^)]+)/);return esc(String(x[1]).split(' → ')[0])+' ('+x[3]+' เรื่อง'+(m?' จากรายการ '+esc(m[1]):'')+')'}).join(', ')}</span>${f?esc(f[2]):''}${I.map(x=>`<span class="infx"><b>${esc(b5code(x[1]))}</b> ${esc(x[2].replace(/^ข้อมูล:\s*/,''))}</span>`).join('')}</span></div>`}).join('')}`:''}</div>`:''}</div>`}).join('')}</div>
  <p class="hint r5foot">${FSA?'“บันทึกทับไฟล์เดิม” เขียนใบเช็คที่เติมแล้วทับไฟล์ในโฟลเดอร์เดิม (เลือกโฟลเดอร์ครั้งแรกครั้งเดียว) และเก็บไฟล์ก่อนเติมไว้ใน สำรองก่อนเติม ส่วน zip มีใบเช็คทุกไฟล์และ รายงาน.txt':'ไฟล์ zip มีใบเช็ครูปทุกไฟล์ที่เติมได้ (ชื่อเดิม) และ รายงาน.txt'} ใบเช็คที่ได้วันนี้คือไฟล์ตั้งต้นของวันพรุ่งนี้</p>`}
-function vPl(){if(fm!=='ทั้งหมด'&&!DB.some(s=>s.m===fm))fm='ทั้งหมด';
+function vPl(inner){if(fm!=='ทั้งหมด'&&!DB.some(s=>s.m===fm))fm='ทั้งหมด'; /* 5.6.0: inner = เนื้อหาในแผงเลื่อนของหน้าแรก */
  const hd=`<div class="b5head"><div><h1>ดู Playlist ทีละจอ</h1><p>ดูอย่างเดียว ระบบเติมตาม Playlist ที่ใส่เสมอ ถ้า Playlist ผิด ให้แก้ที่ไฟล์แล้วใส่ใหม่</p></div><button class="btn secondary" data-a="tab" data-k="fl">${IC.back}กลับไปหน้าเติมใบเช็ค</button></div>`;
+ if(!DB.length&&inner)return'<p class="empty">ยังไม่ได้ใส่ Playlist</p>';
  if(!DB.length)return hd+`<section class="b5pn"><p class="empty">ยังไม่ได้ใส่ Playlist</p><div class="b5bt"><button class="btn primary" data-a="pick" data-k="pl">${IC.up}เลือกไฟล์ Playlist</button></div></section>`;
  const ms=[...new Set(DB.map(s=>s.m))].sort((a,b)=>b5ord(b5k(DB.find(s=>s.m===a)))-b5ord(b5k(DB.find(s=>s.m===b))));
  const L=DB.map((s,i)=>[s,i]).filter(([s])=>(fm==='ทั้งหมด'||s.m===fm)&&(String(s.c)+String(s.n||'')).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b5ord(b5k(a[0]))-b5ord(b5k(b[0]))||a[1]-b[1]);
@@ -5275,7 +5451,8 @@ function vPl(){if(fm!=='ทั้งหมด'&&!DB.some(s=>s.m===fm))fm='ทั
   ${off.length?`<details class="b5off"><summary>ปลดแล้ว ${off.length} เรื่อง</summary><div class="b5tw"><table class="b5nt b5pt">${th}<tbody>${off.map(tr).join('')}</tbody></table></div></details>`:''}</section>`:'<section class="b5pn"><p class="empty">ไม่พบจอที่ค้นหา ลองพิมพ์คำอื่น หรือเลือก “ทั้งหมด”</p></section>';
  const list=`<section class="b5pn b5ls"><label class="search">${IC.search}<input id="q" placeholder="ค้นหาจอ เช่น DGT009 หรือ สีลม" value="${esc(q)}" aria-label="ค้นหาจอ"></label><p class="count">${L.length.toLocaleString()} จอ</p>
   <div class="b5list">${L.slice(0,400).map(([s,i])=>`<button class="b5sc${i===sel?' on':''}" data-a="open" data-k="${i}" aria-pressed="${i===sel}" style="--c:${b5c(b5k(s))}"><i aria-hidden="true"></i><b>${esc(b5code(s.c))}</b><span>${esc(scrName(s))}</span><em>${s.rows.filter(r=>!r.off).length}</em></button>`).join('')}</div>${L.length>400?'<p class="hint">แสดง 400 จอแรก พิมพ์ค้นหาเพื่อกรองให้แคบลง</p>':''}</section>`;
- return hd+`<div class="b5chips" role="group" aria-label="เลือกแพค">${chips}</div><div class="b5pv">${list}${det}</div>`}
+ const pv=`<div class="b5chips" role="group" aria-label="เลือกแพค">${chips}</div><div class="b5pv">${list}${det}</div>`;
+ return inner?pv:hd+pv}
 
 /* ----- ขั้นที่ 4 ----- */
 const isFilled=x=>x[2].startsWith('เติมแล้ว');
@@ -5862,7 +6039,7 @@ const vArr=()=>{const F=last.res.filter(r=>r.blob&&arrHas(r.arr));if(!F.length)r
 const vHelp=()=>`<div class="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="hlt"><div class="dlgh"><h2 id="hlt">วิธีใช้ประจำวัน</h2><button class="ib" data-a="help" aria-label="ปิด" data-focus>${IC.x}</button></div>
 <ol class="hs">
 <li><b>เตรียมไฟล์</b><span>Playlist ของวันนี้ 11 แบบ (สรุปรายการหนังแยกจอ 40Blue, 40Red, 80Blue, 80Red, CITY, Spare และ Signature Max, Show DC, BKJ1, BKJ2, Metro LED) กับใบเช็ครูปที่เติมแล้วของวันก่อนหน้า • ถ้ามีใบเช็ค CCTV / MRT ใส่ Playlist เพิ่มเติม Rama9 Connect, Digital MRT, Gateway X, Air Traveller, The 20 ด้วย (ไม่นับใน 11 แบบ)</span></li>
-<li><b>1 ใส่ Playlist</b><span>ที่หน้า “เติมใบเช็ค” ลากไฟล์ Playlist ทั้งหมดมาวาง (ไฟล์ .zip เช่น จากหน้า PLAYLIST INBOX หรือดาวน์โหลดทั้งโฟลเดอร์จาก Google Drive ลากได้เลย ไม่ต้องแตกไฟล์) ดูว่าแผง “Playlist ทุกแพค” มีจอครบทุกแพคที่ใช้ และวันที่ด้านบนถูกต้อง • ถ้ามีงานของวันก่อนค้างอยู่ กด “ล้าง Playlist (เริ่มวันใหม่)” ที่ “จัดการไฟล์ Playlist”</span></li>
+<li><b>1 ใส่ Playlist</b><span>ที่หน้า “เติมใบเช็ค” ลากไฟล์ Playlist ทั้งหมดมาวาง (ไฟล์ .zip เช่น จากหน้า PLAYLIST INBOX หรือดาวน์โหลดทั้งโฟลเดอร์จาก Google Drive ลากได้เลย ไม่ต้องแตกไฟล์) ดูว่าแผง “Playlist ทุกแพค” มีจอครบทุกแพคที่ใช้ และวันที่ด้านบนถูกต้อง • ถ้ามีงานของวันก่อนค้างอยู่ กด “ล้าง Playlist (เริ่มวันใหม่)” ที่ “อื่น ๆ เกี่ยวกับ Playlist” ด้านล่างของหน้าเติมใบเช็ค</span></li>
 <li><b>หยุดหลายวัน (เช่น เสาร์–อาทิตย์)</b><span>วันทำงานถัดไป ลากไฟล์ .zip (หรือ Playlist) ของทุกวันที่หยุดลงขั้นที่ 1 พร้อมกัน ระบบเรียงวันให้ในกล่อง “ใส่ Playlist ไว้ … วัน” ตอนกดเติม ระบบเติมต่อกันทีละวันเอง (ใบเช็คที่ได้ของวันหนึ่งเป็นไฟล์ตั้งต้นของวันถัดไป) กดเติมครั้งเดียว บันทึกครั้งเดียว ผลเหมือนเติมทีละวัน • ถ้าขาดวันไหน หรือใบเช็คเติมล่าสุดไม่ถึงวันก่อนหน้า ระบบเตือนก่อนเติม</span></li>
 <li><b>ใบเช็คจอในห้าง / อาคาร (ตั้งแต่ 4.4)</b><span>Siam Paragon (In Mall, Facade, Nextopia), Paragon Max, Parc Paragon / Interchange, Central Network (CTW 360), The District EM, The Panoramix, EMS 5M, UOB Live และ LIDO Connect — ใส่ Playlist ของสื่อเหล่านี้ในขั้นที่ 1 พร้อมไฟล์อื่น (ลาก .zip ได้) ระบบจับคู่ชีตในใบเช็คกับกลุ่มจอเอง ชื่อหนังตัดคำหน้าแบบที่ทีมเขียน (เช่น PRGFC_, EMS_5M_, UOB_LIVE_) • หนัง Content ของห้างใส่ # หรือไม่ใส่ตามแบบที่ทีมทำในแต่ละสื่อ • ไฟล์ที่ไม่ได้ส่งทุกวันใช้ฉบับล่าสุดที่มี • Playlist NTW (Nationwide) และ Customize Looker ระบบอ่านได้แล้ว แต่ยังไม่มีใบเช็คให้เติม</span></li>
 <li><b>ดู Playlist ทีละจอ (ดูอย่างเดียว)</b><span>กด “ดูทีละจอ” ในแผง Playlist เพื่อดูหนังของแต่ละจอ เลือกแพคด้านบนหรือค้นรหัสจอได้ • ระบบเติมตาม Playlist ที่ใส่เสมอ ถ้า Playlist ผิด ให้แก้ที่ไฟล์แล้วใส่ใหม่</span></li>
@@ -5940,7 +6117,7 @@ const TOURS={
   {t:'hdr',h:'มุมขวาบน',p:'วันที่ของ Playlist และรอบที่ระบบใช้ • ปุ่มหน้ายิ้มเปิด / ปิดผู้ช่วย “น้องโฟกัส” • ปุ่มสุดท้ายสลับโหมดสว่างและมืด • “ระบบทำงานอย่างไร” และ “แนะนำการใช้” อยู่ใต้เมนูด้านซ้าย'}],
  pl:[{t:'plseg',h:'แก้รายจอ หรือแก้ทุกจอพร้อมกัน',p:'แก้รายจอ: เลือกจอแล้วแก้หนังในตาราง แก้ทุกจอพร้อมกัน: ค้นชื่อหนังแล้วปลด คืน ลบ หรือเปลี่ยนชื่อในทุกจอที่พบ'},
   {t:'chips',h:'กรองตามสื่อ',p:'เลือกสื่อ หรือพิมพ์รหัสจอ เช่น DGT009 ในช่องค้นหา แล้วคลิกการ์ดจอเพื่อเปิดตาราง'},
-  {t:'plnext',h:'ขั้นนี้ไม่บังคับ',p:'ถ้า Playlist ถูกต้องแล้ว กด “ไปเติมใบเช็ครูป” ได้เลย ถ้าแก้ไว้และจะเก็บไว้ใช้ต่อ กด “บันทึกโปรเจกต์” ในหน้า “จัดการไฟล์ Playlist”'}],
+  {t:'plnext',h:'ขั้นนี้ไม่บังคับ',p:'ถ้า Playlist ถูกต้องแล้ว กด “ไปเติมใบเช็ครูป” ได้เลย ถ้าแก้ไว้และจะเก็บไว้ใช้ต่อ กด “บันทึกโปรเจกต์” ใน “อื่น ๆ เกี่ยวกับ Playlist” ด้านล่างของหน้าเติมใบเช็ค'}],
  ed:[{t:'edhead',h:'จอที่กำลังแก้',p:'รหัสจอ ชื่อจอ และสื่อของจอนี้ การแก้มีผลกับการเติมครั้งนี้ทันที'},
   {t:'edtbl',h:'ตารางหนังในจอ',p:'สวิตช์เปิด = ออนแอร์ ปิด = ปลด แก้ชื่อหนังหรือสถานะได้ในช่อง ใส่สถานะ “ถอด” ก็ปลดให้ ลูกศรเลื่อนลำดับ ถังขยะลบแถว'},
   {t:'edtools',h:'เพิ่มหนัง',p:'“+ เพิ่มหนัง” เพิ่มทีละเรื่อง “วางรายชื่อหลายบรรทัด” วางรายชื่อที่คัดลอกจาก Excel หรือ Notepad ได้ทีเดียวหลายเรื่อง'},
@@ -6005,7 +6182,7 @@ function logTick(){try{const P=LOGS||{},add=(k,m,c)=>{LOG.push({t:hm5(),k,m,c:c|
   add('เติม',`เสร็จ ${f} ไฟล์ · ${n.toLocaleString()} จอ${S.L.sec!=null?' · '+S.L.sec+' วินาที':''}`,'ok');add('พบ',w?`ต้องตรวจ ${w} รายการ`:'ไม่มีเรื่องต้องตรวจ',w?'wr':'ok')}
  if(S.sv&&!P.sv)add('บันทึก','ใบเช็คที่เติมแล้ว','ok');
  LOGS=S}catch(_){}}
-function view(){if(tab==='home')tab='fl';else if(tab==='tl')tab='pl';logTick();const ae=document.activeElement,fk=focusKey(ae);let sel=null;try{if(ae&&typeof ae.selectionStart==='number')sel=[ae.selectionStart,ae.selectionEnd]}catch(_){}
+function view(){if(tab==='home'||tab==='dat')tab='fl';else if(tab==='tl'||tab==='pl'){tab='fl';if(DB.length)B5PV=true}logTick();const ae=document.activeElement,fk=focusKey(ae);let sel=null;try{if(ae&&typeof ae.selectionStart==='number')sel=[ae.selectionStart,ae.selectionEnd]}catch(_){}
  const kv={};for(const id of['rn','am','an','at','as','o_base'])if($('#'+id))kv[id]=$('#'+id).value;
  const tb=$('.tbl'),tbs=tb?[tb.scrollTop,tb.scrollLeft]:null;
  $('#hnav').innerHTML=vNav();$('#sect').innerHTML=vSect();$('#side').innerHTML=tab==='tools'?vSide():'';{const sh=$('.shell');if(sh)sh.classList.toggle('b5w',tab!=='tools')}$('#steps').innerHTML=vSteps();$('#steps').style.display=tab==='tools'?'none':'';$('#ver').textContent=VERTXT;
@@ -6219,6 +6396,7 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyK'||e.key==='k'||e.key==='K')){e.preventDefault();if(!BUSY&&!FILLING&&!TOUR&&!WELCOME&&!PASTE){FIND=!FIND;HELP=HOW=false;view()}return} /* 5.1 */
  if(e.key==='Enter'&&e.target&&e.target.id==='fq'){e.preventDefault();const b=document.querySelector('#fres .fr');if(b)b.click();return}
  if(e.key==='Escape'&&B5SET&&!TOUR){B5SET=false;view();return}
+ if(e.key==='Escape'&&B5PV&&!TOUR){B5PV=false;view();return}
  if(e.key==='Escape'){if(TOUR){TOUR=null;view()}else if(WELCOME||HELP||HOW||PASTE||FIND||FBK){closeOv();view()}return}
  if(TOUR&&(e.key==='ArrowRight'||e.key==='ArrowLeft')&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){e.key==='ArrowRight'?ACT.tnext():ACT.tprev();view();return}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('div[role=button][data-a=pick]')){e.preventDefault();if(!BUSY&&!FILLING)openPicker(e.target.dataset.k);return}
@@ -6388,7 +6566,7 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  phnext:()=>{if(PHS&&PHS.snap)PHS.k=(PHS.k||0)+1},
  phsave:()=>{const v=(($('#phurl')||{}).value||'').trim();if(!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(v)){MQN='warn';note='ลิงก์ไม่ถูกต้อง — ใช้ลิงก์หน้ามือถือที่ขึ้นต้นด้วย https://script.google.com และลงท้ายด้วย /exec';FOCUSSEL='#phurl';return}store.set('ps_phurl',v);PHSET=false;MQN='done';note='จำลิงก์หน้ามือถือแล้ว — กด “ส่งเข้าหน้ามือถือ” ได้เลย'},
  pick:k=>{if(BUSY||FILLING)return;const m=pkStuck();if(m){MQN='warn';note=m;return}openPicker(k)},pickdir:k=>{if(BUSY||FILLING)return;const p=$('#pickdir');if(!p)return;p.dataset.k=k||'pl';p.value='';p.click()},
- adv:()=>{adv=!adv},rx:k=>{RO.has(+k)?RO.delete(+k):RO.add(+k)},tab:k=>{if(BUSY||FILLING)return;if(k==='res'&&!last)return;tab=k;cs=null;window.scrollTo(0,0)},media:k=>{fm=k},open:k=>{if(DB[+k]){cs=+k;if(innerWidth<860)setTimeout(()=>{const d=$('.b5dt');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60)}},back:()=>{cs=null},
+ adv:()=>{adv=!adv},rx:k=>{RO.has(+k)?RO.delete(+k):RO.add(+k)},tab:k=>{if(BUSY||FILLING)return;if(k==='res'&&!last)return;tab=k;cs=null;B5PV=false;window.scrollTo(0,0)},media:k=>{fm=k},open:k=>{if(DB[+k]){cs=+k;if(innerWidth<860)setTimeout(()=>{const d=$('.b5dt');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},60)}},back:()=>{cs=null},
  plday:k=>{const d=+k;if(BUSY||FILLING||!d)return;const n=PFS.filter(e=>e.d===d).length;PFS=PFS.filter(e=>e.d!==d);plSync();LIT=new Set();note=`เอา Playlist วันที่ ${thd(new Date(d))} ออกแล้ว (${n} ไฟล์)`}, /* 4.3 */
  reset:()=>{if(confirm('ล้าง Playlist ใบเช็ครูป และผลการเติมที่ใส่ไว้ทั้งหมด เพื่อเริ่มวันใหม่?')){DB=[];PFS=[];PLD=null;PLM={};PLX=[];PLI=[];OP.base='';OP.media='ทั้งหมด';BASEERR='';C=[];last=null;TC=[];TCS='';TCK=TCL=null;PICX=null;SHOT=null;RO.clear();fm='ทั้งหมด';q='';TQ='';cs=null;dirty=0;LIT=new Set();note='ล้างแล้ว เริ่มใส่ Playlist ของวันใหม่ได้เลย'}},
  add:()=>{const s=curS();if(!s)return;const i=s.rows.findIndex(r=>r.off),at=i<0?s.rows.length:i;s.rows.splice(at,0,{ad:'',ty:'',len:15,cnt:1,st:'ขึ้นใหม่',s:'',e:'',note:'',off:false});touch(s);FOCUSNEW=at},
@@ -6611,6 +6789,8 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  fillsec:()=>{if(BUSY||FILLING)return;if(tab!=='tools'){tab='home'}else tab=FTAB==='res'&&!last?'fl':FTAB||'home';cs=null;window.scrollTo(0,0)},
  b5set:()=>{B5SET=!B5SET;if(B5SET)setTimeout(()=>{const e=$('.b5dwp .ib');if(e)e.focus({preventScroll:true})},40)},b5dt:()=>{B5DT=!B5DT},b5col:()=>{B5COL=!B5COL}, /* 5.5.98 */
  b5fold:async()=>{await ACT.tools();if(B5TK.includes(TOOLV))TOOLV='pic'},b5tool:async()=>{await ACT.tools();if(!B5TK.includes(TOOLV))ACT.toolv('blank')},
+ b5pv:()=>{B5PV=!B5PV;if(B5PV)setTimeout(()=>{const e=$('#q');if(e)e.focus({preventScroll:true})},40)},
+ b5files:()=>{FLOPEN=true;setTimeout(()=>{const e=document.querySelector('.files');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},40)}, /* 5.6.0 */
  tooltop:()=>{window.scrollTo({top:0,behavior:'smooth'})},
  htab:k=>{HTAB=k},
  htool:async k=>{if(BUSY||FILLING)return;FIND=false;await ACT.tools();ACT.toolv(k)},find:()=>{if(BUSY||FILLING)return;FIND=!FIND;HELP=HOW=false},
