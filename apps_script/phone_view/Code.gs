@@ -9,7 +9,7 @@
  *   คนถ่ายรูป (คอลัมน์ B) = เห็นเฉพาะใบของตัวเอง ดูอย่างเดียว
  * - 5.5.87: เมนูลิงก์หน้ามือถือให้ลิงก์สำหรับ LINE (?openExternalBrowser=1) • หน้ามือถือไม่โหลดฟอนต์จากเน็ต (เปิดเร็วขึ้น)
  * - 5.5.94: เก็บ Playlist ของแต่ละจอที่ส่งมาด้วย (ปุ่ม “ดู Playlist ของจอนี้” ไฮไลท์เรื่องที่ยังไม่ถ่าย)
- * - 5.6.4: แตะชื่อหนัง → ตัวอย่างสินค้า (ภาพนิ่ง 3 ภาพจากวิดีโอของหนัง เก็บแยกในโฟลเดอร์ “ตัวอย่างสินค้า”) และลำดับการออนของจอ (จาก PDF Playlist)
+ * - 5.6.9: แตะชื่อหนัง → ตัวอย่างสินค้า (ภาพนิ่ง 3 ภาพจากวิดีโอของหนัง เก็บแยกในโฟลเดอร์ “ตัวอย่างสินค้า”) และลำดับการออนของจอ (จาก PDF Playlist)
  * ไม่มีการใช้ AI ในการทำงาน — เป็นสคริปต์ธรรมดา
  */
 const CFG = {
@@ -19,7 +19,7 @@ const CFG = {
   studioOrigin: 'https://playlist-system.github.io',   // เว็บ PHOTO CHECK STUDIO ที่ส่งข้อมูลมาได้
   tz: 'Asia/Bangkok',
   maxPeople: 80,
-  snapShards: 64,          // 5.6.4: ภาพตัวอย่างสินค้าแบ่งเก็บ 64 ไฟล์ (เปิดเฉพาะไฟล์ที่มีหนังเรื่องนั้น)
+  snapShards: 64,          // 5.6.9: ภาพตัวอย่างสินค้าแบ่งเก็บ 64 ไฟล์ (เปิดเฉพาะไฟล์ที่มีหนังเรื่องนั้น)
   snapKeepDays: 75,        // ภาพที่ไม่ได้ส่งซ้ำเกิน 75 วันลบออก
 };
 const P_ = () => PropertiesService.getScriptProperties();
@@ -165,7 +165,7 @@ function cleanPerson_(x) {
     if (!v || !Array.isArray(v.r)) return;
     pls[s(k, 80)] = { d: num(v.d), r: v.r.slice(0, 400).map(r => { const o = [s(r[0]), num(r[1]), num(r[2]), s(r[3], 20), s(r[4], 20), s(r[5]), r[6] ? 1 : 0]; if (r[7]) o.push(s(r[7])); return o; }) };
   });
-  // 5.6.4: ลำดับการออนของจอ lo = {n: [[ชื่อ, วินาที]] (ชื่อหนังครั้งเดียวต่อคน), s: {lk: {d: วันที่ PDF, t: วินาทีต่อรอบ, ok, q: [index ใน n ตามลำดับ]}}}
+  // 5.6.9: ลำดับการออนของจอ lo = {n: [[ชื่อ, วินาที]] (ชื่อหนังครั้งเดียวต่อคน), s: {lk: {d: วันที่ PDF, t: วินาทีต่อรอบ, ok, q: [index ใน n ตามลำดับ]}}}
   let lo = null;
   const LO = x && x.lo && typeof x.lo === 'object' && Array.isArray(x.lo.n) ? x.lo : null;
   if (LO) {
@@ -247,7 +247,7 @@ function recvSave(pay) {
   }
 }
 
-// ===================== 5.6.4: ภาพตัวอย่างสินค้า =====================
+// ===================== 5.6.9: ภาพตัวอย่างสินค้า =====================
 // PHOTO CHECK STUDIO ดึงภาพนิ่ง 3 ภาพจากวิดีโอของหนัง (โฟลเดอร์ตัวอย่างสินค้า เช่น ALLVDO) แล้วส่งมาทีละชุดผ่านหน้ารับข้อมูล
 // คีย์ = ชื่อหนังตัวเล็ก เฉพาะ a-z 0-9 (แบบเดียวกับ fk ในหน้ามือถือ) • เก็บใน 64 ไฟล์ snap_00.json … snap_63.json + snap_index.json (คีย์ → วันที่ส่ง, ลายเซ็นไฟล์)
 function snapFolder_() {
@@ -408,7 +408,7 @@ window.addEventListener('message', function (e) {
     S.res = r; S.step = 'done'; if (S.pay.sn) S.sn = { i: 0, n: 0, saved: 0, have: 0, miss: 0 }; draw(); tell({ t: 'done', ok: true, people: r.people, screens: r.screens, fresh: r.fresh, noMail: r.noMail, skipped: r.skipped, snaps: 1 });
   }).recvSave(S.pay);
 });
-// 5.6.4: ภาพตัวอย่างสินค้า — ระบบถามว่ามีแล้วกี่เรื่อง (snapq) แล้วส่งที่ขาดมาทีละชุด (snaps) จบด้วย snapend
+// 5.6.9: ภาพตัวอย่างสินค้า — ระบบถามว่ามีแล้วกี่เรื่อง (snapq) แล้วส่งที่ขาดมาทีละชุด (snaps) จบด้วย snapend
 window.addEventListener('message', function (e) {
   var m = e.data;
   if (e.origin !== D.studio || !m || !m.psPH || !S.res) return;

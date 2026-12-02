@@ -6678,14 +6678,17 @@ async function phSnap(fs){const people=[];
    วิดีโอ: หาไฟล์จากชื่อหนัง (ชื่อไฟล์มีชื่อหนังอยู่ข้างใน — ขนาดจออยู่หน้าหรือหลังก็ได้) ใช้รายการไฟล์ .sort_ads_video_index.json ของโฟลเดอร์แพคถ้ามี ไม่มีก็เปิดโฟลเดอร์ตามวันที่ในชื่อหนัง
    ภาพทำในเบราว์เซอร์เครื่องนี้ ส่งเฉพาะภาพเล็ก 3 ภาพต่อเรื่อง ไม่ส่งวิดีโอ • จำภาพที่ทำแล้วไว้ในเครื่อง (ครั้งต่อไปไม่ต้องทำใหม่) และส่งเฉพาะเรื่องที่หน้ามือถือยังไม่มี */
 let PLPDF=[],PLLOOP=null,PDFJS=null,VDO=null,VDOP=null,SNR=null,SNRES=null; /* PLPDF = ไฟล์ PDF Playlist • PLLOOP = ผลอ่าน {sig, L:[…]} • VDO = โฟลเดอร์ตัวอย่างสินค้า • SNR = กำลังทำภาพ {i, n, …} • SNRES = ผลส่งภาพล่าสุด */
-const isPlPdf=f=>/\.pdf$/i.test(f.name)&&/playlist/i.test(f.name);
+const isPlPdf=f=>/\.pdf$/i.test(f.name)&&/playlist|metro\s*led/i.test(f.name); /* 5.6.9: PDF Metro LED บางวันไม่มีคำว่า Playlist ในชื่อ */
 function pdfAdd(fs){const M=new Map(PLPDF.map(f=>[f.name,f]));for(const f of fs)if(!M.has(f.name)||(M.get(f.name).lastModified||0)<=(f.lastModified||0))M.set(f.name,f);PLPDF=[...M.values()];PLLOOP=null;PHS=null;return fs.length}
 async function pdfLib(){if(PDFJS)return PDFJS;const tx=id=>{const e=document.getElementById(id);return e?e.textContent:''},m=tx('pdfjs-m'),w=tx('pdfjs-w');if(!m||!w)throw new Error('ไม่มีตัวอ่าน PDF ในหน้านี้');
  const bu=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'})),L=await import(bu(m));L.GlobalWorkerOptions.workerSrc=bu(w);PDFJS=L;return L}
+/* 5.6.9: สระ / วรรณยุกต์ไทยใน PDF บางไฟล์เป็นรหัสพิเศษของฟอนต์ (U+F700–F71A เช่น สบู + U+F70A = สบู่) → ตัวไทยปกติ • นํ้า → น้ำ */
+const LPTH={'\uf700':'ฐ','\uf701':'ิ','\uf702':'ี','\uf703':'ึ','\uf704':'ื','\uf705':'่','\uf706':'้','\uf707':'๊','\uf708':'๋','\uf709':'์','\uf70a':'่','\uf70b':'้','\uf70c':'๊','\uf70d':'๋','\uf70e':'์','\uf70f':'ญ','\uf710':'ั','\uf711':'ํ','\uf712':'็','\uf713':'่','\uf714':'้','\uf715':'๊','\uf716':'๋','\uf717':'์','\uf718':'ุ','\uf719':'ู','\uf71a':'ฺ'};
+const lpTh=s=>String(s).replace(/[\uf700-\uf71a]/g,c=>LPTH[c]||c).replace(/\u0e4d([\u0e48-\u0e4b]?)\u0e32/g,'$1\u0e33');
 /* อ่านหน้า PDF 1 หน้า: it = [{s, x, y}] → {title, loop (วินาทีต่อรอบ), seq: [[ชื่อ, วินาที]], tot, ok} */
 const LP={NO:/^(no\.?|ลำดับ|#)$/i,TOT:/^(total|จำนว|duration|sec\.?|วินาที)/i,INT:/^\d{1,3}$/,HMS:/^(\d{1,2}):(\d\d):(\d\d)$/};
 const lpName=s=>!LP.INT.test(s)&&!LP.HMS.test(s)&&s.length>=4&&/[A-Za-z]/.test(s)&&/[_\-]|\d+s\b/.test(s);
-function lpPage(items){const it=items.filter(i=>i.s&&i.s.trim()).map(i=>({...i,s:i.s.trim()})).sort((a,b)=>b.y-a.y||a.x-b.x),rows=[];
+function lpPage(items,loose){const it=items.filter(i=>i.s&&i.s.trim()).map(i=>({...i,s:lpTh(i.s.trim())})).sort((a,b)=>b.y-a.y||a.x-b.x),rows=[];
  for(const i of it){const r=rows[rows.length-1];if(r&&r.y-i.y<2.4)r.it.push(i);else rows.push({y:i.y,it:[i]})}rows.forEach(r=>r.it.sort((a,b)=>a.x-b.x));
  let hi=rows.findIndex(r=>r.it.filter(i=>LP.NO.test(i.s)).length>=2);const G=[];
  if(hi>=0){const H=rows[hi].it.concat(rows[hi-1]&&rows[hi-1].y-rows[hi].y<4?rows[hi-1].it:[]).sort((a,b)=>a.x-b.x),nos=H.filter(i=>LP.NO.test(i.s));
@@ -6699,8 +6702,14 @@ function lpPage(items){const it=items.filter(i=>i.s&&i.s.trim()).map(i=>({...i,s
  let loop=0;const top=rows.slice(0,Math.max(hi,0)+1);for(const r of top)for(const i of r.it){const m=i.s.match(LP.HMS);if(m&&!loop)loop=+m[1]*3600+ +m[2]*60+ +m[3]}
  const title=rows.slice(0,Math.max(hi,1)).map(r=>r.it.map(i=>i.s).join(' ')).join(' | '),out=[];
  rows.slice(hi+1).forEach(r=>G.forEach((g,gi)=>{const R=r.it.filter(i=>i.x>=g.x0-3&&i.x<g.xe-3);if(!R.length)return;
-  const no=R.find(i=>LP.INT.test(i.s)&&i.x<g.x0+10),nm=R.find(i=>lpName(i.s)&&i.x>(no?no.x:g.x0-1)&&(g.tx==null||i.x<g.tx-2));if(!nm)return;
-  const sc=g.tx!=null?R.find(i=>LP.INT.test(i.s)&&i.x>=g.tx-4):R.filter(i=>LP.INT.test(i.s)&&i.x>nm.x).pop();out.push({g:gi,y:r.y,no:no?+no.s:0,name:nm.s,sec:sc?+sc.s:0})}));
+  const no=R.find(i=>LP.INT.test(i.s)&&i.x<g.x0+10),xa=no?no.x:g.x0-1,inN=i=>i!==no&&i.x>xa&&(g.tx==null||i.x<g.tx-2);let nm=R.find(i=>lpName(i.s)&&inN(i));
+  let sc=g.tx!=null?R.find(i=>LP.INT.test(i.s)&&i.x>=g.tx-4):nm?R.filter(i=>LP.INT.test(i.s)&&i.x>nm.x).pop():null;
+  if(loose&&!(no&&sc))return; /* Metro LED: นับเฉพาะแถวที่มีเลขลำดับและวินาที (ใต้ตารางมีส่วน NEW SPOT ที่มีแต่ชื่อหนัง) */
+  const T=R.filter(i=>inN(i)&&i!==sc&&!LP.HMS.test(i.s)&&(!sc||i.x<sc.x)).sort((a,b)=>a.x-b.x),te=i=>i.w!=null?i.x+i.w:null; /* 5.6.9: ชื่อภาษาไทยมักแยกเป็นหลายชิ้นติดกัน (เช่น “Ajinomoto_” + “เติมอูมามิ_30s_16Nov”) → ต่อชิ้นที่ติดกัน */
+  let J='';if(nm){let a=T.indexOf(nm),b=a;if(a<0){J=nm.s}else{while(a>0&&te(T[a-1])!=null&&Math.abs(T[a].x-te(T[a-1]))<=1.5)a--;while(b+1<T.length&&te(T[b])!=null&&Math.abs(T[b+1].x-te(T[b]))<=1.5)b++;J=T.slice(a,b+1).map(i=>i.s).join('')}}
+  else if(loose&&g.tx!=null&&no&&sc){J=T.filter(i=>!LP.INT.test(i.s)).map(i=>i.s).join(' ').replace(/\s+/g,' ').trim();if(J.length<2||!/[A-Za-zก-๙]/.test(J))return} /* Metro LED: Traffic MTP / Programmatic / EDA ไม่มี _ ก็นับ */
+  else return;
+  out.push({g:gi,y:r.y,no:no?+no.s:0,name:J,sec:sc?+sc.s:0})}));
  const allNo=out.length&&out.every(o=>o.no);out.sort(allNo?(a,b)=>a.no-b.no:(a,b)=>a.g-b.g||b.y-a.y);
  const seq=out.map(o=>[o.name,o.sec]),tot=seq.reduce((a,b)=>a+b[1],0);return{title,loop,seq,tot,ok:!!loop&&tot===loop&&seq.every(z=>z[1]>0)}}
 /* หัวกระดาษ → รหัสจอ / ชื่อจอ / วันที่ */
@@ -6723,19 +6732,26 @@ async function pdfLoops(prog){const sig=PLPDF.map(f=>f.name+'|'+f.size+'|'+(f.la
  const L=[],bad=[];if(!PLPDF.length){PLLOOP={sig,L,bad};return PLLOOP}
  let lib;try{lib=await pdfLib()}catch(e){PLLOOP={sig,L,bad:PLPDF.map(f=>f.name),err:errN(e)};return PLLOOP}
  let fi=0;for(const f of PLPDF){fi++;if(prog)prog(fi,PLPDF.length,f.name);let doc;try{doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer()),verbosity:0,isEvalSupported:false}).promise}catch(_){bad.push(f.name);continue}
-  for(let p=1;p<=doc.numPages;p++){let r;try{const pg=await doc.getPage(p),tc=await pg.getTextContent();r=lpPage(tc.items.map(t=>({s:t.str,x:t.transform[4],y:t.transform[5]})))}catch(_){r=null}
-   if(!r||r.seq.length<2)continue;const H=lpHead(r.title);L.push({k:'L'+L.length,code:H.code,name:H.name,nn:lpNorm(H.name),d:lpDate(r.title,f.name)||lpDate('',f.name),t:r.loop||r.tot,ok:r.ok,seq:r.seq,f:f.name,p,mt:f.lastModified||0,am:/06\.00\s*-\s*09\.59/.test(f.name)})}
+  for(let p=1;p<=doc.numPages;p++){let r;try{const pg=await doc.getPage(p),tc=await pg.getTextContent();r=lpPage(tc.items.map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],w:t.width})),/METRO\s*LED/i.test(f.name))}catch(_){r=null}
+   if(!r||r.seq.length<2)continue;const H=lpHead(r.title);
+   if(!H.code&&/METRO\s*LED/i.test(f.name+' '+r.title)){H.code='METRO';H.name=H.name||'Metro LED';if(!r.loop){r.loop=3600;r.ok=r.tot===3600&&r.seq.every(z=>z[1]>0)}} /* 5.6.9: PDF Metro LED (ตาราง # / Code / Duration 4 ชุด ไม่มีรหัสจอในหัว) = ลำดับของจอ Metro ทุกจอ รอบละ 1 ชั่วโมง */
+   L.push({k:'L'+L.length,code:H.code,name:H.name,nn:lpNorm(H.name),d:lpDate(r.title,f.name)||lpDate('',f.name),t:r.loop||r.tot,ok:r.ok,seq:r.seq,f:f.name,p,mt:f.lastModified||0,am:/06\.00\s*-\s*09\.59/.test(f.name)})}
   try{doc.destroy()}catch(_){}}
  PLLOOP={sig,L,bad};return PLLOOP}
 /* จอในใบเช็ค → ลำดับการออน: รหัสจอก่อน แล้ว ID ของ CITY ที่ไม่มีหน้าของตัวเอง → THE CITY แล้วชื่อจอ */
 function lpPick(L,c,pd){const k=lpCode(c.c),best=A=>{if(!A.length)return null;const sc=x=>[x.am?0:1,pd&&x.d&&x.d<=pd+864e5?1:0,x.d||0,x.mt];return A.slice().sort((a,b)=>{const p=sc(a),q=sc(b);for(let i=0;i<p.length;i++)if(p[i]!==q[i])return q[i]-p[i];return 0})[0]};
- if(/^(DGT|BKJ|ID|METRO)/.test(k)){const h=best(L.filter(x=>x.code===k));if(h)return h;if(/^ID\d/.test(k)){const z=best(L.filter(x=>x.nn==='THECITY'));if(z)return z}return null} /* จอที่มีรหัส (DGT / BKJ / ID / METRO) ไม่มีหน้าของตัวเอง = ไม่มีลำดับ ไม่เดาจากชื่อ */
+ if(/^(DGT|BKJ|ID|METRO)/.test(k)){const h=best(L.filter(x=>x.code===k));if(h)return h;if(/^METRO\d/.test(k)){const z=best(L.filter(x=>x.code==='METRO'));if(z)return z} /* 5.6.9 */if(/^ID\d/.test(k)){const z=best(L.filter(x=>x.nn==='THECITY'));if(z)return z}return null} /* จอที่มีรหัส (DGT / BKJ / ID / METRO) ไม่มีหน้าของตัวเอง = ไม่มีลำดับ ไม่เดาจากชื่อ */
  const cs=[c.l,c.c].map(lpNorm).filter(s=>s.length>=5),A=L.filter(x=>x.nn.length>=4&&cs.some(s=>x.nn.includes(s)||(x.nn.length>=5&&s.includes(x.nn))));if(A.length)return best(A.filter(x=>x.nn===A[0].nn));
  const w=String(c.c||'').toUpperCase().match(/^[A-Z]{4,}/),pn=lpNorm(c.p);
  const B=L.filter(x=>!x.code&&((w&&x.name.toUpperCase().split(/[^A-Z0-9]+/).includes(w[0]))||(pn.length>=5&&x.nn===pn)));return B.length&&B.every(x=>x.nn===B[0].nn)?best(B):null}
+/* 5.6.9: หนังที่ลงเฉพาะบางจอ Metro (ชื่อลงท้าย “(Only LEDMETRO_030)” = เฉพาะจอ 030 • “(Only !LEDMETRO_030)” = ทุกจอยกเว้น 030) → ลำดับของแต่ละจอ */
+const MTAG=/\s*\(\s*only\s*(!?)\s*(?:LED)?METRO[\s_-]*0*(\d+)\s*\)\s*$/i;
+function lpScr(x,c){if(x.code!=='METRO'||!x.seq.some(z=>MTAG.test(z[0])))return x;const n=scrNum(c.c),seq=[];
+ for(const [nm,sec] of x.seq){const m=nm.match(MTAG);if(!m){seq.push([nm,sec]);continue}const hit=n!=null&&+m[2]===n;if(m[1]?!hit:hit)seq.push([nm.replace(MTAG,''),sec])}
+ const T=new Set(x.seq.map(z=>(z[0].match(MTAG)||[])[2]).filter(Boolean).map(Number));return{...x,k:x.k+'#'+(n!=null&&T.has(n)?n:'o'),seq}} /* จอที่ไม่มีหนังเฉพาะจอ ใช้ลำดับชุดเดียวกัน */
 const lpPack=(x,N,ix)=>({d:x.d,t:x.t,ok:x.ok?1:0,q:x.seq.map(([n,s])=>{const key=n+'\u0001'+s;if(!ix.has(key)){ix.set(key,N.length);N.push([n,s])}return ix.get(key)})});
 async function phLoops(people){if(!PLPDF.length)return{n:0,m:0};const R=await pdfLoops(),pd=DB.reduce((m,s)=>Math.max(m,+s.pd||0),0);let n=0,m=0;
- for(const p of people){const N=[],ix=new Map(),S={};for(const c of p.screens){n++;const x=lpPick(R.L,c,pd);if(!x)continue;m++;if(!S[x.k])S[x.k]=lpPack(x,N,ix);c.lk=x.k}if(N.length)p.lo={n:N,s:S}}
+ for(const p of people){const N=[],ix=new Map(),S={};for(const c of p.screens){n++;const x0=lpPick(R.L,c,pd);if(!x0)continue;m++;const x=lpScr(x0,c);if(!S[x.k])S[x.k]=lpPack(x,N,ix);c.lk=x.k}if(N.length)p.lo={n:N,s:S}}
  return{n,m,files:PLPDF.length,pages:R.L.length,bad:R.bad.length,err:R.err||''}}
 
 /* ----- ตัวอย่างสินค้า: หาไฟล์วิดีโอ ----- */
@@ -7022,7 +7038,7 @@ async function fillRun(list,o,L,out,bt){const on=buildOn(o),ms=DB.find(s=>s.m===
      if(!r)r={rep:[['ทั้งไฟล์','เติมไฟล์นี้ไม่ได้','ตรวจ: เติมไฟล์นี้ไม่ได้ ไฟล์เสีย หรือไม่ใช่ใบเช็ครูป (.xlsm / .xlsx)',0]],blob:null};
      if(r.blob)r.arr=A}
     if(r.blob)try{const P=await wbPost(u8buf(r.blob),{tidy:false}); /* 5.6.9: ตรวจสูตรคะแนนในชีต Analysis ทุกครั้งที่เติม — ชี้ชีตที่ไม่มีจอ / #REF! / ช่องของจออื่น → แก้ให้ชี้ช่อง % ของจอนั้น (หาช่องเจอช่องเดียว) • หาไม่เจอ → ต้องแก้ */
-     if((P.fixes||[]).length){r.blob=new Uint8Array(P.buf);for(const x of P.fixes)r.rep.push(['Analysis',x.code,`ตรวจ: แก้สูตรคะแนนในชีต Analysis ให้แล้ว — สูตรเดิม${x.was||'ชี้ช่องผิด'} ตอนนี้ชี้ช่อง % ของจอนี้ (${x.to.replace(/^=/,'')})`,0])}
+     if((P.fixes||[]).length){r.blob=new Uint8Array(P.buf);for(const x of P.fixes)r.rep.push(['Analysis',x.code,`ตรวจ: แก้สูตรคะแนนในชีต Analysis ให้แล้ว — สูตรเดิม${x.was||'ชี้ช่องผิด'} ตอนนี้ชี้ช่อง % ของจอนี้ในชีต ${(String(x.to).match(/^=?'?(.+?)'?!/)||[,'ของจอ'])[1].replace(/''/g,"'")}`,0])}
      for(const b of P.anaBad||[])r.rep.push(['Analysis',b.code,`ตรวจ: สูตรคะแนนในชีต Analysis ใช้ไม่ได้ — ${b.why} • แก้ช่อง Score ของจอนี้ในชีต Analysis เอง (สูตรตอนนี้ ${b.f})`,0])}catch(_){}
     if(r.blob&&out)out.file(f.name,r.blob,{createFolders:false});if(r.blob&&sdb()){let nd=f.nd;try{if(!nd)nd=sheetNeeds(f.buf,f.name)}catch(_){nd=null}const x=nd&&(sdbCheck([{name:f.name,codes:ndCodesX(nd)}])||[])[0];
      if(x&&x.who){for(const m of x.miss)if(m.pl)r.rep.push(['ฐานข้อมูลจอ',m.c,`ตรวจ: ใบนี้ไม่มีจอนี้ แต่ฐานข้อมูลจอบอกว่าเป็นของ${x.who} (${m.pk||'ไม่ระบุแพค'}${m.loc?' • '+m.loc:''}) และมีหนังใน Playlist วันนี้ — ใบนี้จึงไม่ได้เติมจอนี้`,0]);
