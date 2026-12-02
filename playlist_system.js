@@ -210,6 +210,7 @@
  *   เวอร์ชัน 5.6.5: ตัวกันไฟล์ Excel ก่อนบันทึก + แถว Analysis เลยขีด + หมายเหตุ ออนแค่
  *   เวอร์ชัน 5.6.6: ใบเปล่า เพิ่มจอไม่ใส่วันที่หลง + สูตรแถบแรก + ล้างวันที่ถ่ายแถว # + แถว Analysis แพคใหม่
  *   เวอร์ชัน 5.6.7: ตรวจสูตร Analysis ที่ชี้ชีตไม่มีจอ
+ *   เวอร์ชัน 5.6.8: ลบชีตที่ไม่เหลือจอ • สร้างชีตแพค / Metro LED ให้เอง • ลำดับแพคในชีต Analysis
  * ======================================================================
  */
 
@@ -7221,6 +7222,11 @@ function sdbAddPlan(files) {
             ex0 = kind && ((f.nd && f.nd.names) || []).find(n => xKindOf(n) === kind),
             b = kind && !ex0 && !(kd === 'BKJ2' && !ab && c.length) ? xBase(f.nd && f.nd.X, kind) : '';
           if (ex0) {
+            const b2 = xBase(f.nd && f.nd.X, kind);
+            if (b2 && b2 !== ex0) {
+              adds.push({ sn: ex0, code: xName(r.k), fmt: '', loc: r.loc, k: r.k, mk: b2, rep: ex0 });
+              continue;
+            } /* 5.6.8: ชีตเดิมว่าง → ลบแล้วสร้างใหม่ชื่อเดิม (ตอนทำ ตรวจอีกครั้งว่าว่างจริง) */
             skip.push({
               code: r.c,
               why: `มีชีต ${ex0} อยู่แล้ว แต่ระบบอ่านจอในชีตนั้นไม่ได้ (ชีตว่าง / ซ่อนไว้ หรือแถวเลื่อน) —`,
@@ -7257,11 +7263,10 @@ function sdbAddPlan(files) {
       }
       const sn = m && (S.find(z => z.media === m) || {}).sn,
         ex0 = !sn && m && ((f.nd && f.nd.names) || []).find(n => !notChk(n) && mediaOf(n) === m),
-        b =
-          !sn && !ex0 && m && PKGS.has(m)
-            ? blkBase(S, m)
-            : ''; /* 5.5.9: ไม่มีชีตแพค → สร้างจากชีตแพคที่มีอยู่ */
+        b = !sn && m && PKGS.has(m) ? blkBase(S, m) : ''; /* 5.5.9: ไม่มีชีตแพค → สร้างจากชีตแพคที่มีอยู่ */
       if (sn) adds.push({ sn, code: r.c, fmt: r.fmt, loc: r.loc, k: r.k });
+      else if (ex0 && b && b !== ex0)
+        adds.push({ sn: ex0, code: r.c, fmt: r.fmt, loc: r.loc, k: r.k, mk: b, rep: ex0 });
       else if (ex0)
         skip.push({
           code: r.c,
@@ -7807,6 +7812,15 @@ function sdbMovePlan(files, fail = []) {
               mk = b;
             }
           } /* 5.5.9 */
+          let rp = '';
+          if (!t && ex0) {
+            const b2 = xBase(fy && fy.nd && fy.nd.X, kd === 'BKJ2' ? (ab ? 'BKJ2' + ab : '') : kd);
+            if (b2 && b2 !== ex0) {
+              t = { sn: ex0 };
+              mk = b2;
+              rp = ex0;
+            }
+          } /* 5.6.8 */
           if (!t && ex0) {
             why = `ใบของ${r.to}มีชีต ${ex0} แต่ระบบอ่านจอในชีตนั้นไม่ได้`;
             continue;
@@ -7829,6 +7843,7 @@ function sdbMovePlan(files, fail = []) {
             tsn: t.sn,
             who: r.to,
             mk,
+            rep: rp,
           };
           break;
         }
@@ -7859,6 +7874,15 @@ function sdbMovePlan(files, fail = []) {
             mk = b;
           }
         } /* 5.5.9: ใบใหม่ไม่มีชีตแพค → สร้าง */
+        let rp = '';
+        if (!sn && ex0) {
+          const b2 = blkBase(S, m);
+          if (b2 && b2 !== ex0) {
+            sn = ex0;
+            mk = b2;
+            rp = ex0;
+          }
+        } /* 5.6.8 */
         if (!sn && ex0) {
           why = `ใบของ${r.to}มีชีต ${ex0} แต่ระบบอ่านจอในชีตนั้นไม่ได้`;
           continue;
@@ -7878,6 +7902,7 @@ function sdbMovePlan(files, fail = []) {
           tsn: sn,
           who: r.to,
           mk,
+          rep: rp,
         };
         break;
       }
@@ -7918,6 +7943,7 @@ async function sdbMoveApply(files, mv, sel, mo = {}) {
       loc: m.loc,
       k: m.k,
       mk: m.mk,
+      rep: m.rep,
       hist: m.hist,
       hx: m.hx,
     }),
@@ -8028,8 +8054,10 @@ async function sdbMoveApply(files, mv, sel, mo = {}) {
       });
     let P2 = { buf: A.buf, hid: [], rm: 0, add: 0, ana: '' };
     try {
-      P2 = await wbPost(A.buf, { hide: A.emptied || [], rm: (A.removed || []).map(d => d.code), add });
+      P2 = await wbPost(A.buf, { rm: (A.removed || []).map(d => d.code), add });
     } catch (_) {}
+    const X = await dropEmpty(P2.buf, A.emptied || []);
+    P2.buf = X.buf; /* 5.6.8: เอาแถว Analysis ออกก่อน แล้วค่อยลบชีตที่ว่าง */
     f.buf = P2.buf;
     f.nd = null;
     try {
@@ -8039,7 +8067,8 @@ async function sdbMoveApply(files, mv, sel, mo = {}) {
     }
     post.push({
       name: n,
-      hid: P2.hid,
+      hid: X.hid,
+      del: X.del,
       rm: P2.rm,
       add: P2.add,
       fix: P2.fix || 0,
@@ -8300,7 +8329,7 @@ async function wbPost(buf, o) {
     }
   }
   const AE = SH.find(x => /ANALYS|วิเคราะห์/i.test(x.getAttribute('name') || ''));
-  if (AE && ((o.rm || []).length || (o.add || []).length || o.fixAll !== false)) {
+  if (AE && ((o.rm || []).length || (o.add || []).length || o.fixAll !== false || o.sortAna)) {
     /* 5.5.11: ตรวจสูตรคะแนนทุกครั้ง */ const p = pathOf(AE),
       af = p && zip.file(p),
       an = AE.getAttribute('name');
@@ -8448,10 +8477,32 @@ async function wbPost(buf, o) {
           ix = gi;
         } else {
           /* 5.6.6: แพคใหม่ (เช่น ชีต 40Red ที่ระบบเพิ่งสร้าง) → ต่อจากแพคที่อยู่ก่อนหน้าในแถบชีต (40Blue) • ไม่มี → ก่อนแพคถัดไป • ไม่มีทั้งคู่ → ท้ายตาราง */
+          const rA = anaRk(A.sheet);
+          let k =
+            -1; /* 5.6.8: แพคที่รู้ลำดับ (anaRk) → ต่อจากแพคที่มาก่อนตามลำดับของทีม (80 Red → 80 Blue → 40 Red → 40 Blue → Spare → BKJ → Metro) */
+          if (rA != null) {
+            const rs = L.map(x => anaRk(x.sheet) ?? anaRk(x.pack));
+            for (let q = L.length - 1; q >= 0; q--)
+              if (rs[q] != null && rs[q] <= rA) {
+                k = q;
+                break;
+              } /* ต่อจากแถวสุดท้ายที่ลำดับไม่เกินแพคนี้ (ใบที่เรียงไม่ตรงลำดับ = ตำแหน่งที่ผิดลำดับน้อยที่สุด) */
+            if (k >= 0) {
+              tp = L[k];
+              at = tp.r + 1;
+              ix = k + 1;
+            } else {
+              k = rs.findIndex(v => v != null && v > rA);
+              if (k >= 0) {
+                tp = L[k];
+                at = tp.r;
+                ix = k;
+              }
+            }
+          }
           const on = SH.map(e => e.getAttribute('name')),
             oi = on.indexOf(A.sheet);
-          let k = -1;
-          if (oi >= 0) {
+          if (k < 0 && oi >= 0) {
             for (let j = oi - 1; j >= 0 && k < 0; j--)
               for (let q = L.length - 1; q >= 0; q--)
                 if (L[q].sheet === on[j]) {
@@ -8529,6 +8580,131 @@ async function wbPost(buf, o) {
         }
         L.splice(ix, 0, { r: at, code: A.code, sheet: A.sheet, pack: pk, add: 1 });
         out.add++;
+      }
+      /* 5.6.8: เรียงแถวตามลำดับแพคของทีม (เมื่อสั่ง sortAna) — ย้ายทั้งแถว (ค่า สูตร รูปแบบ ช่องรวม) • แถวที่ไม่รู้แพคติดไปกับแถวก่อนหน้า • ไม่ทำถ้ามีอะไรชี้ช่องแถวใดแถวหนึ่งในตาราง (เรียงแล้วจะชี้ผิดจอ) */
+      if (o.sortAna && L.length > 1) {
+        const rws = L.map(x => x.r).sort((a, b) => a - b),
+          r0 = rws[0],
+          r1 = rws[rws.length - 1];
+        let pv = -1;
+        const ky = L.map((x, i) => {
+            const v = anaRk(x.sheet) ?? anaRk(x.pack);
+            if (v != null) pv = v;
+            return [v != null ? v : pv + 0.5, x.r];
+          }),
+          ord = L.map((x, i) => i).sort((a, b) => ky[a][0] - ky[b][0] || ky[a][1] - ky[b][1]),
+          src = ord.map(i => L[i].r);
+        const an2 = String(an).replace(/'/g, "''"),
+          esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+          bare = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(an) ? '|' + esc(an) : '';
+        const inB = r => r >= r0 && r <= r1,
+          rgOK = (a, b) => b < r0 || a > r1 || (a <= r0 && b >= r1);
+        const refRe = () =>
+            new RegExp(
+              `(?:'${esc(an2)}'${bare})!\\$?[A-Z]{1,3}\\$?(\\d+)(?::\\$?[A-Z]{1,3}\\$?(\\d+))?`,
+              'g',
+            ),
+          xOK = t => {
+            for (const m of String(t).matchAll(refRe())) {
+              const a = +m[1],
+                b = m[2] ? +m[2] : a;
+              if (!rgOK(Math.min(a, b), Math.max(a, b))) return false;
+            }
+            return true;
+          };
+        let why = '';
+        if (rws.some((r, i) => i && r !== rws[i - 1] + 1)) why = 'แถวในตารางไม่ต่อกัน';
+        if (!why && src.some((r, i) => r !== rws[i])) {
+          const M = mcs(),
+            mm = M
+              ? [...M.getElementsByTagNameNS(NS, 'mergeCell')]
+                  .map(mc => [mc, mc.getAttribute('ref').match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/)])
+                  .filter(z => z[1])
+              : [];
+          if (mm.some(([, m]) => +m[2] !== +m[4] && !rgOK(+m[2], +m[4]))) why = 'มีช่องรวมหลายแถวในตาราง';
+          for (const tg of ['hyperlink', 'conditionalFormatting', 'dataValidation', 'selection']) {
+            if (why || tg === 'selection') continue;
+            for (const e of sh.doc.getElementsByTagNameNS(NS, tg))
+              for (const q of String(e.getAttribute('ref') || e.getAttribute('sqref') || '').split(/\s+/)) {
+                const m = q.match(/^[A-Z]+(\d+)(?::[A-Z]+(\d+))?$/);
+                if (m && !rgOK(+m[1], +(m[2] || m[1]))) why = 'มีลิงก์ / รูปแบบตามเงื่อนไขในบางแถวของตาราง';
+              }
+          }
+          for (const [r, e] of sh.rows) {
+            if (why) break;
+            for (const fe of e.getElementsByTagNameNS(NS, 'f')) {
+              const t = fe.textContent;
+              for (const m of t.matchAll(
+                /(?<![A-Za-z0-9_!'.$])\$?[A-Z]{1,3}\$?(\d+)(?::\$?[A-Z]{1,3}\$?(\d+))?(?![0-9A-Za-z_(!])/g,
+              )) {
+                const a = +m[1],
+                  b = m[2] ? +m[2] : a;
+                if (
+                  inB(r)
+                    ? !(a === r && b === r) && !(b < r0 || a > r1)
+                    : !rgOK(Math.min(a, b), Math.max(a, b))
+                )
+                  why = 'มีสูตรชี้ช่องในตาราง (เรียงแล้วจะชี้ผิดจอ)';
+              }
+            }
+          }
+          if (!why) {
+            for (const f of Object.keys(zip.files)) {
+              if (f === p || !/^xl\/(worksheets|charts|chartsheets|pivotCache|drawings)\/[^/]+\.xml$/.test(f))
+                continue;
+              const t = await zip.file(f).async('string');
+              if (t.includes(an + '!') || t.includes("'" + an2 + "'!")) {
+                if (!xOK(t.replace(/&apos;/g, "'"))) {
+                  why = 'ชีต / กราฟอื่นชี้ช่องในตาราง';
+                  break;
+                }
+              }
+            }
+            for (const dn of wx.getElementsByTagNameNS(NS, 'definedName'))
+              if (!xOK(dn.textContent)) {
+                why = 'ชื่อช่วง (Name) ชี้ช่องในตาราง';
+                break;
+              }
+          }
+          if (!why) {
+            const mp = new Map(src.map((r, i) => [r, rws[i]])),
+              els = rws.map(r => sh.rows.get(r) || null);
+            let nxt = null;
+            for (const e of sh.sd.children) {
+              if (+e.getAttribute('r') > r1) {
+                nxt = e;
+                break;
+              }
+            }
+            for (const e of els) if (e) sh.sd.removeChild(e);
+            for (const r of rws) sh.rows.delete(r);
+            for (const r of rws) {
+              const e = els[rws.indexOf(r)];
+              if (!e) continue;
+              const nr = mp.get(r);
+              e.setAttribute('r', nr);
+              for (const c of e.children) {
+                c.setAttribute('r', cnOf(c) + nr);
+                for (const fe of c.getElementsByTagNameNS(NS, 'f'))
+                  fe.textContent = fe.textContent.replace(
+                    /(?<![A-Za-z0-9_!'.$])(\$?[A-Z]{1,3}\$?)(\d+)(?![0-9A-Za-z_(!])/g,
+                    (w, a, b) => (+b === r ? a + nr : w),
+                  );
+              }
+              sh.rows.set(nr, e);
+            }
+            for (const r of rws) {
+              const e = sh.rows.get(r);
+              if (e) sh.sd.insertBefore(e, nxt);
+            }
+            for (const [mc, m] of mm)
+              if (+m[2] === +m[4] && inB(+m[2]))
+                mc.setAttribute('ref', m[1] + mp.get(+m[2]) + ':' + m[3] + mp.get(+m[2]));
+            for (const x of L) x.r = mp.get(x.r);
+            L.sort((a, b) => a.r - b.r);
+            out.sorted = 1;
+          } else out.sortWhy = why;
+        }
       }
       /* 5.5.11: ช่อง Score ที่เป็น #REF! หรือชี้ช่องของจออื่น → ชี้ช่อง % ของจอนั้นในชีต (แก้เฉพาะเมื่อหาช่องเจอที่เดียว) */
       if (o.fixAll !== false) {
@@ -8611,7 +8787,7 @@ async function wbPost(buf, o) {
           for (const v of [...tc.getElementsByTagNameNS(NS, 'v')]) tc.removeChild(v);
         }
       }
-      if (out.rm || out.add || out.fix) {
+      if (out.rm || out.add || out.fix || out.sorted) {
         zip.file(p, sh.xml(), { createFolders: false });
         ch = true;
       }
@@ -8706,6 +8882,19 @@ const xColsOf = (ws, kind, av) => {
   return { cols, codes, cr };
 }; /* รหัสจออยู่แถวถัดจากแถว % (แถว 10 • ใบแบบมีแถว None แถว 11) */
 const ndCodesX = nd => [...ndCodes(nd), ...((nd && nd.X) || []).flatMap(x => x.codes.map(c => [x.sn, c]))];
+/* 5.6.8: ลำดับแพคในชีต Analysis ของทีม 80 Red → 80 Blue → 40 Red → 40 Blue → City TV → Spare → Bangkok Jams 1 → Bangkok Jams 2 → Metro LED • แพคอื่น = null (ไม่รู้ลำดับ) */
+const anaRk = s => {
+  const U = String(s || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+  if (!U) return null;
+  if (/SPARE/.test(U)) return 5;
+  if (/CITY/.test(U)) return 4;
+  const k = xKindOf(s);
+  if (k) return k === 'BKJ1' ? 6 : k === 'METRO' ? 8 : 7;
+  const m = U.match(/(?<![0-9])([48]0)(RED|BLUE|R(?![A-Z])|B(?![A-Z]))/);
+  return m ? (m[1] === '80' ? 0 : 2) + (m[2][0] === 'B' ? 1 : 0) : null;
+};
 /* ชื่อในชีต Analysis → รหัส (DGT / ID / BKJ1_22 / METRO_02) */
 const anaCode = v => {
   const t = cl(v).replace(/^\s+/, ''),
@@ -9405,8 +9594,13 @@ async function colWb(buf, o) {
     arrangeWb.unshare(
       doc,
     ); /* 5.5.11: สูตรใช้ร่วม (shared) ถ้าคัดลอก / ลบคอลัมน์ทั้งแบบนั้น Excel ต้องซ่อมไฟล์ */
-    const myAdded = []; /* 5.5.7: เพิ่มก่อน (ใช้จอเดิมเป็นแบบ) แล้วค่อยเอาออก */
-    for (const A of myA) {
+    const myAdded = [],
+      T0 =
+        cols[
+          cols.length - 1
+        ]; /* 5.5.7: เพิ่มก่อน (ใช้จอเดิมเป็นแบบ) แล้วค่อยเอาออก • 5.6.8: T0 = จอเดิมในชีต ใช้ดูรูปแบบรหัส / แถวสถานที่ (ws อ่านไว้ก่อนเพิ่ม จอที่เพิ่งเพิ่มไม่มีใน ws) */
+    const nOf = a => +((String(sdbK(a.code)).match(/-(\d+)$/) || [])[1] || 1e9);
+    for (const A of [...myA].sort((a, b) => nOf(a) - nOf(b))) {
       if (codes.some(c => sdbK(c) === sdbK(A.code))) continue;
       if (!cols.length) {
         bad(A, 1, 'ชีตนี้ไม่มีจอให้ใช้เป็นแบบ ใส่เองในใบเช็ค');
@@ -9452,13 +9646,13 @@ async function colWb(buf, o) {
           rows.set(r, el);
           return el;
         };
-      const tv = ws[n2col(T) + cr] || {},
+      const tv = ws[n2col(T0) + cr] || {},
         tt = cl(tv.v),
         num = /^\d+$/.test(tt),
         nn = (String(sdbK(A.code)).match(/-(\d+)$/) || [])[1] || '';
       let lr = cr + 1;
       for (let r = cr + 1; r <= cr + 5; r++) {
-        const y = ws[n2col(T) + r];
+        const y = ws[n2col(T0) + r];
         if (y && !y.f && cl(y.v)) {
           lr = r;
           break;
@@ -9611,6 +9805,8 @@ const blkNameFor = (m, names) => {
 };
 /* ชื่อชีต Bangkok Jams ใหม่ตามแบบชื่อชีต Bangkok Jams ที่มีอยู่ (Bangkok Jams 2 A → Bangkok Jams 1 • BANGKOK_JAM2_A → BANGKOK_JAM1) */
 const xNameFor = (kind, base) => {
+  if (kind === 'METRO')
+    return /_/.test(base) || base === String(base).toUpperCase() ? 'LEDMETRO' : 'MetroLED';
   const m = String(base).match(/^(.*?JAMS?)([\s_]*)([12])(?:([\s_]*)([AB]))?(.*)$/i);
   if (!m) return kind === 'BKJ1' ? 'Bangkok Jams 1' : 'Bangkok Jams 2 ' + kind.slice(4);
   const s2 = m[4] != null ? m[4] : /_/.test(base) ? '_' : /\s/.test(base) ? ' ' : '';
@@ -9628,12 +9824,369 @@ const blkBase = (S, m) => {
   );
 };
 const xBase = (X, kind) => {
-  if (!/^BKJ/.test(kind || '')) return '';
+  if (!/^(BKJ|METRO)/.test(kind || '')) return '';
   const L = (X || []).filter(z => (z.codes || []).length && z.kind.startsWith('BKJ'));
   return (L[0] || {}).sn || '';
-}; /* Metro LED ต้องมีชีตอยู่แล้ว */
+}; /* 5.6.8: Metro LED ที่ไม่มีชีต → สร้างจากชีต Bangkok Jam */
+/* 5.6.8: ลบชีตออกจากไฟล์ (ชีตที่ไม่เหลือจอแล้ว) แทนการซ่อน — เอาชีต + ไฟล์ปุ่ม / รูป / ภาพวาดที่ผูกกับชีตนั้นออก ปรับชื่อที่ตั้งไว้ (definedName) และแท็บที่เลือก
+   ไม่ลบเมื่อ: เป็นชีตสุดท้ายที่มองเห็น • มีสูตรในชีตอื่นหรือชื่อที่ตั้งไว้อ้างชีตนี้ • คืน {buf, del:[ชื่อ], keep:[{sn, why}]} */
+async function delSheets(buf, names) {
+  const out = { buf, del: [], keep: [] };
+  if (!(names || []).length) return out;
+  const zip = await JSZip.loadAsync(buf),
+    P = new DOMParser(),
+    S = new XMLSerializer(),
+    ser = d =>
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + S.serializeToString(d.documentElement);
+  const wx = P.parseFromString(await zip.file('xl/workbook.xml').async('string'), 'application/xml'),
+    relsX = P.parseFromString(
+      await zip.file('xl/_rels/workbook.xml.rels').async('string'),
+      'application/xml',
+    ),
+    ctf = zip.file('[Content_Types].xml'),
+    ct = ctf ? P.parseFromString(await ctf.async('string'), 'application/xml') : null;
+  const abs = (from, t) => {
+      if (!t) return '';
+      if (t.startsWith('/')) return t.slice(1);
+      const a = from.split('/');
+      a.pop();
+      for (const q of t.split('/')) {
+        if (q === '..') a.pop();
+        else if (q && q !== '.') a.push(q);
+      }
+      return a.join('/');
+    },
+    relOf = p => p.replace(/([^/]+)$/, '_rels/$1.rels');
+  const relsOf = async p => {
+    const f = zip.file(relOf(p));
+    if (!f) return [];
+    const x = P.parseFromString(await f.async('string'), 'application/xml');
+    return [...x.getElementsByTagName('Relationship')]
+      .filter(r => r.getAttribute('TargetMode') !== 'External')
+      .map(r => abs(p, r.getAttribute('Target')));
+  };
+  const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    refRe = n =>
+      new RegExp("(^|[^A-Za-z0-9_.'])(?:'" + esc(n.replace(/'/g, "''")) + "'|" + esc(n) + ')!', 'i');
+  let ch = false;
+  for (const name of names) {
+    const SH = [...wx.getElementsByTagNameNS(NS, 'sheet')],
+      e = SH.find(x => x.getAttribute('name') === name);
+    if (!e) {
+      out.keep.push({ sn: name, why: 'ไม่พบชีต' });
+      continue;
+    }
+    if (!SH.some(x => x !== e && !x.getAttribute('state'))) {
+      out.keep.push({ sn: name, why: 'เป็นชีตเดียวที่เหลือ' });
+      continue;
+    }
+    const rid = e.getAttributeNS(RNS, 'id'),
+      rl = [...relsX.getElementsByTagName('Relationship')].find(r => r.getAttribute('Id') === rid),
+      sp = rl ? abs('xl/workbook.xml', rl.getAttribute('Target')) : '';
+    const re = refRe(name);
+    let used = '';
+    for (const dn of wx.getElementsByTagNameNS(NS, 'definedName'))
+      if (re.test(' ' + dn.textContent) && dn.getAttribute('localSheetId') !== String(SH.indexOf(e)))
+        used = 'ชื่อที่ตั้งไว้ ' + dn.getAttribute('name');
+    if (!used)
+      for (const x of SH) {
+        if (x === e) continue;
+        const r2 = [...relsX.getElementsByTagName('Relationship')].find(
+            r => r.getAttribute('Id') === x.getAttributeNS(RNS, 'id'),
+          ),
+          p2 = r2 && abs('xl/workbook.xml', r2.getAttribute('Target')),
+          f2 = p2 && zip.file(p2);
+        if (!f2) continue;
+        const t = await f2.async('string');
+        for (const m of t.matchAll(/<f\b[^>]*>([^<]*)<\/f>/g))
+          if (re.test(' ' + m[1].replace(/&amp;/g, '&').replace(/&apos;/g, "'"))) {
+            used = 'สูตรในชีต ' + x.getAttribute('name');
+            break;
+          }
+        if (used) break;
+      }
+    if (used) {
+      out.keep.push({ sn: name, why: 'มี' + used + 'อ้างชีตนี้' });
+      continue;
+    }
+    const ix = SH.indexOf(e);
+    /* ส่วนที่ผูกกับชีตนี้ (ปุ่ม / ภาพวาด / รูป / ตั้งค่าพิมพ์ …) */ const mine = new Set(),
+      q = sp ? [sp] : [];
+    while (q.length) {
+      const p = q.shift();
+      if (mine.has(p)) continue;
+      mine.add(p);
+      for (const t of await relsOf(p)) if (!mine.has(t)) q.push(t);
+    }
+    e.parentNode.removeChild(e);
+    if (rl) rl.parentNode.removeChild(rl);
+    for (const dn of [...wx.getElementsByTagNameNS(NS, 'definedName')]) {
+      const l = dn.getAttribute('localSheetId');
+      if (l == null) continue;
+      if (+l === ix) dn.parentNode.removeChild(dn);
+      else if (+l > ix) dn.setAttribute('localSheetId', String(+l - 1));
+    }
+    {
+      const dns = wx.getElementsByTagNameNS(NS, 'definedNames')[0];
+      if (dns && !dns.getElementsByTagNameNS(NS, 'definedName').length) dns.parentNode.removeChild(dns);
+    }
+    const SH2 = [...wx.getElementsByTagNameNS(NS, 'sheet')],
+      vis = i => SH2[i] && !SH2[i].getAttribute('state');
+    for (const v of wx.getElementsByTagNameNS(NS, 'workbookView')) {
+      for (const a of ['activeTab', 'firstSheet']) {
+        const x = v.getAttribute(a);
+        if (x != null && +x > ix) v.setAttribute(a, String(+x - 1));
+        else if (x != null && +x === ix) v.setAttribute(a, String(Math.min(ix, SH2.length - 1)));
+      }
+      let at = +(v.getAttribute('activeTab') || 0);
+      if (!vis(at)) {
+        at = SH2.findIndex((z, i) => vis(i));
+        if (at >= 0) v.setAttribute('activeTab', String(at));
+      }
+    }
+    /* ส่วนที่ผูกกับชีตนี้ และไม่มีส่วนอื่นใช้ร่วม → เอาออก */
+    const keepRef = new Set();
+    for (const r of relsX.getElementsByTagName('Relationship'))
+      if (r.getAttribute('TargetMode') !== 'External')
+        keepRef.add(abs('xl/workbook.xml', r.getAttribute('Target')));
+    for (const k of Object.keys(zip.files)) {
+      if (!/\.rels$/.test(k) || k === 'xl/_rels/workbook.xml.rels') continue;
+      const src = k.replace(/_rels\/([^/]+)\.rels$/, '$1');
+      if (mine.has(src)) continue;
+      for (const t of await relsOf(src)) keepRef.add(t);
+    }
+    for (const p of mine) {
+      if (keepRef.has(p)) continue;
+      delete zip.files[p];
+      delete zip.files[relOf(p)];
+      if (ct)
+        for (const o of [...ct.getElementsByTagName('Override')])
+          if (o.getAttribute('PartName') === '/' + p) o.parentNode.removeChild(o);
+    }
+    out.del.push(name);
+    ch = true;
+  }
+  if (!ch) return out;
+  if (zip.file('xl/calcChain.xml')) {
+    zip.remove('xl/calcChain.xml');
+    for (const r of [...relsX.getElementsByTagName('Relationship')])
+      if (/calcChain$/i.test(r.getAttribute('Type') || '')) r.parentNode.removeChild(r);
+    if (ct)
+      for (const o of [...ct.getElementsByTagName('Override')])
+        if (o.getAttribute('PartName') === '/xl/calcChain.xml') o.parentNode.removeChild(o);
+  }
+  {
+    const ap = zip.file('docProps/app.xml');
+    if (ap)
+      try {
+        const d = P.parseFromString(await ap.async('string'), 'application/xml');
+        if (!d.getElementsByTagName('parsererror').length) {
+          const L = n => [...d.getElementsByTagName('*')].filter(e => e.localName === n);
+          const tp = L('TitlesOfParts')[0],
+            vec = tp && [...tp.getElementsByTagName('*')].find(e => e.localName === 'vector');
+          if (vec) {
+            for (const n of out.del) {
+              const it = [...vec.children].find(e => e.textContent === n);
+              if (it) vec.removeChild(it);
+            }
+            vec.setAttribute('size', String(vec.children.length));
+          }
+          const hp = L('HeadingPairs')[0],
+            hv = hp && [...hp.getElementsByTagName('*')].find(e => e.localName === 'vector');
+          if (hv) {
+            const V = [...hv.children];
+            for (let i = 0; i + 1 < V.length; i++)
+              if (/^(Worksheets|แผ่นงาน|ワークシート)$/.test(V[i].textContent.trim())) {
+                const i4 = [...V[i + 1].getElementsByTagName('*')].find(e => e.localName === 'i4');
+                if (i4) i4.textContent = String(Math.max(0, +i4.textContent - out.del.length));
+              }
+          }
+          zip.file('docProps/app.xml', ser(d), { createFolders: false });
+        }
+      } catch (_) {}
+  } /* รายชื่อชีตในคุณสมบัติไฟล์ (ไม่จำเป็นต่อการเปิด แต่ให้ตรง) */
+  zip.file('xl/workbook.xml', ser(wx), { createFolders: false });
+  zip.file('xl/_rels/workbook.xml.rels', ser(relsX), { createFolders: false });
+  if (ct) zip.file('[Content_Types].xml', ser(ct), { createFolders: false });
+  for (const k of Object.keys(zip.files)) if (zip.files[k].dir) delete zip.files[k];
+  out.buf = u8buf(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }));
+  return out;
+}
+/* 5.6.8: ชีตว่างจริงไหม — ไม่มีรหัสจอ (แถว 10–11) และไม่มีชื่อหนังตั้งแต่แถว 21 ลงไป (แถว # ที่ทีมใส่ทุกเดือนไม่นับ) */
+function shEmpty(buf, sn) {
+  let ws = null;
+  try {
+    ws = XLSX.read(buf, { type: 'array', sheets: [sn] }).Sheets[sn];
+  } catch (_) {
+    return false;
+  }
+  if (!ws) return false;
+  const kind = xKindOf(sn);
+  if (kind) {
+    let c = [];
+    try {
+      c = xColsOf(ws, kind, avCols(ws)).codes;
+    } catch (_) {
+      c = [];
+    }
+    if (c.length) return false;
+  }
+  let wm = 4;
+  for (const k in ws) {
+    const m = k.match(/^([A-Z]+)(\d+)$/);
+    if (m && +m[2] >= 6 && +m[2] <= 10 && cl((ws[k] || {}).v)) wm = Math.max(wm, col2n(m[1]));
+  } /* ความกว้างตาราง (ช่องที่มาโครเขียนไว้ไกล ๆ เช่น “Folder Already avilable” ไม่นับ) */
+  for (const k in ws) {
+    if (k[0] === '!') continue;
+    const m = k.match(/^([A-Z]+)(\d+)$/);
+    if (!m || col2n(m[1]) > wm + 3) continue;
+    const r = +m[2],
+      v = cl((ws[k] || {}).v);
+    if (!v) continue;
+    if (!kind && (r === 10 || r === 11) && codeOf(v)) return false;
+    if (
+      r >= 21 &&
+      /[A-Za-z0-9\u0E00-\u0E7F]/.test(v) &&
+      typeof ws[k].v === 'string' &&
+      !FIXR.test(v) &&
+      !/^#/.test(v)
+    )
+      return false;
+  }
+  return true;
+}
+/* 5.6.8: ชีตที่ไม่เหลือจอหลังย้าย / เอาจอออก → ลบชีต (ลบไม่ได้ → ซ่อนแบบเดิม) */
+async function dropEmpty(buf, emptied) {
+  const o = { buf, del: [], hid: [], keep: [] };
+  if (!(emptied || []).length) return o;
+  let D = null;
+  try {
+    D = await delSheets(buf, emptied);
+  } catch (_) {
+    D = null;
+  }
+  if (D) {
+    o.buf = D.buf;
+    o.del = D.del;
+    o.keep = D.keep;
+  }
+  const rest = emptied.filter(n => !o.del.includes(n));
+  if (rest.length)
+    try {
+      const P = await wbPost(o.buf, { hide: rest, fixAll: false, tidy: false });
+      o.buf = P.buf;
+      o.hid = P.hid;
+    } catch (_) {}
+  return o;
+}
+/* 5.6.8: ใบไม่มีชีต Metro LED → คัดลอกชีต Bangkok Jam (โครงเดียวกัน: % แถว 9 • รหัสแถว 10 • สถานที่แถว 11 • รายชื่อหนังคอลัมน์ D)
+   แล้วทำเป็นชีต Metro: ป้ายหัว → METRO LED • แถวคงที่เหนือแถบแรก → #Traffic MTP / #PLACE MTP / #ETA MTP / #EDA • ล้างหนังใต้แถบแรก (จอใหม่ เติมครั้งถัดไปลงตั้งแต่ต้นรอบ) */
+function cloneMetro(d, ws0) {
+  const W = d.documentElement,
+    sd = W.getElementsByTagNameNS(NS, 'sheetData')[0];
+  if (!sd) return false;
+  let r0 = 0;
+  for (let r = 14; r <= 80 && !r0; r++) {
+    const x = ws0['C' + r];
+    if (x && DSER(x.v)) r0 = r;
+  }
+  if (!r0) return false; /* ไม่รู้แถบแรก → ไม่สร้าง */
+  const rn = e => +e.getAttribute('r'),
+    cn = c => (c.getAttribute('r') || '').replace(/\d+$/, ''),
+    rows = () => [...sd.children].filter(e => e.localName === 'row');
+  const setT = (c, t) => {
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.removeAttribute('t');
+    if (t == null) return;
+    c.setAttribute('t', 'inlineStr');
+    const is = d.createElementNS(NS, 'is'),
+      te = d.createElementNS(NS, 't');
+    te.textContent = t;
+    is.appendChild(te);
+    c.appendChild(is);
+  };
+  const cell = k => [...W.getElementsByTagNameNS(NS, 'c')].find(e => e.getAttribute('r') === k);
+  for (const k in ws0) {
+    const m = k.match(/^([A-Z]+)(\d+)$/);
+    if (!m || +m[2] > 20) continue;
+    if (/BANGKOK\s*JAMS?/i.test(cl((ws0[k] || {}).v))) {
+      const c = cell(k);
+      if (c) setT(c, 'METRO LED');
+    }
+  }
+  const fx = [];
+  let lc = '';
+  for (let r = r0 - 1; r >= Math.max(15, r0 - 10); r--) {
+    let hit = '';
+    for (const k in ws0) {
+      const m = k.match(/^([A-Z]+)(\d+)$/);
+      if (m && +m[2] === r && FIXR.test(cl((ws0[k] || {}).v))) hit = m[1];
+    }
+    if (!hit) break;
+    fx.unshift(r);
+    lc = hit;
+  }
+  for (const e of rows()) if (rn(e) > r0) sd.removeChild(e);
+  const LB = ['#Traffic MTP', '#PLACE MTP', '#ETA MTP', '#EDA'],
+    top = fx.length ? fx[0] : r0,
+    dl = fx.length ? LB.length - fx.length : 0;
+  lc = lc || 'D';
+  if (dl > 0) {
+    const br = rows().find(e => rn(e) === r0),
+      last = rows().find(e => rn(e) === r0 - 1);
+    if (br) {
+      br.setAttribute('r', r0 + dl);
+      for (const c of br.children) if (c.getAttribute('r')) c.setAttribute('r', cn(c) + (r0 + dl));
+    }
+    for (let i = 0; i < dl; i++)
+      if (last) {
+        const nr = last.cloneNode(true),
+          R = r0 + i;
+        nr.setAttribute('r', R);
+        for (const c of nr.children)
+          if (c.getAttribute('r')) {
+            c.setAttribute('r', cn(c) + R);
+            setT(c, null);
+          }
+        sd.insertBefore(nr, br || null);
+      }
+    for (const mc of [...W.getElementsByTagNameNS(NS, 'mergeCell')]) {
+      const g = rgP(mc.getAttribute('ref'));
+      if (g && g.r1 >= r0) mc.setAttribute('ref', rgS({ ...g, r1: g.r1 + dl, r2: g.r2 + dl }));
+    }
+  }
+  for (const e of rows()) {
+    const r = rn(e);
+    if (r < top || r >= r0 + Math.max(0, dl)) continue;
+    const i = r - top;
+    for (const c of e.children) {
+      if (!c.getAttribute('r') || c.getElementsByTagNameNS(NS, 'f').length) continue;
+      setT(c, cn(c) === lc && i < LB.length ? LB[i] : null);
+    }
+    if (i < LB.length && ![...e.children].some(c => cn(c) === lc)) {
+      const c = d.createElementNS(NS, 'c');
+      c.setAttribute('r', lc + r);
+      setT(c, LB[i]);
+      e.insertBefore(c, [...e.children].find(z => col2n(cn(z)) > col2n(lc)) || null);
+    }
+  }
+  for (const mc of [...W.getElementsByTagNameNS(NS, 'mergeCell')]) {
+    const g = rgP(mc.getAttribute('ref'));
+    if (g && g.r1 > r0 + Math.max(0, dl)) mc.parentNode.removeChild(mc);
+  }
+  {
+    const M = W.getElementsByTagNameNS(NS, 'mergeCells')[0];
+    if (M) {
+      const n = M.getElementsByTagNameNS(NS, 'mergeCell').length;
+      if (n) M.setAttribute('count', n);
+      else M.parentNode.removeChild(M);
+    }
+  }
+  for (const e of [...W.getElementsByTagNameNS(NS, 'dimension')]) e.parentNode.removeChild(e);
+  return true;
+}
 /* คัดลอกชีต base เป็นชีตใหม่ name (ต่อจาก base) — ไม่เอาปุ่ม / รูป / มาโครของชีตเดิม • lab = เปลี่ยนป้ายที่เขียนชื่อชีตเดิมเป็นชื่อใหม่ */
-async function cloneSheet(buf, base, name, lab) {
+async function cloneSheet(buf, base, name, lab, op) {
   const zip = await JSZip.loadAsync(buf),
     P = new DOMParser(),
     S = new XMLSerializer(),
@@ -9706,6 +10259,8 @@ async function cloneSheet(buf, base, name, lab) {
       }
     }
   }
+  if (op && op.metro && !cloneMetro(d, XLSX.read(buf, { type: 'array', sheets: [base] }).Sheets[base] || {}))
+    return null; /* 5.6.8 */
   zip.file(np, ser(d));
   let ri = 1;
   const ids = new Set([...relsX.getElementsByTagName('Relationship')].map(r => r.getAttribute('Id')));
@@ -9751,14 +10306,33 @@ async function cloneSheet(buf, base, name, lab) {
 async function arrX(buf, opt) {
   const mkA = (opt.adds || []).filter(a => a.mk),
     tpl = new Set(),
-    made = [];
+    made = [],
+    repd = [];
   opt = { ...opt, dels: [...(opt.dels || [])] }; /* 5.5.9 */
   for (const sn of new Set(mkA.map(a => a.sn))) {
     const a = mkA.find(z => z.sn === sn),
       xk = isXk(sdbK(a.code));
     let b2 = null;
-    try {
-      b2 = await cloneSheet(buf, a.mk, sn, xk ? 'x' : 'b');
+    if (a.rep) {
+      if (!shEmpty(buf, a.rep)) continue;
+      let D = null;
+      try {
+        D = await delSheets(buf, [a.rep]);
+      } catch (_) {
+        D = null;
+      }
+      if (!D || !D.del.length) continue;
+      buf = D.buf;
+      repd.push(a.rep);
+    }
+    /* 5.6.8: ชีตเดิมไม่มีจอและไม่มีหนัง → ลบ แล้วสร้างใหม่ชื่อเดิม */ try {
+      b2 = await cloneSheet(
+        buf,
+        a.mk,
+        sn,
+        xk ? 'x' : 'b',
+        xKindOf(sn) === 'METRO' && xKindOf(a.mk) !== 'METRO' ? { metro: 1 } : null,
+      );
     } catch (_) {
       b2 = null;
     }
@@ -9826,6 +10400,7 @@ async function arrX(buf, opt) {
   R.removed = R.removed.filter(d => !tpl.has(d.sheet + '|' + sdbK(d.code)));
   R.emptied = R.emptied.filter(x => !made.includes(x));
   R.made = made;
+  R.repd = repd;
   R.notes = R.notes.filter(n => !(made.includes(n[0]) && /เอาออกไม่ได้/.test(n[1])));
   return R;
 }
@@ -10126,7 +10701,10 @@ async function shutCut(f) {
   if (!go.length) return { f, go, no };
   let P2 = { buf: A.buf };
   try {
-    P2 = await wbPost(A.buf, { hide: A.emptied || [], rm: go.map(d => d.code) });
+    P2 = await wbPost(A.buf, { rm: go.map(d => d.code) });
+  } catch (_) {}
+  try {
+    P2.buf = (await dropEmpty(P2.buf, A.emptied || [])).buf;
   } catch (_) {}
   return { f: { ...f, buf: P2.buf, nd: null }, go, no };
 }
@@ -13322,7 +13900,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.7 (2 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.8 (2 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -17108,6 +17686,9 @@ const postTxt = P => {
     h = P.filter(x => x.hid && x.hid.length).map(
       x => esc(x.name.replace(/\.xls[xm]$/i, '')) + ' › ' + esc(x.hid.join(', ')),
     ),
+    dl = P.filter(x => x.del && x.del.length).map(
+      x => esc(x.name.replace(/\.xls[xm]$/i, '')) + ' › ' + esc(x.del.join(', ')),
+    ),
     rm = P.reduce((t, x) => t + (x.rm || 0), 0),
     ad = P.reduce((t, x) => t + (x.add || 0), 0),
     fx = P.reduce((t, x) => t + (x.fix || 0), 0),
@@ -17119,7 +17700,8 @@ const postTxt = P => {
     (ex.length
       ? `<br>เพิ่มจอที่ขาดลงชีตเดียวกันให้ด้วย (ฐานข้อมูลบอกว่าเป็นจอของคนนี้ • ชีตจึงไม่ว่าง): ${ex.join(' • ')}`
       : '') +
-    (h.length ? `<br>ชีตที่ไม่เหลือจอ ซ่อนไว้ให้: ${h.join(' • ')}` : '') +
+    (dl.length ? `<br>ชีตที่ไม่เหลือจอ ลบออกให้: ${dl.join(' • ')}` : '') +
+    (h.length ? `<br>ชีตที่ไม่เหลือจอ ซ่อนไว้ให้ (ลบไม่ได้ เพราะมีสูตรอ้างชีตนี้): ${h.join(' • ')}` : '') +
     (rm || ad
       ? `<br>ชีต Analysis แก้ให้แล้ว: เอาแถวจอที่ออก ${rm} แถว • เพิ่มแถวจอที่เข้ามา ${ad} แถว • ช่วง TOTAL ตามแถวใหม่`
       : '') +
@@ -17148,7 +17730,7 @@ function vBlankMove(B) {
     h += alertHTML(
       'wr',
       `มี ${M.mv.length + M.skip.length} จออยู่ในใบของคนอื่นตามฐานข้อมูลจอ`,
-      `<ul>${M.mv.map(m => (m.out ? `<li><b>${esc(m.code)}</b> ${esc(m.loc)} อยู่ใน <b>${esc(m.from)}</b> (ชีต ${esc(m.fsn)}) → เอาออก (ฐานข้อมูลบอกว่าเป็นของ${esc(m.who)} • ${esc(m.why0)})</li>` : `<li><b>${esc(m.code)}</b> ${esc(m.loc)} อยู่ใน <b>${esc(m.from)}</b> (ชีต ${esc(m.fsn)}) → ย้ายไปต่อท้ายชีต ${esc(m.tsn)} ใน <b>${esc(m.to)}</b></li>`)).join('')}${M.skip.map(z => `<li><b>${esc(z.code)}</b> ใน <b>${esc(z.from)}</b> — ${esc(z.why)} ย้ายเองในใบเช็ค</li>`).join('')}</ul><p>ระบบเอาจอออกจากใบเดิม แล้วเพิ่มต่อท้ายชีตแพคเดียวกันในใบของคนที่ฐานข้อมูลระบุ (หัวตารางใช้แบบของจอสุดท้ายในชีต ใส่รหัส Format และสถานที่ของจอ) • ใบของคนใหม่ไม่ต้องอยู่ในชุดนี้ก็ได้: ระบบเอาจอออกจากใบนี้ แล้วใบของคนใหม่ได้จอตอนกด “เพิ่มจอที่ขาด” • จอสุดท้ายของชีตย้ายได้ ชีตที่ไม่เหลือจอซ่อนไว้ให้ • ชีต Analysis แก้แถวให้ด้วย</p>${M.mv.length ? `<div class="picb"><button class="btn primary" data-a="blkmove">ย้ายจอตามฐานข้อมูล (${M.mv.length} จอ)</button></div>` : ''}`,
+      `<ul>${M.mv.map(m => (m.out ? `<li><b>${esc(m.code)}</b> ${esc(m.loc)} อยู่ใน <b>${esc(m.from)}</b> (ชีต ${esc(m.fsn)}) → เอาออก (ฐานข้อมูลบอกว่าเป็นของ${esc(m.who)} • ${esc(m.why0)})</li>` : `<li><b>${esc(m.code)}</b> ${esc(m.loc)} อยู่ใน <b>${esc(m.from)}</b> (ชีต ${esc(m.fsn)}) → ย้ายไปต่อท้ายชีต ${esc(m.tsn)} ใน <b>${esc(m.to)}</b></li>`)).join('')}${M.skip.map(z => `<li><b>${esc(z.code)}</b> ใน <b>${esc(z.from)}</b> — ${esc(z.why)} ย้ายเองในใบเช็ค</li>`).join('')}</ul><p>ระบบเอาจอออกจากใบเดิม แล้วเพิ่มต่อท้ายชีตแพคเดียวกันในใบของคนที่ฐานข้อมูลระบุ (หัวตารางใช้แบบของจอสุดท้ายในชีต ใส่รหัส Format และสถานที่ของจอ) • ใบของคนใหม่ไม่ต้องอยู่ในชุดนี้ก็ได้: ระบบเอาจอออกจากใบนี้ แล้วใบของคนใหม่ได้จอตอนกด “เพิ่มจอที่ขาด” • จอสุดท้ายของชีตย้ายได้ ชีตที่ไม่เหลือจอลบออกให้ • ชีต Analysis แก้แถวให้ด้วย</p>${M.mv.length ? `<div class="picb"><button class="btn primary" data-a="blkmove">ย้ายจอตามฐานข้อมูล (${M.mv.length} จอ)</button></div>` : ''}`,
     );
   return h;
 }
@@ -17281,7 +17863,7 @@ function vSdbAdd() {
       MV = O.mv,
       nNo = M.mv.filter(m => SDX.no.has(sdbKy(m.from, m.code))).length; /* 5.4 • 5.5.8: ตามที่เลือก */
     if (MV.length || M.skip.length || nNo)
-      h += `<div class="cmpg g-fix"><h4>${MV.some(m => m.unk) ? 'ย้าย / เอาจอออก' : 'ย้ายจอตามฐานข้อมูลจอ'}<span>${MV.length}</span></h4><ol class="cmpl">${MV.map(m => (m.unk ? `<li><b>${esc(m.code)}</b><span class="do">เอาออกจาก ${esc(m.from)} (ชีต ${esc(m.fsn)}) — ไม่มีในฐานข้อมูล (เลือกเอาออก)</span></li>` : m.out ? `<li><b>${esc(m.code)}</b> ${esc(m.loc)}<span class="do">เอาออกจาก ${esc(m.from)} (ชีต ${esc(m.fsn)}) — ฐานข้อมูลบอกว่าเป็นของ${esc(m.who)} • ${esc(m.why0)}</span></li>` : `<li><b>${esc(m.code)}</b> ${esc(m.loc)}<span class="do">ย้ายจาก ${esc(m.from)} (ชีต ${esc(m.fsn)}) ไป ${esc(m.to)} (${m.mk ? `สร้างชีต “${esc(m.tsn)}” ใหม่` : `ต่อท้ายชีต ${esc(m.tsn)}`})</span></li>`)).join('')}${M.skip.map(z => `<li><b>${esc(z.code)}</b><span class="do">${esc(z.from)}: ${esc(z.why)} — ย้ายเองในใบเช็ค</span></li>`).join('')}</ol>${nNo ? `<p class="hint">เก็บไว้ ไม่ย้าย ${nNo} จอ ตามที่เลือกในรายการไฟล์ด้านบน</p>` : ''}${MV.length ? `<div class="picb"><button class="btn primary" data-a="sdbmove">${MV.some(m => m.unk) ? 'ย้าย / เอาจอออก' : 'ย้ายจอตามฐานข้อมูล'} (${MV.length} จอ)</button></div><p class="hint">เอาจอออกจากใบเดิม แล้วเพิ่มต่อท้ายชีตแพคเดียวกันในใบของคนที่ฐานข้อมูลระบุ (หัวตารางใช้แบบของจอสุดท้ายในชีต) • ใบของคนใหม่ไม่ต้องอยู่ในชุดนี้ก็ได้: ระบบเอาจอออกจากใบนี้ แล้วใบของคนใหม่ได้จอตอนกด “เพิ่มจอที่ขาด” • จอสุดท้ายของชีตย้ายได้ ชีตที่ไม่เหลือจอซ่อนไว้ให้ • ชีต Analysis แก้แถวให้ด้วย • ยังไม่แก้ไฟล์ในเครื่องจนกว่าจะกดบันทึก (ไฟล์เดิมเก็บไว้ในโฟลเดอร์ สำรองก่อนย้ายจอ)</p>` : ''}</div>`;
+      h += `<div class="cmpg g-fix"><h4>${MV.some(m => m.unk) ? 'ย้าย / เอาจอออก' : 'ย้ายจอตามฐานข้อมูลจอ'}<span>${MV.length}</span></h4><ol class="cmpl">${MV.map(m => (m.unk ? `<li><b>${esc(m.code)}</b><span class="do">เอาออกจาก ${esc(m.from)} (ชีต ${esc(m.fsn)}) — ไม่มีในฐานข้อมูล (เลือกเอาออก)</span></li>` : m.out ? `<li><b>${esc(m.code)}</b> ${esc(m.loc)}<span class="do">เอาออกจาก ${esc(m.from)} (ชีต ${esc(m.fsn)}) — ฐานข้อมูลบอกว่าเป็นของ${esc(m.who)} • ${esc(m.why0)}</span></li>` : `<li><b>${esc(m.code)}</b> ${esc(m.loc)}<span class="do">ย้ายจาก ${esc(m.from)} (ชีต ${esc(m.fsn)}) ไป ${esc(m.to)} (${m.mk ? `สร้างชีต “${esc(m.tsn)}” ใหม่` : `ต่อท้ายชีต ${esc(m.tsn)}`})</span></li>`)).join('')}${M.skip.map(z => `<li><b>${esc(z.code)}</b><span class="do">${esc(z.from)}: ${esc(z.why)} — ย้ายเองในใบเช็ค</span></li>`).join('')}</ol>${nNo ? `<p class="hint">เก็บไว้ ไม่ย้าย ${nNo} จอ ตามที่เลือกในรายการไฟล์ด้านบน</p>` : ''}${MV.length ? `<div class="picb"><button class="btn primary" data-a="sdbmove">${MV.some(m => m.unk) ? 'ย้าย / เอาจอออก' : 'ย้ายจอตามฐานข้อมูล'} (${MV.length} จอ)</button></div><p class="hint">เอาจอออกจากใบเดิม แล้วเพิ่มต่อท้ายชีตแพคเดียวกันในใบของคนที่ฐานข้อมูลระบุ (หัวตารางใช้แบบของจอสุดท้ายในชีต) • ใบของคนใหม่ไม่ต้องอยู่ในชุดนี้ก็ได้: ระบบเอาจอออกจากใบนี้ แล้วใบของคนใหม่ได้จอตอนกด “เพิ่มจอที่ขาด” • จอสุดท้ายของชีตย้ายได้ ชีตที่ไม่เหลือจอลบออกให้ • ชีต Analysis แก้แถวให้ด้วย • ยังไม่แก้ไฟล์ในเครื่องจนกว่าจะกดบันทึก (ไฟล์เดิมเก็บไว้ในโฟลเดอร์ สำรองก่อนย้ายจอ)</p>` : ''}</div>`;
   }
   const O2 = sdbOps(),
     P = O2.P,
