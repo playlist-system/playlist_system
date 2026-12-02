@@ -4273,9 +4273,9 @@ async function wbPost(buf,o){const zip=await JSZip.loadAsync(buf),P=new DOMParse
    if(o.fixAll!==false){let SM=o.sm;try{if(!SM)SM=scoreMapWb(XLSX.read(buf,{type:'array',sheetRows:15}))}catch(_){SM=null}out.fixes=out.fixes||[];out.anaBad=[];
     if(SM)for(const x of L){if(!x.code||x.add)continue;const ce=sh.cell(G.F.cA,x.r,false),fe=ce&&ce.getElementsByTagNameNS(NS,'f')[0];if(!fe)continue;
      const ft=fe.textContent.replace(/^=/,''),isR=/#REF!/i.test(ft),q=ft.match(/^(?:'((?:[^']|'')+)'|([^'!:]+))!\$?([A-Z]{1,3})\$?(\d+)$/),qs=q?(q[1]!=null?q[1].replace(/''/g,"'"):q[2]):'',k=sdbK(x.code)||String(x.code).toUpperCase();
-     if(!isR){if(!q)continue;if(SM.names.has(qs)){if(!SM.PR.has(qs))continue;if(SM.C.get(qs+'|'+q[3])===k&&+q[4]===SM.PR.get(qs))continue}}
+     if(!isR){if(!q)continue;if(SM.names.has(qs)){if(!SM.PR.has(qs)&&!(SM.M.get(k)||[]).length)continue;if(SM.PR.has(qs)&&SM.C.get(qs+'|'+q[3])===k&&+q[4]===SM.PR.get(qs))continue}} /* 5.6.7: ชี้ชีตที่ไม่มีจอ (ชีตที่ระบบซ่อนตอนย้ายจอออกหมด) แต่จอนี้อยู่อีกชีต → แก้ */
      let c=SM.M.get(k)||[];if(c.length>1){const v=c.filter(z=>!z.hid);if(v.length)c=v}if(c.length>1&&qs){const v=c.filter(z=>z.sheet===qs);if(v.length)c=v}
-     const was=isR?'เป็น #REF! (ช่องที่เคยชี้ถูกลบไปแล้ว)':!SM.names.has(qs)?`ชี้ชีต ${qs} ที่ไม่มีแล้ว`:SM.RC.get(qs+'|'+q[3])&&SM.C.get(qs+'|'+q[3])!==k?`ชี้ช่องของจอ ${SM.RC.get(qs+'|'+q[3])}`:SM.C.get(qs+'|'+q[3])===k?'ชี้ผิดแถว (ไม่ใช่แถว %)':'ชี้ช่องว่าง';
+     const was=isR?'เป็น #REF! (ช่องที่เคยชี้ถูกลบไปแล้ว)':!SM.names.has(qs)?`ชี้ชีต ${qs} ที่ไม่มีแล้ว`:!SM.PR.has(qs)?`ชี้ชีต ${qs} ที่ไม่มีจอ (ชีตว่าง / ซ่อนไว้)`:SM.RC.get(qs+'|'+q[3])&&SM.C.get(qs+'|'+q[3])!==k?`ชี้ช่องของจอ ${SM.RC.get(qs+'|'+q[3])}`:SM.C.get(qs+'|'+q[3])===k?'ชี้ผิดแถว (ไม่ใช่แถว %)':'ชี้ช่องว่าง';
      if(c.length!==1){out.anaBad.push({code:x.code,f:'='+ft,why:was+' — '+(c.length?'พบจอนี้หลายช่อง ระบบไม่รู้ว่าช่องไหน':'และไม่พบจอนี้ในชีตไหนเลย (จออาจถูกเอาออกจากใบแล้ว)')});continue}
      const nf=scF(c[0]);if(nf===ft)continue;while(ce.firstChild)ce.removeChild(ce.firstChild);ce.removeAttribute('t');const f=sh.doc.createElementNS(NS,'f');f.textContent=nf;ce.appendChild(f);out.fix=(out.fix||0)+1;out.fixes.push({code:x.code,from:'='+ft,to:'='+nf,why:isR?'ref':'wrong',was})}}
    if((out.rm||out.add)&&tc){const f=tc.getElementsByTagNameNS(NS,'f')[0];if(f&&L.length){const a=Math.min(...L.map(x=>x.r)),b=Math.max(...L.map(x=>x.r));f.textContent='AVERAGE('+G.F.cA+a+':'+G.F.cB+b+')';for(const v of[...tc.getElementsByTagNameNS(NS,'v')])tc.removeChild(v)}}
@@ -5116,7 +5116,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.6 (2 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.7 (2 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
