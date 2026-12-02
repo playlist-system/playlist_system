@@ -208,6 +208,7 @@
  *   เวอร์ชัน 5.6.3: ย้ายจอจากใบของคนที่ไม่อยู่ในตารางถ่ายงานแล้วไปใบของคนที่ตารางให้
  *   เวอร์ชัน 5.6.4: แก้ด่วน MRT รายการเดียว + ช่องรวมหัวชีตซ้อน (Repaired)
  *   เวอร์ชัน 5.6.5: ตัวกันไฟล์ Excel ก่อนบันทึก + แถว Analysis เลยขีด + หมายเหตุ ออนแค่
+ *   เวอร์ชัน 5.6.6: ใบเปล่า เพิ่มจอไม่ใส่วันที่หลง + สูตรแถบแรก + ล้างวันที่ถ่ายแถว # + แถว Analysis แพคใหม่
  * ======================================================================
  */
 
@@ -5662,7 +5663,8 @@ const arrangeWb = (() => {
           }
           R0 += 2;
         }
-        if (trail) {
+        if (trail && lastBar > hrT && R0 > lastV + 3) {
+          /* 5.6.6: เดิมใบเปล่า (มีแค่แถบแรก) ก็ใส่ — วันที่หลงที่แถว 24 เป็นตัวเลข 46357 */
           const v = numV(I.wsv, I.base, lastBar);
           if (v) {
             const bc = doc.createElementNS(NS, 'c');
@@ -5687,13 +5689,31 @@ const arrangeWb = (() => {
       });
       /* 5.5.2: ใบเปล่าที่แถบแรกมีวันที่แล้ว — หลังเพิ่ม / เอาจอออก สูตรต่อกันของแถบแรก (=C21, =F21 …) อ้างจอก่อนหน้าตามลำดับใหม่ */
       if ((opt.adds || opt.dels) && !I.filled && I.hr && grid.get(I.hr)) {
-        const brow = grid.get(I.hr);
+        const brow = grid.get(I.hr),
+          dv = numV(I.wsv, I.base, I.hr),
+          isRef = f => !!f && /^\$?[A-Z]{1,3}\$?\d+$/.test(f.textContent.trim().replace(/^=/, ''));
         plan[sn].forEach((x, i) => {
-          if (!i) return;
           const c = brow.get(L.base + 3 * i),
             f = c && c.getElementsByTagNameNS(NS, 'f')[0];
-          if (f && /^\$?[A-Z]{1,3}\$?\d+$/.test(f.textContent.trim().replace(/^=/, '')))
-            f.textContent = n2col(L.base + 3 * (i - 1)) + I.hr;
+          if (!c) return;
+          if (!i) {
+            if (isRef(f) && dv) valCell(doc, c, dv);
+            return;
+          } /* 5.6.6: จอที่แทรกเป็นจอแรกของชีต (เช่น DGT040 ก่อน DGT041) ได้สูตรของจออื่นมา (=L21) → ใส่วันที่ */
+          if (isRef(f)) f.textContent = n2col(L.base + 3 * (i - 1)) + I.hr;
+          else if (!f && dv && !c.getAttribute('t')) {
+            const v0 = c.getElementsByTagNameNS(NS, 'v')[0];
+            if (v0 && +v0.textContent === dv) {
+              /* จอแรกเดิมที่เลื่อนไปทางขวา มีวันที่เป็นค่า → สูตรอ้างจอก่อนหน้าแบบจออื่น */
+              valCell(doc, c, null);
+              const xf = doc.createElementNS(NS, 'f'),
+                xv = doc.createElementNS(NS, 'v');
+              xf.textContent = n2col(L.base + 3 * (i - 1)) + I.hr;
+              xv.textContent = String(dv);
+              c.appendChild(xf);
+              c.appendChild(xv);
+            }
+          }
         });
       }
       /* sheetData ใหม่ */
@@ -7044,6 +7064,38 @@ async function blankWb(f, d1f) {
         if (r > r0 && NSC.has(cn)) c.setAttribute('s', NSC.get(cn));
       }
     }
+    let nP = 0;
+    {
+      const FR = [];
+      for (let r = r0 - 1; r >= Math.max(1, r0 - 12); r--) {
+        let hit = false;
+        for (let c = ca; c <= cb && !hit; c++) {
+          const x = ws[n2col(c) + r];
+          if (x && typeof x.v === 'string' && FIXR.test(cl(x.v))) hit = true;
+        }
+        if (hit) FR.push(r);
+        else break;
+      } /* 5.6.6: แถวที่ทีมใส่ไว้ทุกเดือน เหนือ / ใต้แถบแรก — เดิมวันที่ถ่ายของเดือนก่อนค้างอยู่ */
+      if (fixed) for (let r = r0 + 1; r <= fe; r++) FR.push(r);
+      for (const r of FR) {
+        const row = sh.rows.get(r);
+        if (!row) continue;
+        for (const c of row.children) {
+          const cn = cnOf(c);
+          if (cn < ca || cn > cb || hasF(c)) continue;
+          const x = ws[c.getAttribute('r')];
+          if (!(x && x.t === 'n' && Number.isInteger(x.v) && x.v >= 1 && x.v <= 31)) continue;
+          while (c.firstChild) c.removeChild(c.firstChild);
+          c.removeAttribute('t');
+          const st = c.getAttribute('s');
+          if (st != null && st !== '0' && rm(st)) {
+            const p = ST.plain(st);
+            if (String(p) !== st) c.setAttribute('s', p);
+          }
+          nP++;
+        }
+      }
+    }
     for (const [r, row] of sh.rows) {
       if (r <= r0 || (fixed && r <= fe)) continue;
       const have = new Set();
@@ -7064,7 +7116,8 @@ async function blankWb(f, d1f) {
         r0 +
         ' ลงไป' +
         (fixed ? ` (เก็บแถว #BANGKOK JAM ใต้แถบแรกไว้ ${fe - r0} แถว)` : '') +
-        (n1 ? ' • แถบแรกใส่วันที่ ' + thd(s2d(d1)) : ''),
+        (n1 ? ' • แถบแรกใส่วันที่ ' + thd(s2d(d1)) : '') +
+        (nP ? ` • ล้างวันที่ถ่ายในแถว # ${nP} ช่อง` : ''),
     ]);
   }
   if (!n) return { rep, n: 0, mx, blob: null, d1, d1n: 0 };
@@ -8393,10 +8446,36 @@ async function wbPost(buf, o) {
           at = tp.r;
           ix = gi;
         } else {
-          tp = L[L.length - 1];
-          if (!tp) continue;
-          at = tp.r + 1;
-          ix = L.length;
+          /* 5.6.6: แพคใหม่ (เช่น ชีต 40Red ที่ระบบเพิ่งสร้าง) → ต่อจากแพคที่อยู่ก่อนหน้าในแถบชีต (40Blue) • ไม่มี → ก่อนแพคถัดไป • ไม่มีทั้งคู่ → ท้ายตาราง */
+          const on = SH.map(e => e.getAttribute('name')),
+            oi = on.indexOf(A.sheet);
+          let k = -1;
+          if (oi >= 0) {
+            for (let j = oi - 1; j >= 0 && k < 0; j--)
+              for (let q = L.length - 1; q >= 0; q--)
+                if (L[q].sheet === on[j]) {
+                  k = q;
+                  break;
+                }
+            if (k >= 0) {
+              tp = L[k];
+              at = tp.r + 1;
+              ix = k + 1;
+            } else {
+              for (let j = oi + 1; j < on.length && k < 0; j++) k = L.findIndex(z => z.sheet === on[j]);
+              if (k >= 0) {
+                tp = L[k];
+                at = tp.r;
+                ix = k;
+              }
+            }
+          }
+          if (k < 0) {
+            tp = L[L.length - 1];
+            if (!tp) continue;
+            at = tp.r + 1;
+            ix = L.length;
+          }
         }
         shift(at, 1);
         const te = sh.rows.get(tp.r);
@@ -13240,7 +13319,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.5 (2 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.6 (2 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
