@@ -207,6 +207,7 @@
  *   เวอร์ชัน 5.6.2: หน้าตาแบบผู้ช่วย (ตามภาพตัวอย่าง) หน้าเติมใบเช็ค / โฟลเดอร์และรูป / เครื่องมือ
  *   เวอร์ชัน 5.6.3: ย้ายจอจากใบของคนที่ไม่อยู่ในตารางถ่ายงานแล้วไปใบของคนที่ตารางให้
  *   เวอร์ชัน 5.6.4: แก้ด่วน MRT รายการเดียว + ช่องรวมหัวชีตซ้อน (Repaired)
+ *   เวอร์ชัน 5.6.5: ตัวกันไฟล์ Excel ก่อนบันทึก + แถว Analysis เลยขีด + หมายเหตุ ออนแค่
  * ======================================================================
  */
 
@@ -7257,8 +7258,8 @@ const xShiftR = (f, fn) => String(f).replace(XREF, (w, a, c, b, r) => a + c + b 
     );
   };
 function xRowTop(doc, d) {
-  const fn = r => r + d,
-    sh = g => ({ ...g, r1: g.r1 + d, r2: g.r2 + d }),
+  const fn = r => Math.min(r + d, XMAXR),
+    sh = g => ({ ...g, r1: fn(g.r1), r2: fn(g.r2) }),
     shs = a =>
       a
         .split(/\s+/)
@@ -7270,6 +7271,10 @@ function xRowTop(doc, d) {
   arrangeWb.unshare(doc);
   const sd = doc.getElementsByTagNameNS(NS, 'sheetData')[0];
   for (const row of [...sd.getElementsByTagNameNS(NS, 'row')]) {
+    if (+row.getAttribute('r') + d > XMAXR) {
+      sd.removeChild(row);
+      continue;
+    }
     row.setAttribute('r', +row.getAttribute('r') + d);
     row.removeAttribute('spans');
     for (const c of row.getElementsByTagNameNS(NS, 'c')) {
@@ -7282,7 +7287,12 @@ function xRowTop(doc, d) {
       if (f.textContent) f.textContent = xShiftR(f.textContent, fn);
   for (const mc of [...doc.getElementsByTagNameNS(NS, 'mergeCell')]) {
     const g = rgP(mc.getAttribute('ref'));
-    if (g) mc.setAttribute('ref', rgS(sh(g)));
+    if (!g) continue;
+    if (g.r1 + d > XMAXR) {
+      mc.parentNode.removeChild(mc);
+      continue;
+    }
+    mc.setAttribute('ref', rgS(sh(g)));
   }
   for (const tag of ['conditionalFormatting', 'dataValidation', 'selection', 'protectedRange'])
     for (const e of [...doc.getElementsByTagNameNS(NS, tag)]) {
@@ -8278,9 +8288,16 @@ async function wbPost(buf, o) {
         for (const r of rs) {
           const e = sh.rows.get(r),
             nr = r + d;
-          e.setAttribute('r', nr);
-          for (const c of e.children) c.setAttribute('r', cnOf(c) + nr);
           sh.rows.delete(r);
+          if (nr > XMAXR) {
+            sh.sd.removeChild(e);
+            continue;
+          }
+          /* 5.6.5: แถวที่เลยแถวสุดท้ายของ Excel (แถวจัดรูปแบบท้ายชีต) ตัดออก ไม่งั้นไฟล์ขึ้น Repaired */ e.setAttribute(
+            'r',
+            nr,
+          );
+          for (const c of e.children) c.setAttribute('r', cnOf(c) + nr);
           sh.rows.set(nr, e);
         }
         const M = mcs();
@@ -8297,7 +8314,11 @@ async function wbPost(buf, o) {
             const lim = d < 0 ? at + 1 : at;
             if (a >= lim) a += d;
             if (b >= lim) b += d;
-            mc.setAttribute('ref', m[1] + a + ':' + m[3] + b);
+            if (a > XMAXR) {
+              M.removeChild(mc);
+              continue;
+            }
+            mc.setAttribute('ref', m[1] + a + ':' + m[3] + Math.min(b, XMAXR));
           }
           M.setAttribute('count', M.getElementsByTagNameNS(NS, 'mergeCell').length);
         }
@@ -8661,6 +8682,226 @@ const mcDedupe = M => {
   else if (M.parentNode) M.parentNode.removeChild(M);
 };
 const XDR = 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing';
+/* 5.6.5: ตรวจทุกชีตก่อนบันทึกไฟล์ Excel ทุกไฟล์ที่ระบบสร้าง (เติม / ย้ายจอ / แก้สูตร / เปลี่ยนสี / ใบเปล่า …)
+   เรื่องที่ Excel ถือว่าไฟล์เสียแล้วต้องซ่อม (Repaired): แถวเลยแถวสุดท้าย (1048576) • แถว/ช่องเรียงผิดลำดับหรือซ้ำ • ช่องรวมซ้อนกัน / ช่องเดียว / เลยขีด • ช่วงของสีตามเงื่อนไข / รายการให้เลือก เลยขีด
+   ตรวจด้วยการค้นข้อความก่อน (เร็ว) แก้เฉพาะชีตที่เจอปัญหา • ชีตที่ไม่มีปัญหาไม่แตะ */
+const XMAXR = 1048576,
+  XMAXC = 16384,
+  XLG = [];
+function xlGuardX(x) {
+  const R = [];
+  let cur = 0,
+    lc = 0;
+  for (const m of x.matchAll(/<row\b[^>]*?\sr="(\d+)"|<c\b[^>]*?\sr="([A-Z]{1,3})(\d+)"/g)) {
+    if (m[1]) {
+      const r = +m[1];
+      if (r > XMAXR) R.push('แถวเลยขีด');
+      else if (r <= cur) R.push('แถวเรียงผิด');
+      cur = r;
+      lc = 0;
+    } else {
+      const c = col2n(m[2]),
+        r = +m[3];
+      if (r !== cur || c <= lc || c > XMAXC) R.push('ช่องผิดแถว/ลำดับ');
+      lc = c;
+    }
+    if (R.length) break;
+  }
+  const G = [];
+  for (const m of x.matchAll(/<mergeCell\b[^>]*?\sref="([^"]*)"/g)) {
+    const g = rgP(m[1]);
+    if (
+      !g ||
+      g.r1 > g.r2 ||
+      g.c1 > g.c2 ||
+      (g.r1 === g.r2 && g.c1 === g.c2) ||
+      g.r2 > XMAXR ||
+      g.c2 > XMAXC
+    ) {
+      R.push('ช่องรวมผิด');
+      break;
+    }
+    G.push(g);
+  }
+  if (G.length > 1) {
+    G.sort((a, b) => a.r1 - b.r1);
+    let hit = false;
+    for (let i = 0; i < G.length && !hit; i++)
+      for (let j = i + 1; j < G.length && G[j].r1 <= G[i].r2; j++) {
+        const a = G[i],
+          b = G[j];
+        if (!(b.c2 < a.c1 || a.c2 < b.c1)) {
+          hit = true;
+          break;
+        }
+      }
+    if (hit) R.push('ช่องรวมซ้อน');
+  }
+  for (const m of x.matchAll(
+    /\ssqref="([^"]*)"|<xm:sqref>([^<]*)<\/xm:sqref>|<dimension\b[^>]*?\sref="([^"]*)"/g,
+  )) {
+    if (
+      (m[1] || m[2] || m[3] || '').split(/\s+/).some(t => {
+        const g = rgP(t);
+        return g && (g.r2 > XMAXR || g.c2 > XMAXC);
+      })
+    ) {
+      R.push('ช่วงเลยขีด');
+      break;
+    }
+  }
+  return R;
+}
+function xlGuardFix(doc) {
+  const sd = doc.getElementsByTagNameNS(NS, 'sheetData')[0],
+    rn = e => +e.getAttribute('r') || 0,
+    cp = c => {
+      const m = (c.getAttribute('r') || '').match(/^([A-Z]+)(\d+)$/);
+      return m ? [col2n(m[1]), +m[2]] : null;
+    };
+  if (sd) {
+    const rows = [...sd.children].filter(e => e.localName === 'row'),
+      by = new Map();
+    let pr = 0;
+    for (const e of rows) {
+      if (!e.getAttribute('r')) e.setAttribute('r', pr + 1);
+      pr = rn(e);
+      let pc = 0;
+      for (const c of e.children) {
+        if (c.localName !== 'c') continue;
+        if (!c.getAttribute('r')) c.setAttribute('r', n2col(pc + 1) + pr);
+        const q = cp(c);
+        pc = q ? q[0] : pc + 1;
+      }
+    } /* แถว/ช่องที่ไม่มีเลขกำกับ = ต่อจากก่อนหน้า */
+    for (const e of rows) {
+      const r = rn(e);
+      if (!r || r > XMAXR) {
+        sd.removeChild(e);
+        continue;
+      }
+      const o = by.get(r);
+      if (o) {
+        for (const c of [...e.children]) o.appendChild(c);
+        sd.removeChild(e);
+      } else by.set(r, e);
+    } /* แถวซ้ำ → รวมเป็นแถวเดียว */
+    const ks = [...by.keys()].sort((a, b) => a - b);
+    for (const r of ks) sd.appendChild(by.get(r));
+    for (const r of ks) {
+      const e = by.get(r),
+        cs = new Map(),
+        ex = [];
+      for (const c of [...e.children]) {
+        if (c.localName !== 'c') {
+          ex.push(c);
+          continue;
+        }
+        const q = cp(c);
+        if (!q) {
+          if (c.getAttribute('r')) e.removeChild(c);
+          else ex.push(c);
+          continue;
+        }
+        if (q[1] !== r) c.setAttribute('r', n2col(q[0]) + r);
+        if (q[0] > XMAXC) {
+          e.removeChild(c);
+          continue;
+        }
+        cs.set(q[0], c);
+      } /* ช่องซ้ำ → เก็บอันหลัง */
+      for (const c of [...e.children]) e.removeChild(c);
+      for (const k of [...cs.keys()].sort((a, b) => a - b)) e.appendChild(cs.get(k));
+      for (const c of ex) e.appendChild(c);
+      e.removeAttribute('spans');
+    }
+  }
+  for (const M of [...doc.getElementsByTagNameNS(NS, 'mergeCells')]) {
+    for (const mc of [...M.getElementsByTagNameNS(NS, 'mergeCell')]) {
+      const g = rgP(mc.getAttribute('ref'));
+      if (!g) {
+        M.removeChild(mc);
+        continue;
+      }
+      const h = {
+        c1: Math.min(g.c1, g.c2),
+        c2: Math.min(Math.max(g.c1, g.c2), XMAXC),
+        r1: Math.min(g.r1, g.r2),
+        r2: Math.min(Math.max(g.r1, g.r2), XMAXR),
+      };
+      if (h.r1 > XMAXR || h.c1 > XMAXC || (h.r1 === h.r2 && h.c1 === h.c2)) {
+        M.removeChild(mc);
+        continue;
+      }
+      mc.setAttribute('ref', rgS(h));
+    }
+    mcDedupe(M);
+  }
+  const cl = t =>
+    t
+      .split(/\s+/)
+      .map(z => {
+        const g = rgP(z);
+        if (!g) return z;
+        if (g.r1 > XMAXR || g.c1 > XMAXC) return '';
+        return rgS({ ...g, r2: Math.min(g.r2, XMAXR), c2: Math.min(g.c2, XMAXC) });
+      })
+      .filter(Boolean)
+      .join(' ');
+  for (const e of [...doc.getElementsByTagName('*')]) {
+    const a = e.getAttribute('sqref');
+    if (a == null) continue;
+    const b = cl(a);
+    if (b === a) continue;
+    if (b) e.setAttribute('sqref', b);
+    else if (e.localName === 'selection') {
+      e.setAttribute('sqref', 'A1');
+      e.setAttribute('activeCell', 'A1');
+    } else e.parentNode.removeChild(e);
+  }
+  for (const e of [...doc.getElementsByTagName('xm:sqref')]) {
+    const a = e.textContent,
+      b = cl(a);
+    if (b === a) continue;
+    if (b) e.textContent = b;
+    else {
+      const o = e.parentNode;
+      if (o && o.parentNode) o.parentNode.removeChild(o);
+    }
+  }
+  for (const e of [...doc.getElementsByTagNameNS(NS, 'dimension')]) e.parentNode.removeChild(e);
+}
+async function xlGuard(zip) {
+  for (const p of Object.keys(zip.files)) {
+    if (zip.files[p].dir || !/^xl\/worksheets\/[^/]+\.xml$/i.test(p)) continue;
+    const x = await zip.file(p).async('string'),
+      R = xlGuardX(x);
+    if (!R.length) continue;
+    const doc = new DOMParser().parseFromString(x, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) continue;
+    xlGuardFix(doc);
+    zip.file(
+      p,
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        new XMLSerializer().serializeToString(doc.documentElement),
+      { createFolders: false },
+    );
+    XLG.push([p, R.join(', ')]);
+    console.info('xlGuard', p, R);
+  }
+}
+{
+  const g0 = JSZip.prototype.generateAsync;
+  JSZip.prototype.generateAsync = async function (o, cb) {
+    if (this.file('xl/workbook.xml'))
+      try {
+        await xlGuard(this);
+      } catch (e) {
+        console.warn('xlGuard', e);
+      }
+    return g0.call(this, o, cb);
+  };
+}
 /* เลื่อนคอลัมน์ทั้งชีต: fn = คอลัมน์เดิม → ใหม่ (null = ลบ) • rng = แปลงช่วง (null = ลบช่วง) */
 function xColOp(doc, fn, rng) {
   const sd = doc.getElementsByTagNameNS(NS, 'sheetData')[0];
@@ -11202,7 +11443,11 @@ const FILMRE = /[A-Za-z0-9#][\w#.+&-]*_\d+s(?![A-Za-z0-9])/gi,
 function noteFilm(al, r, n) {
   const F = [...n.matchAll(FILMRE)];
   if (!F.length) return null;
-  const M = [...n.matchAll(/ไม่ออน(?:แอร์|จอ)*|ยกเว\u0e49+น(?:จอ)?|(?:ออน|ขึ้น)?เ?ฉพาะ(?:จอ)?/g)];
+  const M = [
+    ...n.matchAll(
+      /ไม่ออน(?:แอร์|จอ)*|ยกเว\u0e49+น(?:จอ)?|(?:(?:ออน|ขึ้น)?เ?ฉพาะ|(?:ออน|ขึ้น)(?:แอร์)?\s*(?:แค่|เพียง))(?:จอ)?/g,
+    ),
+  ];
   if (!M.length) return null;
   const me = fnm(r.ad),
     len = +r.len || 0,
@@ -11249,9 +11494,9 @@ function noteSkip(scr, r) {
     return ntoks(m[1].split('//')[0].split(/ชดเชย/)[0]).some(t =>
       al.includes(t),
     ); /* “ทุกจอยกเว้น SO TWT สาทร” / “ออนทุกจอยกเว้น THE BIGY” (ชื่อย่อจอ) → ไม่ใส่ในจอที่ยกเว้น (เขียนผิดเป็น ยกเว้้น ก็อ่านได้) */
-  m = n.match(/(?:ออน|ขึ้น)?เ?ฉพาะ(?:จอ)?\s*(.*)/);
+  m = n.match(/(?:(?:ออน|ขึ้น)?เ?ฉพาะ|(?:ออน|ขึ้น)(?:แอร์)?\s*(?:แค่|เพียง))(?:จอ)?\s*(.*)/);
   if (m) {
-    const t = ntoks(m[1].split('//')[0]);
+    /* 5.6.5: “ออนแค่ BASE,AOT” = ออนเฉพาะ */ const t = ntoks(m[1].split('//')[0]);
     return t.some(x => ALLAL.has(x)) && !t.some(x => al.includes(x));
   }
   return false;
@@ -12995,7 +13240,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.4 (2 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.5 (2 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
