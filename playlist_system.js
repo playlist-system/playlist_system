@@ -206,6 +206,7 @@
  *   เวอร์ชัน 5.6.1: น้องโฟกัสท่าดีใจแบบเคลื่อนไหว • ข้อความของน้องโฟกัสเป็นแถบในหน้า ไม่ลอยบัง • ปุ่มเปิด/ปิดผู้ช่วยกลับมา
  *   เวอร์ชัน 5.6.2: หน้าตาแบบผู้ช่วย (ตามภาพตัวอย่าง) หน้าเติมใบเช็ค / โฟลเดอร์และรูป / เครื่องมือ
  *   เวอร์ชัน 5.6.3: ย้ายจอจากใบของคนที่ไม่อยู่ในตารางถ่ายงานแล้วไปใบของคนที่ตารางให้
+ *   เวอร์ชัน 5.6.4: แก้ด่วน MRT รายการเดียว + ช่องรวมหัวชีตซ้อน (Repaired)
  * ======================================================================
  */
 
@@ -2406,7 +2407,10 @@ function screen10(ws, sn, cn) {
     const L = DB.filter(s => s.m === m && (!re || re.test(s.c)));
     return L.length === 1 || (!re && L.length) ? L[0] : null;
   };
-  if (k === 'Digital MRT') return one(k, MRTX.has(nrm(sn)) ? /ต่อขยาย|ใหม่/ : /เดิม/);
+  if (k === 'Digital MRT')
+    return (
+      one(k, MRTX.has(nrm(sn)) ? /ต่อขยาย|ใหม่/ : /เดิม/) || one(k, /^(?!.*(เดิม|ต่อขยาย|ใหม่))/)
+    ); /* 5.6.4: Playlist MRT ที่มีรายการเดียว (ธ.ค. 69 ไม่แยก 18 สถานีเดิม / ส่วนต่อขยาย) ใช้กับทุกสถานี */
   if (k === 'Air Traveller')
     return one(k, /AIRPORTIN|TOAIRPORT/.test(b) ? /IN$/ : /CITYOUT|TOCITY/.test(b) ? /OUT$/ : /^$/);
   if (k === 'The 20' || k === 'Rama9 Connect' || k === 'Gateway X' || k === 'LA PlanB') return one(k);
@@ -5735,6 +5739,7 @@ const arrangeWb = (() => {
             }
         }
         mcs.setAttribute('count', kids(mcs, 'mergeCell').length);
+        mcDedupe(mcs); /* 5.6.4 */
       }
       /* conditional formatting */
       for (const cf of kids(W, 'conditionalFormatting')) {
@@ -8640,6 +8645,21 @@ const rgP = s => {
   return m ? { c1: col2n(m[1]), r1: +m[2], c2: col2n(m[3] || m[1]), r2: +(m[4] || m[2]) } : null;
 };
 const rgS = g => n2col(g.c1) + g.r1 + (g.c1 === g.c2 && g.r1 === g.r2 ? '' : ':' + n2col(g.c2) + g.r2);
+/* 5.6.4: ช่องรวม (merge) ที่ซ้อนกัน Excel ถือว่าไฟล์เสีย ต้องซ่อม (ชื่อไฟล์ขึ้น Repaired) — เก็บอันแรก ตัดอันที่ซ้อนทีหลังออก (เช่น หัวชีตยาวทุกจอ + หัวของจอที่เพิ่มเข้ามา) */
+const mcDedupe = M => {
+  if (!M) return;
+  const keep = [];
+  for (const mc of [...M.getElementsByTagNameNS(NS, 'mergeCell')]) {
+    const g = rgP(mc.getAttribute('ref'));
+    if (!g || keep.some(h => !(g.c2 < h.c1 || h.c2 < g.c1 || g.r2 < h.r1 || h.r2 < g.r1))) {
+      M.removeChild(mc);
+      continue;
+    }
+    keep.push(g);
+  }
+  if (keep.length) M.setAttribute('count', keep.length);
+  else if (M.parentNode) M.parentNode.removeChild(M);
+};
 const XDR = 'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing';
 /* เลื่อนคอลัมน์ทั้งชีต: fn = คอลัมน์เดิม → ใหม่ (null = ลบ) • rng = แปลงช่วง (null = ลบช่วง) */
 function xColOp(doc, fn, rng) {
@@ -8811,6 +8831,7 @@ function xCopyCol(doc, T, p, HR, c0) {
       }
     }
     MC.setAttribute('count', MC.getElementsByTagNameNS(NS, 'mergeCell').length);
+    mcDedupe(MC);
   }
   for (const e of [...doc.getElementsByTagNameNS(NS, 'conditionalFormatting')]) {
     const a = e.getAttribute('sqref');
@@ -12974,7 +12995,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.3 (1 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.4 (2 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
