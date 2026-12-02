@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  /* หน้ามือถือคนถ่ายรูป (5.5.88 • ดู Playlist ของจอ 5.5.94) — แบบ B: แถบหัวน้ำเงินเข้ม (สีหลักใบเช็ค) รหัสจอพื้นฟ้า (สีแถบรหัสจอในใบเช็ค)
+  /* หน้ามือถือคนถ่ายรูป (5.5.88 • ดู Playlist ของจอ 5.5.94 • หน้าหนังเรื่องเดียว 5.6.4) — แบบ B: แถบหัวน้ำเงินเข้ม (สีหลักใบเช็ค) รหัสจอพื้นฟ้า (สีแถบรหัสจอในใบเช็ค)
      ตามหลัก Arc UI: ตัวอักษร 400 / 500 • ขนาด 12 13 15 17 22 28 34 • มุมโค้ง 14 / 20 / 24 • สีใช้เฉพาะที่มีความหมาย
      โหมดกลางแดด (ปุ่มรูปพระอาทิตย์): พื้นขาวล้วน ตัวดำ เส้นเข้ม ตัวใหญ่ขึ้น — จำไว้ในเครื่อง */
   :root {
@@ -149,6 +149,43 @@
   .dock span { flex: 1; font-size: 13px; color: var(--on-navy2); }
   .dock span b { color: var(--on-navy); font-weight: 500; font-size: 15px; }
   .dock button { height: 40px; padding: 0 14px; border-radius: 12px; background: var(--cyan); color: #0B2766; font-size: 15px; font-weight: 500; }
+
+  /* 5.6.4: หน้าหนังเรื่องเดียว — ตัวอย่างสินค้า + ลำดับการออนของจอ */
+  button.film { width: 100%; text-align: left; }
+  button.film:active { background: var(--muted); }
+  .tapx { margin: -6px 16px 0; font-size: 13px; color: var(--tx2); }
+  .fh h1 { font-size: 22px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; margin-top: 10px; }
+  .fh .mt { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 8px; font-size: 13px; color: var(--on-navy2); }
+  .fh .tag { background: #FFE1E1; color: #A50F0F; }
+  .fh .tag.ok { background: #D7F0E1; color: #0B5E33; }
+  .card { margin: 0 16px; background: var(--sf); border: var(--bw) solid var(--ln); border-radius: 20px; overflow: hidden; }
+  .card h3 { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 500; color: var(--tx2); padding: 12px 16px 10px; background: var(--muted); }
+  .card h3 span { font-weight: 400; text-align: right; }
+  .snp { display: flex; gap: 8px; padding: 12px 12px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 12px; -webkit-overflow-scrolling: touch; }
+  .snp figure { margin: 0; flex: none; scroll-snap-align: start; }
+  .snp img { height: 170px; width: auto; max-width: 300px; border-radius: 10px; display: block; background: #0B0F18; }
+  .snp figcaption { font-size: 12px; color: var(--mu); text-align: center; margin-top: 4px; }
+  .cap { padding: 0 16px 12px; font-size: 12px; color: var(--mu); overflow-wrap: anywhere; }
+  .nsnap { padding: 18px 16px; color: var(--tx2); font-size: 13px; text-align: center; }
+  .spin { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ln); border-top-color: var(--navy2); animation: sp 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+  .lst { display: flex; padding: 14px 16px 6px; }
+  .lst div { flex: 1; min-width: 0; }
+  .lst b { display: block; font-size: 28px; font-weight: 500; line-height: 1.1; }
+  .lst b small { font-size: 17px; }
+  .lst span { font-size: 12px; color: var(--tx2); }
+  .lbar { position: relative; height: 26px; margin: 10px 16px 4px; border-radius: 8px; background: var(--muted); }
+  .lbar i { position: absolute; top: 3px; bottom: 3px; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--hlb); }
+  .lax { display: flex; justify-content: space-between; margin: 0 16px 12px; font-size: 12px; color: var(--mu); }
+  .ap { display: flex; gap: 12px; padding: 11px 16px; border-top: var(--bw) solid var(--ln); }
+  .ap .k { flex: none; width: 56px; }
+  .ap .k b { display: block; font-size: 17px; font-weight: 500; }
+  .ap .k small { font-size: 12px; color: var(--mu); }
+  .ap .m { flex: 1; min-width: 0; font-size: 13px; color: var(--tx2); }
+  .ap .pv { display: block; color: var(--fg); font-size: 14px; overflow-wrap: anywhere; }
+  .ap .nx { display: block; font-size: 12px; color: var(--mu); overflow-wrap: anywhere; }
+  .ap .pv i, .ap .nx i { font-style: normal; color: var(--tx2); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -156,7 +193,7 @@
 <script>
 var B = <?!= boot ?>;
 var TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-var ST = { view: 'home', si: 0, tab: 'todo', q: '', scr: [], loading: false, err: '' };
+var ST = { view: 'home', si: 0, tab: 'todo', q: '', scr: [], loading: false, err: '', fn: '', snaps: {} };
 var app = document.getElementById('app');
 var H = (window.google && google.script && google.script.history) || null, pushed = 0;
 var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ไม่จำก็ได้ */ } } };
@@ -233,7 +270,7 @@ function vHome() {
 
 function leave(ed, t0) { var dd = Math.round((ed - t0) / 864e5); return dd <= 0 ? 'ออกวันนี้' : dd === 1 ? 'ออกพรุ่งนี้' : 'ออก ' + dayMon(ed); }
 function filmRows() {
-  var x = ST.scr[ST.si], q = ST.q.trim().toLowerCase(), t0 = today0(), out = [];
+  var x = ST.scr[ST.si], q = ST.q.trim().toLowerCase(), t0 = today0(), out = [], tap = hasSnap() || !!lpOf(x);
   var src = ST.tab === 'todo' ? x.t : ST.tab === 'done' ? x.d : x.g;
   var rows = src.filter(function (r) { return !q || String(r[0]).toLowerCase().indexOf(q) >= 0; });
   if (ST.tab === 'todo') rows = rows.map(function (r, i) { return [r, i]; })                                     // ใกล้ออกอยู่บน
@@ -243,7 +280,7 @@ function filmRows() {
     if (ST.tab === 'todo') right = r[1] ? '<em class="tag' + (r[1] - t0 <= 864e5 ? ' soon' : '') + '">' + leave(r[1], t0) + '</em>' : '';
     else if (ST.tab === 'done') right = '<span class="day">' + (r[1] ? 'ถ่ายวันที่ ' + r[1] : 'ถ่ายแล้ว') + '</span>';
     else right = '<span class="r2"><em class="tag ' + (r[1] ? 'ok">ถ่ายทัน' + (r[1] > 0 ? ' • วันที่ ' + r[1] : '') : 'miss">ไม่ได้ถ่าย') + '</em><span class="day">ออก ' + dayMon(r[2]) + '</span></span>';
-    out.push('<div class="film"><span class="fn">' + esc(r[0]) + '</span>' + right + '</div>');
+    out.push(tap ? '<button class="film" data-fn="' + esc(r[0]) + '"><span class="fn">' + esc(r[0]) + '</span>' + right + ICON.chev + '</button>' : '<div class="film"><span class="fn">' + esc(r[0]) + '</span>' + right + '</div>');
   });
   if (!rows.length) out.push('<p class="empty">' + (q ? 'ไม่พบหนังที่ชื่อมีคำว่า “' + esc(ST.q.trim()) + '”' : ST.tab === 'todo' ? 'ถ่ายครบทุกเรื่องแล้ว' : ST.tab === 'done' ? 'ยังไม่มีเรื่องที่ถ่ายแล้ว' : 'ยังไม่มีหนังที่ออกไปแล้ว') + '</p>');
   return out.join('');
@@ -261,7 +298,8 @@ function vScreen() {
     '<label class="search">' + ICON.search + '<input id="q" type="search" placeholder="ค้นหาชื่อหนัง" aria-label="ค้นหาชื่อหนัง" autocomplete="off" value="' + esc(ST.q) + '">' +
     '<button class="clr" data-a="clr" aria-label="ล้างคำค้น"' + (ST.q ? '' : ' hidden') + '>' + ICON.x + '</button></label></div>';
   if (plOf(x)) { var m0 = plMap(x); h = h.replace('<div class="ctl">', '<button class="plgo" data-a="pl"><span class="sw num" aria-hidden="true">' + fmt(m0.hit + m0.nf.length) + '</span><span class="m"><b>ดู Playlist ของจอนี้</b><small>ไฮไลท์สีเหลือง = ยังไม่ถ่าย</small></span>' + ICON.chev + '</button><div class="ctl">'); }
-  h += '<div id="films">' + filmRows() + '</div>';
+  var tw = [hasSnap() ? 'ตัวอย่างสินค้า' : '', lpOf(x) ? 'ลำดับการออนของจอนี้' : ''].filter(Boolean).join('และ');
+  h += (tw ? '<p class="tapx">แตะชื่อหนัง = ดู' + tw + '</p>' : '') + '<div id="films">' + filmRows() + '</div>';
   var tip = { todo: 'ใกล้ออกอยู่บน', done: '', gone: 'หนังที่วันที่ออกผ่านไปแล้ว ไม่นับใน % • ออกล่าสุดอยู่บน' }[ST.tab];
   return h + (tip ? '<p class="foot2">' + tip + '</p>' : '');
 }
@@ -312,6 +350,64 @@ function vPl() {
   if (miss) h += '<div class="dock"><span>ยังไม่ถ่าย <b class="num">' + fmt(miss) + '</b> เรื่อง</span><button data-a="next">ตัวถัดไป</button></div>';
   return h;
 }
+
+// 5.6.4: หน้าหนังเรื่องเดียว — data.lo = {n: [[ชื่อ, วินาที]], s: {lk: {d: วันที่ PDF, t: วินาทีต่อรอบ, ok: รวมเวลาตรงกับรอบ, q: [ลำดับ → index ใน n]}}}
+// ตัวอย่างสินค้า: B.sk = คีย์ของหนังที่มีภาพตัวอย่าง (fk ของชื่อ) → getSnap(คีย์) ตอนแตะ
+function lpOf(x) { var L = B.data && B.data.lo, k = x && x.c && x.c.lk, v = L && L.s && k ? L.s[k] : null; return v && v.q && v.q.length && L.n ? { d: v.d, t: v.t, ok: v.ok, q: v.q, n: L.n } : null; }
+function hasSnap() { return !!(B.sk && B.sk.length); }
+function snapKey(n) { return fk(String(n || '').replace(/^#\s*/, '')); }
+function sameFilm(a, b) { if (!a || !b) return false; if (a === b) return true; var s = a.length < b.length ? a : b, l = s === a ? b : a; return s.length >= 10 && l.slice(-s.length) === s; }
+function mmss(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+function filmRow(x, n) {
+  var r = x.t.filter(function (z) { return z[0] === n; })[0], d = x.d.filter(function (z) { return z[0] === n; })[0], g = x.g.filter(function (z) { return z[0] === n; })[0];
+  return { todo: !!r, done: d || null, gone: g || null, ed: r ? r[1] : d ? d[2] : g ? g[2] : 0 };
+}
+function vFilm() {
+  var x = ST.scr[ST.si], c = x.c, n = ST.fn, L = lpOf(x), P = plOf(x), F = filmRow(x, n), t0 = today0(), k = snapKey(n);
+  var pr = null; if (P) P.r.forEach(function (r) { if (!pr && (sameFilm(fk(r[7] || r[0]), k) || sameFilm(fk(r[0]), k))) pr = r; });
+  var tag = F.todo ? '<em class="tag">ยังไม่ถ่าย</em>' : F.done ? '<em class="tag ok">ถ่ายแล้ว' + (F.done[1] ? ' • วันที่ ' + F.done[1] : '') + '</em>' : '<em class="tag mu">ออกแล้ว</em>';
+  var h = '<section class="hero scr fh"><div class="bar1"><button class="back" data-a="scr">' + ICON.back + esc(c.c) + '</button>' + sunBtn() + '</div>' +
+    '<h1>' + esc(n) + '</h1><div class="mt">' + tag + (pr && pr[1] ? '<span class="num">' + pr[1] + ' วิ' + (pr[2] ? ' • ' + pr[2] + ' ครั้ง' : '') + '</span>' : '') +
+    (F.ed ? '<span>' + (F.gone ? 'ออก ' + dayMon(F.ed) : leave(F.ed, t0)) + '</span>' : '') + '</div></section>';
+  if (hasSnap()) {
+    var S = ST.snaps[k], has = B.sk.indexOf(k) >= 0;
+    h += '<section class="card"><h3>ตัวอย่างสินค้า<span>ภาพจากวิดีโอของหนัง</span></h3>';
+    if (!has || S === null) h += '<p class="nsnap">ยังไม่มีภาพตัวอย่างของเรื่องนี้</p>';
+    else if (!S || S === 'load') { h += '<p class="nsnap"><span class="spin" aria-hidden="true"></span>กำลังโหลดภาพตัวอย่าง…</p>'; if (!S) loadSnap(k); }
+    else if (S.err) h += '<p class="nsnap">โหลดภาพตัวอย่างไม่ได้ — ' + esc(S.err) + '</p>';
+    else h += '<div class="snp">' + S.im.map(function (u, i) { var ts = S.ts && S.ts[i] != null ? 'วินาทีที่ ' + Math.round(S.ts[i]) : ''; return '<figure><img src="data:image/jpeg;base64,' + u + '" alt="ภาพจากหนัง ' + esc(ts) + '">' + (ts ? '<figcaption class="num">' + ts + '</figcaption>' : '') + '</figure>'; }).join('') + '</div>' +
+      (S.f ? '<p class="cap">จากไฟล์ ' + esc(S.f) + '</p>' : '');
+    h += '</section>';
+  }
+  if (L) {
+    var hits = [], tt = 0, tot = 0, Q = L.q, N = L.n, nm = function (i) { var z = N[Q[(i + Q.length) % Q.length]]; return z ? z[0] : ''; };
+    Q.forEach(function (j) { tot += (N[j] && N[j][1]) || 0; });
+    Q.forEach(function (j, i) { var z = N[j]; if (z && sameFilm(fk(z[0]), k)) hits.push({ i: i, t: tt }); tt += (z && z[1]) || 0; });
+    h += '<section class="card"><h3>ลำดับการออนของจอนี้<span>' + (L.d ? 'PDF ' + dayMon(L.d) : 'PDF Playlist') + '</span></h3>';
+    if (!hits.length) h += '<p class="nsnap">ไม่พบเรื่องนี้ในลำดับการออนของจอนี้ (PDF)</p>';
+    else {
+      var gaps = hits.map(function (o, j) { var nx = hits[(j + 1) % hits.length]; return ((nx.t - o.t) + tot) % tot || tot; });
+      var g0 = Math.round(Math.min.apply(null, gaps) / 60), g1 = Math.round(Math.max.apply(null, gaps) / 60), ap = L.ok ? '' : 'ประมาณ ';
+      h += '<div class="lst"><div><b class="num">' + hits.length + '</b><span>ครั้งต่อรอบ</span></div><div><b class="num">' + mmss(tot).replace(/:(\d\d)$/, '<small>:$1</small>') + '</b><span>' + ap + 'นาที ต่อรอบ</span></div>' +
+        (hits.length > 1 ? '<div><b class="num">' + (g0 === g1 ? g0 : g0 + '–' + g1) + '</b><span>นาที ห่างกัน' + (L.ok ? 'ประมาณ' : '') + '</span></div>' : '') + '</div>' +
+        '<div class="lbar" role="img" aria-label="ตำแหน่งในรอบ ' + hits.length + ' ครั้ง">' + hits.map(function (o) { return '<i style="left:' + (tot ? (100 * o.t / tot).toFixed(2) : 0) + '%"></i>'; }).join('') + '</div>' +
+        '<div class="lax num"><span>ต้นรอบ</span><span>' + mmss(tot / 2) + '</span><span>' + mmss(tot) + '</span></div>' +
+        hits.map(function (o) { return '<div class="ap"><div class="k"><b class="num">' + mmss(o.t) + '</b><small>ลำดับ ' + (o.i + 1) + '</small></div><div class="m"><span class="pv"><i>ต่อจาก </i>' + esc(nm(o.i - 1)) + '</span><span class="nx"><i>ตามด้วย </i>' + esc(nm(o.i + 1)) + '</span></div></div>'; }).join('') +
+        '<p class="nf">นาทีนับจากต้นรอบ (ไม่ใช่เวลานาฬิกา)' + (L.ok ? '' : ' • PDF ของจอนี้อ่านเวลาได้ไม่ครบ ตัวเลขนาทีเป็นค่าประมาณ') + ' — เห็นเรื่อง “ต่อจาก” ขึ้นจอ แล้วเตรียมถ่ายได้เลย</p>';
+    }
+    h += '</section>';
+  }
+  if (!hasSnap() && !L) h += vNote('ยังไม่มีรายละเอียดของหนังเรื่องนี้', '<p>ตัวอย่างสินค้าและลำดับการออนจะมีเมื่อคนคัดรูปส่งข้อมูลจาก PHOTO CHECK STUDIO เวอร์ชันใหม่ (เลือกโฟลเดอร์ตัวอย่างสินค้า และใส่ไฟล์ PDF Playlist)</p>');
+  if (P) h += '<button class="plgo" data-a="pl"><span class="sw num" aria-hidden="true">' + fmt(plMap(x).hit + plMap(x).nf.length) + '</span><span class="m"><b>ดูใน Playlist ของจอนี้</b><small>ไฮไลท์สีเหลือง = ยังไม่ถ่าย</small></span>' + ICON.chev + '</button>';
+  return h;
+}
+function loadSnap(k) {
+  ST.snaps[k] = 'load';
+  var done = function (v) { ST.snaps[k] = v; if (ST.view === 'film' && snapKey(ST.fn) === k) render(); };
+  if (!(window.google && google.script && google.script.run)) { done({ err: 'เปิดนอกหน้ามือถือ' }); return; }
+  google.script.run.withFailureHandler(function (e) { done({ err: (e && e.message) || String(e) }); })
+    .withSuccessHandler(function (v) { done(v && v.im && v.im.length ? v : null); }).getSnap(k);
+}
 function nextHl() {
   var L = app.querySelectorAll('.pr.hl'), y = window.scrollY + 140;
   for (var i = 0; i < L.length; i++) { var t = L[i].getBoundingClientRect().top + window.scrollY; if (t > y) { window.scrollTo({ top: t - 120, behavior: 'smooth' }); return; } }
@@ -323,7 +419,7 @@ function render() {
   if (B.err) h = vNote('เปิดหน้ามือถือไม่ได้', '<p>' + esc(B.err) + '</p>');
   else if (!B.names || !B.names.length) h = vNote('ยังไม่มีใบเช็คที่เปิดดูได้', '<p>อีเมล ' + esc(B.me || '(ไม่ทราบ)') + ' ยังไม่มีชื่อในแท็บ “ผู้ใช้และสิทธิ์” — ให้ผู้ดูแลใส่อีเมลนี้ที่ใบเช็คของคุณ แล้วเปิดลิงก์นี้อีกครั้ง</p>');
   else if (!B.data) h = '<section class="hero"><div class="bar1"><span></span>' + sunBtn() + '</div>' + picker() + '<header class="head"><h1>' + esc(B.cur) + '</h1></header></section>' + vNote('ยังไม่มีข้อมูล', '<p>รอส่งข้อมูลจาก PHOTO CHECK STUDIO (หน้างานโฟลเดอร์และรูป → ขั้นที่ 4 ส่งเข้าหน้ามือถือ)</p>');
-  else h = ST.view === 'pl' && ST.scr[ST.si] && plOf(ST.scr[ST.si]) ? vPl() : ST.view === 'scr' && ST.scr[ST.si] ? vScreen() : vHome();
+  else h = ST.view === 'film' && ST.scr[ST.si] ? vFilm() : ST.view === 'pl' && ST.scr[ST.si] && plOf(ST.scr[ST.si]) ? vPl() : ST.view === 'scr' && ST.scr[ST.si] ? vScreen() : vHome();
   if (ST.err) h = vNote('โหลดไม่สำเร็จ', '<p>' + esc(ST.err) + '</p>') + h;
   app.innerHTML = h;
   app.classList.toggle('busy', ST.loading);
@@ -334,12 +430,16 @@ function openScreen(k) {
   render(); window.scrollTo(0, 0);
   if (H) { try { H.push({ s: String(k) }, {}); pushed++; } catch (e) { /* ไม่มีประวัติก็กดปุ่มกลับได้ */ } }
 }
+function openFilm(n) {
+  ST.view = 'film'; ST.fn = n; render(); window.scrollTo(0, 0);
+  if (H) { try { H.push({ s: String(ST.si), f: '1' }, {}); pushed++; } catch (e) { /* ไม่มีประวัติก็กดปุ่มกลับได้ */ } }
+}
 function goHome(fromHistory) {
   if (!fromHistory && pushed && H) { pushed--; try { history.back(); } catch (e) { /* ใช้แบบด้านล่าง */ } setTimeout(function () { if (ST.view !== 'home') goHome(true); }, 350); return; }
   var k = ST.si; ST.view = 'home'; render();
   var b = app.querySelector('[data-s="' + k + '"]'); if (b) { b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); }
 }
-if (H) { try { H.setChangeHandler(function (e) { var s = e && e.state && e.state.s; if (s == null || !ST.scr[+s]) { if (ST.view !== 'home') goHome(true); } else { ST.view = 'scr'; ST.si = +s; render(); } }); } catch (e) { H = null; } }
+if (H) { try { H.setChangeHandler(function (e) { var s = e && e.state && e.state.s, f = e && e.state && e.state.f; if (s == null || !ST.scr[+s]) { if (ST.view !== 'home') goHome(true); } else { ST.view = f && ST.fn ? 'film' : 'scr'; ST.si = +s; render(); } }); } catch (e) { H = null; } }
 
 function loadPerson(name) {
   if (!name || name === B.cur || ST.loading) return;
@@ -350,14 +450,17 @@ function loadPerson(name) {
 }
 
 app.addEventListener('click', function (e) {
-  var t = e.target.closest ? e.target.closest('[data-s],[data-a],[data-t],[data-f]') : null;
+  var t = e.target.closest ? e.target.closest('[data-s],[data-a],[data-t],[data-f],[data-fn]') : null;
   if (!t) return;
   if (t.hasAttribute('data-s')) return openScreen(+t.getAttribute('data-s'));
+  if (t.hasAttribute('data-fn')) return openFilm(t.getAttribute('data-fn'));
   if (t.hasAttribute('data-t')) { ST.tab = t.getAttribute('data-t'); render(); return; }
   if (t.hasAttribute('data-f')) { ST.pf = t.getAttribute('data-f'); render(); return; }
   var a = t.getAttribute('data-a');
   if (a === 'pl') { ST.view = 'pl'; ST.pf = 'all'; render(); window.scrollTo(0, 0); return; }
-  if (a === 'scr') { ST.view = 'scr'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'scr') { var fromFilm = ST.view === 'film', fn0 = ST.fn; ST.view = 'scr'; render(); window.scrollTo(0, 0);
+    if (fromFilm) { var b0 = app.querySelector('[data-fn="' + (window.CSS && CSS.escape ? CSS.escape(fn0) : fn0) + '"]'); if (b0) { b0.scrollIntoView({ block: 'center' }); b0.focus({ preventScroll: true }); } }
+    return; }
   if (a === 'next') { nextHl(); return; }
   if (a === 'home') goHome(false);
   if (a === 'sun') { var el = document.documentElement, on = !el.hasAttribute('data-sun'); if (on) el.setAttribute('data-sun', ''); else el.removeAttribute('data-sun'); LS.set('ph-sun', on ? '1' : '0'); render(); }
