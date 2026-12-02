@@ -206,6 +206,7 @@
  *   เวอร์ชัน 5.6.1: น้องโฟกัสท่าดีใจแบบเคลื่อนไหว • ข้อความของน้องโฟกัสเป็นแถบในหน้า ไม่ลอยบัง • ปุ่มเปิด/ปิดผู้ช่วยกลับมา
  *   เวอร์ชัน 5.6.2: หน้าตาแบบผู้ช่วย (ตามภาพตัวอย่าง) หน้าเติมใบเช็ค / โฟลเดอร์และรูป / เครื่องมือ
  *   เวอร์ชัน 5.6.3: ย้ายจอจากใบของคนที่ไม่อยู่ในตารางถ่ายงานแล้วไปใบของคนที่ตารางให้
+ *   เวอร์ชัน 5.6.4: แตะชื่อหนังในหน้ามือถือ — ตัวอย่างสินค้าจากวิดีโอ + ลำดับการออนจาก PDF Playlist
  * ======================================================================
  */
 
@@ -12974,7 +12975,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.3 (1 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.4 (2 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -13627,7 +13628,8 @@ const vNav = () => {
 const shead = (t, p, extra = '') =>
   `<div class="shead"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>${extra}</div>`;
 const PICK = {
-  pl: ['.xlsx,.xlsm,.zip', true],
+  pdf: ['.pdf', true],
+  pl: ['.xlsx,.xlsm,.zip,.pdf', true],
   ck: ['.xlsx,.xlsm,.zip', true],
   tc: ['.xlsx,.xlsm', true],
   pj: ['.json', false],
@@ -18808,12 +18810,797 @@ async function phSnap(fs) {
       pls,
     });
   }
-  return { v: 2, at: Date.now(), ver: VERTXT, people };
+  let lp = null;
+  try {
+    lp = await phLoops(people);
+  } catch (e) {
+    lp = { n: 0, m: 0, err: errN(e) };
+  }
+  const vs = await vdoState().catch(() => 'none');
+  VDOP = vs;
+  return {
+    v: 3,
+    at: Date.now(),
+    ver: VERTXT,
+    people,
+    lp,
+    sn: vs === 'granted' && people.some(p => p.screens.some(c => c.t.length)) ? 1 : 0,
+  };
 }
+/* 5.6.4: หน้ามือถือ — แตะชื่อหนังเห็น ตัวอย่างสินค้า (ภาพนิ่ง 3 ภาพจากวิดีโอในโฟลเดอร์ตัวอย่างสินค้า เช่น ALLVDO) และ ลำดับการออนของจอ (จาก PDF Playlist ที่ใส่มาพร้อม Playlist)
+   PDF: อ่านข้อความในหน้าด้วยตัวอ่าน PDF ที่ฝังในหน้านี้ (pdf.js) — 1 หน้า = 1 จอ หรือ 1 กลุ่มจอ • หาหัวตาราง NO. / ลำดับ แล้วอ่าน เลขลำดับ • ชื่อหนัง • วินาที ทีละช่อง เรียงตามเลขลำดับ
+   ตรวจ: รวมวินาทีต้องเท่าความยาวรอบที่หัวกระดาษบอก (เช่น 1:03:45) ถ้าไม่เท่า หน้ามือถือบอกว่าเป็นค่าประมาณ • จับคู่กับจอในใบเช็คด้วยรหัสจอ (DGT / BKJ / ID) แล้วชื่อจอ
+   วิดีโอ: หาไฟล์จากชื่อหนัง (ชื่อไฟล์มีชื่อหนังอยู่ข้างใน — ขนาดจออยู่หน้าหรือหลังก็ได้) ใช้รายการไฟล์ .sort_ads_video_index.json ของโฟลเดอร์แพคถ้ามี ไม่มีก็เปิดโฟลเดอร์ตามวันที่ในชื่อหนัง
+   ภาพทำในเบราว์เซอร์เครื่องนี้ ส่งเฉพาะภาพเล็ก 3 ภาพต่อเรื่อง ไม่ส่งวิดีโอ • จำภาพที่ทำแล้วไว้ในเครื่อง (ครั้งต่อไปไม่ต้องทำใหม่) และส่งเฉพาะเรื่องที่หน้ามือถือยังไม่มี */
+let PLPDF = [],
+  PLLOOP = null,
+  PDFJS = null,
+  VDO = null,
+  VDOP = null,
+  SNR = null,
+  SNRES =
+    null; /* PLPDF = ไฟล์ PDF Playlist • PLLOOP = ผลอ่าน {sig, L:[…]} • VDO = โฟลเดอร์ตัวอย่างสินค้า • SNR = กำลังทำภาพ {i, n, …} • SNRES = ผลส่งภาพล่าสุด */
+const isPlPdf = f => /\.pdf$/i.test(f.name) && /playlist/i.test(f.name);
+function pdfAdd(fs) {
+  const M = new Map(PLPDF.map(f => [f.name, f]));
+  for (const f of fs)
+    if (!M.has(f.name) || (M.get(f.name).lastModified || 0) <= (f.lastModified || 0)) M.set(f.name, f);
+  PLPDF = [...M.values()];
+  PLLOOP = null;
+  PHS = null;
+  return fs.length;
+}
+async function pdfLib() {
+  if (PDFJS) return PDFJS;
+  const tx = id => {
+      const e = document.getElementById(id);
+      return e ? e.textContent : '';
+    },
+    m = tx('pdfjs-m'),
+    w = tx('pdfjs-w');
+  if (!m || !w) throw new Error('ไม่มีตัวอ่าน PDF ในหน้านี้');
+  const bu = t => URL.createObjectURL(new Blob([t], { type: 'text/javascript' })),
+    L = await import(bu(m));
+  L.GlobalWorkerOptions.workerSrc = bu(w);
+  PDFJS = L;
+  return L;
+}
+/* อ่านหน้า PDF 1 หน้า: it = [{s, x, y}] → {title, loop (วินาทีต่อรอบ), seq: [[ชื่อ, วินาที]], tot, ok} */
+const LP = {
+  NO: /^(no\.?|ลำดับ|#)$/i,
+  TOT: /^(total|จำนว|duration|sec\.?|วินาที)/i,
+  INT: /^\d{1,3}$/,
+  HMS: /^(\d{1,2}):(\d\d):(\d\d)$/,
+};
+const lpName = s =>
+  !LP.INT.test(s) && !LP.HMS.test(s) && s.length >= 4 && /[A-Za-z]/.test(s) && /[_\-]|\d+s\b/.test(s);
+function lpPage(items) {
+  const it = items
+      .filter(i => i.s && i.s.trim())
+      .map(i => ({ ...i, s: i.s.trim() }))
+      .sort((a, b) => b.y - a.y || a.x - b.x),
+    rows = [];
+  for (const i of it) {
+    const r = rows[rows.length - 1];
+    if (r && r.y - i.y < 2.4) r.it.push(i);
+    else rows.push({ y: i.y, it: [i] });
+  }
+  rows.forEach(r => r.it.sort((a, b) => a.x - b.x));
+  let hi = rows.findIndex(r => r.it.filter(i => LP.NO.test(i.s)).length >= 2);
+  const G = [];
+  if (hi >= 0) {
+    const H = rows[hi].it
+        .concat(rows[hi - 1] && rows[hi - 1].y - rows[hi].y < 4 ? rows[hi - 1].it : [])
+        .sort((a, b) => a.x - b.x),
+      nos = H.filter(i => LP.NO.test(i.s));
+    nos.forEach((n, k) => {
+      const xe = k + 1 < nos.length ? nos[k + 1].x : Infinity,
+        t = H.find(i => i.x > n.x && i.x < xe && LP.TOT.test(i.s));
+      G.push({ x0: n.x, xe, tx: t ? t.x : null });
+    });
+  } else {
+    const cand = [];
+    for (const r of rows)
+      for (let k = 0; k + 1 < r.it.length; k++)
+        if (LP.INT.test(r.it[k].s) && lpName(r.it[k + 1].s) && r.it[k + 1].x - r.it[k].x < 14)
+          cand.push(r.it[k].x); /* ไม่มีหัวตาราง (เช่น MRT): คอลัมน์เลขลำดับ = ตัวเลขที่อยู่ซ้ายชื่อหนัง */
+    cand.sort((a, b) => a - b);
+    const cs = [];
+    for (const x of cand) {
+      const c = cs[cs.length - 1];
+      if (c && x - c.x < 4) c.n++;
+      else cs.push({ x, n: 1 });
+    }
+    const xs = cs.filter(c => c.n >= 4).map(c => c.x);
+    xs.forEach((x, k) => G.push({ x0: x, xe: k + 1 < xs.length ? xs[k + 1] : Infinity, tx: null }));
+    hi = rows.findIndex(r => r.it.some(i => G.length && Math.abs(i.x - G[0].x0) < 4 && LP.INT.test(i.s))) - 1;
+  }
+  if (!G.length) return null;
+  const gp = G.filter(g => g.tx != null && g.xe !== Infinity)
+      .map(g => g.xe - g.tx)
+      .sort((a, b) => a - b),
+    gap = gp.length ? gp[gp.length >> 1] : 12,
+    lg = G[G.length - 1];
+  if (lg.xe === Infinity) lg.xe = lg.tx != null ? lg.tx + gap + 4 : lg.x0 + 160;
+  let loop = 0;
+  const top = rows.slice(0, Math.max(hi, 0) + 1);
+  for (const r of top)
+    for (const i of r.it) {
+      const m = i.s.match(LP.HMS);
+      if (m && !loop) loop = +m[1] * 3600 + +m[2] * 60 + +m[3];
+    }
+  const title = rows
+      .slice(0, Math.max(hi, 1))
+      .map(r => r.it.map(i => i.s).join(' '))
+      .join(' | '),
+    out = [];
+  rows.slice(hi + 1).forEach(r =>
+    G.forEach((g, gi) => {
+      const R = r.it.filter(i => i.x >= g.x0 - 3 && i.x < g.xe - 3);
+      if (!R.length) return;
+      const no = R.find(i => LP.INT.test(i.s) && i.x < g.x0 + 10),
+        nm = R.find(i => lpName(i.s) && i.x > (no ? no.x : g.x0 - 1) && (g.tx == null || i.x < g.tx - 2));
+      if (!nm) return;
+      const sc =
+        g.tx != null
+          ? R.find(i => LP.INT.test(i.s) && i.x >= g.tx - 4)
+          : R.filter(i => LP.INT.test(i.s) && i.x > nm.x).pop();
+      out.push({ g: gi, y: r.y, no: no ? +no.s : 0, name: nm.s, sec: sc ? +sc.s : 0 });
+    }),
+  );
+  const allNo = out.length && out.every(o => o.no);
+  out.sort(allNo ? (a, b) => a.no - b.no : (a, b) => a.g - b.g || b.y - a.y);
+  const seq = out.map(o => [o.name, o.sec]),
+    tot = seq.reduce((a, b) => a + b[1], 0);
+  return { title, loop, seq, tot, ok: !!loop && tot === loop && seq.every(z => z[1] > 0) };
+}
+/* หัวกระดาษ → รหัสจอ / ชื่อจอ / วันที่ */
+const LPMON = {
+  jan: 0,
+  feb: 1,
+  mar: 2,
+  apr: 3,
+  may: 4,
+  jun: 5,
+  jul: 6,
+  aug: 7,
+  sep: 8,
+  oct: 9,
+  nov: 10,
+  dec: 11,
+};
+const lpCode = s =>
+  String(s || '')
+    .toUpperCase()
+    .replace(/^BKJ1(?=[-_ ]?\d)/, 'BKJ')
+    .replace(/[^A-Z0-9]/g, '');
+const lpNorm = s =>
+  String(s || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9ก-๙]/g, '');
+function lpDate(t, fn) {
+  let m = String(t).match(
+    /(\d{1,2})[\s-]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s-]*(\d{4}|\d{2})\b/i,
+  );
+  if (m) {
+    const y = +m[3] < 100 ? 2000 + +m[3] : +m[3];
+    return Date.UTC(y, LPMON[m[2].toLowerCase()], +m[1]);
+  }
+  m = String(fn).match(/(20\d\d)[ _-]?(\d\d)[ _-]?(\d\d)/);
+  if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  m = String(fn).match(/\b(\d{1,2})[-.](\d{1,2})[-.](\d{2})\b/);
+  if (m) {
+    let y = +m[3];
+    y = y >= 60 ? 1957 + y : 2000 + y;
+    return Date.UTC(y, +m[2] - 1, +m[1]);
+  } /* 01-12-69 = พ.ศ. 2569 */
+  m = String(fn).match(
+    /(\d{1,2})[\s_-]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s_-]*(\d{4}|\d{2})/i,
+  );
+  if (m) {
+    const y = +m[3] < 100 ? 2000 + +m[3] : +m[3];
+    return Date.UTC(y, LPMON[m[2].toLowerCase()], +m[1]);
+  }
+  return 0;
+}
+function lpHead(title) {
+  const t = String(title)
+    .replace(/เวลาพิมพ์[^|]*?\d{1,2}:\d\d(\s*[AP]M)?/i, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const pm = t.match(/Playlist\s*:?\s*([^|]+)/i),
+    dm = t.match(/([^|]*?)\s-\s\d{1,2}\s[A-Za-z]{3,9}\.?\s\d{2,4}/);
+  let name = (pm ? pm[1] : dm ? dm[1] : '').trim();
+  name = name
+    .replace(
+      /\b\d{1,2}[\s-]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s-]*\d{2,4}\b.*$/i,
+      '',
+    )
+    .replace(/\b\d{1,2}:\d\d:\d\d\b.*$/, '')
+    .replace(/\b\d{3,5}x\d{3,5}\b/, '')
+    .replace(/Plan b (tv bkk|media)/i, '')
+    .trim();
+  const cm = (dm ? dm[1] : name + ' ' + t).match(
+    /(?:^|[\s|(])((?:DGT|BKJ2?|ID|METRO)[-_ ]?[A-Z]?\d{2,4}(?:-[A-Z])?)(?=[_\s\-)]|$)/i,
+  );
+  return { name, code: cm ? lpCode(cm[1]) : '' };
+}
+/* อ่าน PDF ทุกไฟล์ (ครั้งเดียวต่อชุดไฟล์) → L = [{k, code, name, nn, d, t, ok, seq, f, mt}] */
+async function pdfLoops(prog) {
+  const sig = PLPDF.map(f => f.name + '|' + f.size + '|' + (f.lastModified || 0))
+    .sort()
+    .join('/');
+  if (PLLOOP && PLLOOP.sig === sig) return PLLOOP;
+  const L = [],
+    bad = [];
+  if (!PLPDF.length) {
+    PLLOOP = { sig, L, bad };
+    return PLLOOP;
+  }
+  let lib;
+  try {
+    lib = await pdfLib();
+  } catch (e) {
+    PLLOOP = { sig, L, bad: PLPDF.map(f => f.name), err: errN(e) };
+    return PLLOOP;
+  }
+  let fi = 0;
+  for (const f of PLPDF) {
+    fi++;
+    if (prog) prog(fi, PLPDF.length, f.name);
+    let doc;
+    try {
+      doc = await lib.getDocument({
+        data: new Uint8Array(await f.arrayBuffer()),
+        verbosity: 0,
+        isEvalSupported: false,
+      }).promise;
+    } catch (_) {
+      bad.push(f.name);
+      continue;
+    }
+    for (let p = 1; p <= doc.numPages; p++) {
+      let r;
+      try {
+        const pg = await doc.getPage(p),
+          tc = await pg.getTextContent();
+        r = lpPage(tc.items.map(t => ({ s: t.str, x: t.transform[4], y: t.transform[5] })));
+      } catch (_) {
+        r = null;
+      }
+      if (!r || r.seq.length < 2) continue;
+      const H = lpHead(r.title);
+      L.push({
+        k: 'L' + L.length,
+        code: H.code,
+        name: H.name,
+        nn: lpNorm(H.name),
+        d: lpDate(r.title, f.name) || lpDate('', f.name),
+        t: r.loop || r.tot,
+        ok: r.ok,
+        seq: r.seq,
+        f: f.name,
+        p,
+        mt: f.lastModified || 0,
+        am: /06\.00\s*-\s*09\.59/.test(f.name),
+      });
+    }
+    try {
+      doc.destroy();
+    } catch (_) {}
+  }
+  PLLOOP = { sig, L, bad };
+  return PLLOOP;
+}
+/* จอในใบเช็ค → ลำดับการออน: รหัสจอก่อน แล้ว ID ของ CITY ที่ไม่มีหน้าของตัวเอง → THE CITY แล้วชื่อจอ */
+function lpPick(L, c, pd) {
+  const k = lpCode(c.c),
+    best = A => {
+      if (!A.length) return null;
+      const sc = x => [x.am ? 0 : 1, pd && x.d && x.d <= pd + 864e5 ? 1 : 0, x.d || 0, x.mt];
+      return A.slice().sort((a, b) => {
+        const p = sc(a),
+          q = sc(b);
+        for (let i = 0; i < p.length; i++) if (p[i] !== q[i]) return q[i] - p[i];
+        return 0;
+      })[0];
+    };
+  if (/^(DGT|BKJ|ID|METRO)/.test(k)) {
+    const h = best(L.filter(x => x.code === k));
+    if (h) return h;
+    if (/^ID\d/.test(k)) {
+      const z = best(L.filter(x => x.nn === 'THECITY'));
+      if (z) return z;
+    }
+    return null;
+  } /* จอที่มีรหัส (DGT / BKJ / ID / METRO) ไม่มีหน้าของตัวเอง = ไม่มีลำดับ ไม่เดาจากชื่อ */
+  const cs = [c.l, c.c].map(lpNorm).filter(s => s.length >= 5),
+    A = L.filter(
+      x => x.nn.length >= 4 && cs.some(s => x.nn.includes(s) || (x.nn.length >= 5 && s.includes(x.nn))),
+    );
+  if (A.length) return best(A.filter(x => x.nn === A[0].nn));
+  const w = String(c.c || '')
+      .toUpperCase()
+      .match(/^[A-Z]{4,}/),
+    pn = lpNorm(c.p);
+  const B = L.filter(
+    x =>
+      !x.code &&
+      ((w &&
+        x.name
+          .toUpperCase()
+          .split(/[^A-Z0-9]+/)
+          .includes(w[0])) ||
+        (pn.length >= 5 && x.nn === pn)),
+  );
+  return B.length && B.every(x => x.nn === B[0].nn) ? best(B) : null;
+}
+const lpPack = (x, N, ix) => ({
+  d: x.d,
+  t: x.t,
+  ok: x.ok ? 1 : 0,
+  q: x.seq.map(([n, s]) => {
+    const key = n + '\u0001' + s;
+    if (!ix.has(key)) {
+      ix.set(key, N.length);
+      N.push([n, s]);
+    }
+    return ix.get(key);
+  }),
+});
+async function phLoops(people) {
+  if (!PLPDF.length) return { n: 0, m: 0 };
+  const R = await pdfLoops(),
+    pd = DB.reduce((m, s) => Math.max(m, +s.pd || 0), 0);
+  let n = 0,
+    m = 0;
+  for (const p of people) {
+    const N = [],
+      ix = new Map(),
+      S = {};
+    for (const c of p.screens) {
+      n++;
+      const x = lpPick(R.L, c, pd);
+      if (!x) continue;
+      m++;
+      if (!S[x.k]) S[x.k] = lpPack(x, N, ix);
+      c.lk = x.k;
+    }
+    if (N.length) p.lo = { n: N, s: S };
+  }
+  return { n, m, files: PLPDF.length, pages: R.L.length, bad: R.bad.length, err: R.err || '' };
+}
+
+/* ----- ตัวอย่างสินค้า: หาไฟล์วิดีโอ ----- */
+const snKey = n =>
+  String(n || '')
+    .replace(/^#\s*/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+const VDOX = /\.(mp4|mov|m4v|webm)$/i;
+async function vdoDir() {
+  if (VDO) return VDO;
+  const d = await HDB.get('vdo').catch(() => null);
+  if (d) VDO = d;
+  return VDO;
+}
+async function vdoState() {
+  const d = await vdoDir();
+  if (!d) return 'none';
+  try {
+    return await d.queryPermission({ mode: 'read' });
+  } catch (_) {
+    return 'prompt';
+  }
+}
+/* แพคในโฟลเดอร์ตัวอย่างสินค้าที่ตรงกับแพคของจอในใบเช็ค (เปิดเฉพาะแพคที่ใช้ ไม่เปิดทั้งไดรฟ์) */
+function vdoPacks(names, packs) {
+  const P = packs.map(p => String(p).toUpperCase()),
+    want = new Set();
+  for (const n of names) {
+    const u = n.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (/^[#.+]/.test(n)) continue;
+    if (
+      (/PBTV|PLANBTV/.test(u) && P.some(p => /PBTV|PLAN\s*B\s*TV|CCTV|SPARE|CITY/.test(p))) ||
+      (/CITY/.test(u) && P.some(p => /CITY/.test(p))) ||
+      (/JAMS?1$/.test(u) && P.some(p => /JAMS?\s*_?1|JAM1|BKJ1/.test(p.replace(/\s/g, '')))) ||
+      (/JAMS?2$/.test(u) && P.some(p => /JAMS?\s*_?2|JAM2|BKJ2/.test(p.replace(/\s/g, '')))) ||
+      (/SIGNATURE/.test(u) && P.some(p => /SIGNATURE|BIG\s*Y|BASE/.test(p))) ||
+      (/MRT/.test(u) && P.some(p => /MRT/.test(p))) ||
+      (/NATIONWIDE|NTW/.test(u) && P.some(p => /NTW|NATION/.test(p))) ||
+      (/DUSIT/.test(u) && P.some(p => /SIGNATURE|DUSIT/.test(p))) ||
+      P.some(p => {
+        const a = p.replace(/[^A-Z0-9]/g, '');
+        return a.length >= 4 && (a === u || u.includes(a) || a.includes(u));
+      })
+    )
+      want.add(n);
+  }
+  return [...want];
+}
+const VKC = new Map(),
+  vdoKids = async (d, key) => {
+    if (key != null && VKC.has(key)) return VKC.get(key);
+    const out = [];
+    try {
+      for await (const [n, h] of d.entries()) out.push([n, h]);
+    } catch (_) {}
+    if (key != null) VKC.set(key, out);
+    return out;
+  }; /* รายการในโฟลเดอร์ (จำไว้ระหว่างหาแต่ละครั้ง ไม่เปิดซ้ำ) */
+async function vdoIndex(d, base, F, dl) {
+  for (const [n, h] of await vdoKids(d)) {
+    if (Date.now() > dl) return;
+    if (h.kind === 'file' && n === '.sort_ads_video_index.json') {
+      try {
+        const J = JSON.parse(await (await h.getFile()).text()),
+          D = (J && J.dirs) || {};
+        for (const rel of Object.keys(D)) {
+          const fs = (D[rel] && D[rel].files) || [];
+          for (const f of fs)
+            if (VDOX.test(f))
+              F.push({
+                p: base.concat(
+                  String(rel)
+                    .split(/[\\\/]/)
+                    .filter(Boolean),
+                ),
+                n: f,
+              });
+        }
+      } catch (_) {}
+    } else if (h.kind === 'directory' && /^(\+\s*)?20\d\d(\s*\+)?$/.test(n.trim()))
+      await vdoIndex(h, base.concat(n), F, dl);
+  }
+}
+/* ไม่มีรายการไฟล์: เปิดโฟลเดอร์ตามวันที่ในชื่อหนัง (ปี → เดือน → วัน → โฟลเดอร์ย่อย) */
+const VMON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+function vdoDates(films) {
+  const S = new Map();
+  for (const n of films) {
+    const m = String(n).match(
+      /(\d{1,2})(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(\d{2})(?![0-9])/i,
+    );
+    if (!m) continue;
+    const k = `${2000 + +m[3]}-${VMON.indexOf(m[2].toLowerCase()) + 1}-${+m[1]}`;
+    S.set(k, { y: 2000 + +m[3], m: VMON.indexOf(m[2].toLowerCase()) + 1, d: +m[1] });
+  }
+  return [...S.values()];
+}
+function vdoKind(n, D) {
+  const s = n.trim(),
+    l = s.toLowerCase(),
+    ym = s.match(/^\+?\s*(20\d\d)\s*\+?$/);
+  if (ym) return +ym[1] === D.y;
+  const mm = l.match(/^(\d{1,2})[\s_.-]*([a-z]{3,9})?(?:[\s_.-]*(\d{2,4}))?$/);
+  if (mm && mm[2] && VMON.includes(mm[2].slice(0, 3)))
+    return +mm[1] === D.m && (!mm[3] || +mm[3] % 100 === D.y % 100);
+  if (VMON.includes(l.slice(0, 3)) && /^[a-z]+$/.test(l)) return l.slice(0, 3) === VMON[D.m - 1];
+  if (/^\d{1,2}$/.test(s)) return +s === D.d;
+  return !s.startsWith('#') && !s.startsWith('.');
+}
+async function vdoWalk(d, base, D, F, depth, dl, seen) {
+  if (depth > 6 || Date.now() > dl) return;
+  for (const [n, h] of await vdoKids(d, base.join('/'))) {
+    if (Date.now() > dl) return;
+    if (h.kind === 'file') {
+      if (VDOX.test(n)) F.push({ p: base, n, h });
+    } else if (vdoKind(n, D)) {
+      const k = base.concat(n).join('/');
+      if (seen.has(k)) continue;
+      seen.add(k);
+      await vdoWalk(h, base.concat(n), D, F, depth + 1, dl, seen);
+    }
+  }
+}
+/* หาไฟล์ของหนังแต่ละเรื่อง → Map(key → {p, n, h?}) */
+async function vdoFind(films, packs, prog) {
+  const d = await vdoDir();
+  if (!d) return { map: new Map(), miss: films.slice() };
+  VKC.clear();
+  const top = (await vdoKids(d, '')).filter(([n, h]) => h.kind === 'directory'),
+    use = vdoPacks(
+      top.map(z => z[0]),
+      packs,
+    ),
+    dl = Date.now() + 150000,
+    F = [];
+  let i = 0;
+  for (const [n, h] of top.filter(z => use.includes(z[0]))) {
+    i++;
+    if (prog) prog(`อ่านรายการไฟล์ ${n}`);
+    await vdoIndex(h, [n], F, dl);
+  }
+  const want = new Map(films.map(n => [snKey(n), n]).filter(z => z[0].length >= 6)),
+    map = new Map(),
+    pick = (k, c) => {
+      const o = map.get(k);
+      if (!o || vdoBetter(c, o)) map.set(k, c);
+    };
+  const scan = L => {
+    for (const c of L) {
+      const b = c.n
+        .replace(/\.[^.]+$/, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+      for (const [k] of want) if (b.includes(k)) pick(k, c);
+    }
+  };
+  scan(F);
+  if ([...want.keys()].some(k => !map.has(k))) {
+    const F2 = [];
+    for (const [n, h] of top.filter(z => !use.includes(z[0]) && !/^[#.+]/.test(z[0]))) {
+      if (Date.now() > dl) break;
+      if (prog) prog(`อ่านรายการไฟล์ ${n}`);
+      await vdoIndex(h, [n], F2, dl);
+    }
+    scan(F2);
+  } /* แพคอื่นที่มีรายการไฟล์ (อ่านเฉพาะรายการ ไม่เปิดโฟลเดอร์) */
+  const left = [...want.keys()].filter(k => !map.has(k));
+  if (left.length && Date.now() < dl) {
+    const G = [];
+    for (const D of vdoDates(left.map(k => want.get(k)))) {
+      const seen = new Set();
+      for (const [n, h] of top.filter(z => use.includes(z[0]))) {
+        if (prog) prog(`เปิดโฟลเดอร์ ${n} วันที่ ${D.d}/${D.m}`);
+        await vdoWalk(h, [n], D, G, 0, dl, seen);
+      }
+    }
+    scan(G);
+  }
+  return { map, miss: [...want.keys()].filter(k => !map.has(k)).map(k => want.get(k)) };
+}
+const vdoBetter = (a, b) => {
+  const s = c => [
+    c.p.some(x => /^#|เก่า|old/i.test(x)) ? 0 : 1,
+    /(^|_)(16-9|Full|Hori)(_|\.|$)/i.test(c.n) ? 2 : /(^|_)(4-3|43)(_|\.|$)/.test(c.n) ? 1 : 0,
+    -c.n.length,
+  ];
+  const p = s(a),
+    q = s(b);
+  for (let i = 0; i < p.length; i++) if (p[i] !== q[i]) return p[i] > q[i];
+  return false;
+}; /* ไฟล์จอ 16:9 ก่อน (ภาพเต็ม) แล้ว 4:3 แล้วชื่อสั้น • ไม่เอาโฟลเดอร์เก่า */
+async function vdoFile(c) {
+  if (c.h) return await c.h.getFile();
+  let d = await vdoDir();
+  for (const s of c.p) d = await d.getDirectoryHandle(s);
+  return await (await d.getFileHandle(c.n)).getFile();
+}
+/* ภาพนิ่ง 3 ภาพ (15% / 50% / 85% ของความยาว) ด้านยาว 360 px */
+async function vdoFrames(file) {
+  const u = URL.createObjectURL(file),
+    v = document.createElement('video');
+  v.muted = true;
+  v.playsInline = true;
+  v.preload = 'auto';
+  v.src = u;
+  const wait = (ev, ms) =>
+    new Promise((ok, no) => {
+      const t = setTimeout(() => no(new Error('เปิดวิดีโอช้าเกินไป')), ms);
+      v.addEventListener(
+        ev,
+        () => {
+          clearTimeout(t);
+          ok();
+        },
+        { once: true },
+      );
+      v.addEventListener(
+        'error',
+        () => {
+          clearTimeout(t);
+          no(new Error('เปิดวิดีโอไม่ได้'));
+        },
+        { once: true },
+      );
+    });
+  try {
+    await wait('loadeddata', 30000);
+    const D = isFinite(v.duration) && v.duration > 0 ? v.duration : 15,
+      W = v.videoWidth || 16,
+      H = v.videoHeight || 9,
+      sc = 360 / Math.max(W, H),
+      cw = Math.max(2, Math.round(W * sc)),
+      ch = Math.max(2, Math.round(H * sc));
+    const cv = document.createElement('canvas');
+    cv.width = cw;
+    cv.height = ch;
+    const g = cv.getContext('2d'),
+      ts = [0.15, 0.5, 0.85].map(p => Math.min(D - 0.05, Math.max(0.05, D * p))),
+      im = [];
+    for (const t of ts) {
+      v.currentTime = t;
+      await wait('seeked', 20000);
+      g.drawImage(v, 0, 0, cw, ch);
+      im.push(cv.toDataURL('image/jpeg', 0.72).split(',')[1]);
+    }
+    return { im, ts: ts.map(t => Math.round(t * 10) / 10) };
+  } finally {
+    v.removeAttribute('src');
+    try {
+      v.load();
+    } catch (_) {}
+    URL.revokeObjectURL(u);
+  }
+}
+/* หนังที่ต้องมีภาพ: เรื่องที่ยังไม่ถ่ายของทุกจอที่ส่ง (เรื่องเดียวกันหลายจอทำครั้งเดียว) */
+const snFilms = people => {
+  const S = new Map();
+  for (const p of people)
+    for (const c of p.screens)
+      for (const r of c.t) {
+        const k = snKey(r[0]);
+        if (k.length >= 6 && !S.has(k)) S.set(k, String(r[0]).replace(/^#\s*/, ''));
+      }
+  return [...S.values()].slice(0, 600);
+};
+/* ----- 5.6.4: ส่งภาพตัวอย่างสินค้าเข้าหน้ามือถือ (หลังบันทึกใบเช็คแล้ว ในหน้าต่างเดียวกัน) ----- */
+const phWait = (t, ms) =>
+  new Promise((ok, no) => {
+    if (!PHW) {
+      no(new Error('หยุดแล้ว'));
+      return;
+    }
+    PHW.wt = { t, ok, no };
+    setTimeout(() => {
+      if (PHW && PHW.wt && PHW.wt.t === t) {
+        PHW.wt = null;
+        no(new Error('หน้ามือถือไม่ตอบ'));
+      }
+    }, ms);
+  });
+const phPost = m => {
+  try {
+    PHW.src.postMessage({ psPH: 1, ...m }, PHW.org);
+  } catch (x) {
+    throw new Error('ส่งให้หน้าต่างหน้ามือถือไม่ได้');
+  }
+};
+async function snPrep(people) {
+  VDOP = await vdoState();
+  if (VDOP !== 'granted') return null;
+  const films = snFilms(people);
+  if (!films.length) return { items: [], miss: [] };
+  const packs = [...new Set(people.flatMap(p => p.screens.map(c => c.p)))];
+  SNR = { i: 0, n: films.length, t: 'กำลังหาวิดีโอ …' };
+  view();
+  const R = await vdoFind(films, packs, t => {
+    if (SNR) {
+      SNR.t = t;
+      const n = Date.now();
+      if (n - (SNR.v || 0) > 800) {
+        SNR.v = n;
+        view();
+      }
+    }
+  }); /* วาดหน้าใหม่ไม่เกินวินาทีละครั้ง */
+  return {
+    items: [...R.map].map(([k, c]) => ({ k, c, sg: vhash(c.p.concat(c.n).join('/')) })),
+    miss: R.miss,
+  };
+}
+const vhash = t => {
+  let a = 2166136261,
+    b = 5381;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    a = Math.imul(a ^ c, 16777619) >>> 0;
+    b = ((b * 33) ^ c) >>> 0;
+  }
+  return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
+}; /* ลายเซ็นไฟล์สั้น ๆ (ที่อยู่ไฟล์) */
+async function snRun(prep) {
+  const P = prep,
+    res = {
+      at: Date.now(),
+      sent: 0,
+      have: 0,
+      miss: P.miss.slice(0, 400),
+      nm: P.miss.length,
+      bad: [],
+      err: '',
+    };
+  try {
+    PHW.stage = 'snap';
+    SNR = { i: 0, n: P.items.length, t: 'ถามหน้ามือถือว่ามีภาพเรื่องไหนแล้ว …' };
+    view();
+    phPost({ t: 'snapq', keys: Object.fromEntries(P.items.map(x => [x.k, x.sg])) });
+    const hv = (await phWait('snaphave', 60000)).have || {};
+    const todo = P.items.filter(x => hv[x.k] !== x.sg);
+    res.have = P.items.length - todo.length;
+    let part = [],
+      sz = 0,
+      bi = 0;
+    const nb = Math.max(1, Math.ceil(todo.length / 16)),
+      flush = async () => {
+        if (!part.length) return;
+        bi++;
+        phPost({ t: 'snaps', part, i: bi, n: Math.max(nb, bi) });
+        await phWait('snapok', 120000);
+        res.sent += part.length;
+        part = [];
+        sz = 0;
+      };
+    for (let i = 0; i < todo.length; i++) {
+      if (!PHW) throw new Error('หยุดแล้ว');
+      const x = todo[i],
+        v0 = (SNR && SNR.v) || 0;
+      SNR = { i: i + 1, n: todo.length, t: x.c.n, v: v0 };
+      if (Date.now() - v0 > 800) {
+        SNR.v = Date.now();
+        view();
+      }
+      let fr = await HDB.get('sn:' + x.sg).catch(() => null);
+      if (!fr) {
+        try {
+          fr = await vdoFrames(await vdoFile(x.c));
+          HDB.set('sn:' + x.sg, fr).catch(() => {});
+        } catch (e) {
+          res.bad.push(x.c.n);
+          continue;
+        }
+      }
+      part.push({ k: x.k, f: x.c.n, sg: x.sg, ts: fr.ts, im: fr.im });
+      sz += fr.im.reduce((a, b) => a + b.length, 0);
+      if (part.length >= 16 || sz > 900000) await flush();
+    }
+    await flush();
+    phPost({ t: 'snapend', miss: res.nm + res.bad.length });
+  } catch (e) {
+    res.err = errN(e);
+  }
+  SNR = null;
+  SNRES = res;
+  return res;
+}
+/* แผงในขั้นที่ 4: ลำดับการออน (PDF) + ตัวอย่างสินค้า (โฟลเดอร์วิดีโอ) */
+function phX() {
+  if (VDOP == null) {
+    VDOP = '?';
+    vdoState().then(
+      s => {
+        VDOP = s;
+        view();
+      },
+      () => {
+        VDOP = 'none';
+        view();
+      },
+    );
+  }
+  const lp = PHS && PHS.sig === ckSig() && PHS.snap && PHS.snap.lp,
+    nm = VDO && VDO.name,
+    run = SNR && PHW,
+    r = SNRES;
+  const L1 = PLPDF.length
+    ? `PDF Playlist ${PLPDF.length} ไฟล์${lp && lp.n ? ` — จับคู่ได้ ${lp.m} จาก ${lp.n} จอ` : lp && lp.err ? ' — อ่านไม่ได้' : ' — กำลังอ่าน …'}`
+    : 'ยังไม่มี PDF Playlist — ใส่ไฟล์ PDF ที่มากับ Playlist (เช่น “Playlist สื่อ 40Blue …pdf”)';
+  const L2 = !nm
+    ? 'ยังไม่ได้เลือกโฟลเดอร์วิดีโอ (เช่น ALLVDO)'
+    : VDOP === 'granted'
+      ? `โฟลเดอร์ ${nm} — หาวิดีโอของหนังที่ยังไม่ถ่ายตอนกดส่ง`
+      : `โฟลเดอร์ ${nm} — Chrome ยังไม่ให้อ่าน กด “อนุญาตให้อ่าน”`;
+  const old =
+    PHD && PHD.sig === ckSig() && PHD.old
+      ? '<small class="b5xr">ส่งใบเช็คแล้ว แต่ภาพตัวอย่างยังไม่ได้ส่ง — หน้ามือถือยังเป็นโค้ดเก่า: วาง Code.gs และ Phone ใหม่ (5.6.4) ใน Apps Script แล้วกดส่งอีกครั้ง</small>'
+      : '';
+  const rs =
+    old +
+    (r && !run
+      ? `<small class="b5xr">${r.err ? 'ส่งภาพตัวอย่างไม่ครบ — ' + esc(r.err) : `ส่งภาพตัวอย่างแล้ว ${r.sent} เรื่อง${r.have ? ` • มีอยู่แล้ว ${r.have} เรื่อง` : ''}`}${(r.nm || r.miss.length) + r.bad.length ? ` • ไม่พบวิดีโอ ${(r.nm || r.miss.length) + r.bad.length} เรื่อง <button class="linkb" data-a="snmiss" aria-expanded="${SNMISS}">${SNMISS ? 'ซ่อนรายชื่อ' : 'ดูรายชื่อ'}</button>` : ''}</small>`
+      : '');
+  return `<div class="b5x" role="group" aria-label="ส่งไปด้วย"><b class="b5xh">ส่งไปด้วย (แตะชื่อหนังในหน้ามือถือ)</b>
+  <div class="b5xi">${IC.layers}<span><b>ลำดับการออนของจอ</b><small>${esc(L1)}</small></span><button class="btn secondary sm" data-a="phpdf">${PLPDF.length ? 'เพิ่ม PDF' : 'เลือกไฟล์ PDF'}</button></div>
+  <div class="b5xi">${IC.cam}<span><b>ตัวอย่างสินค้า</b><small>${run ? `กำลังทำภาพ ${SNR.i}/${SNR.n} — ${esc(SNR.t)}` : esc(L2)}</small>${rs}</span>${nm && VDOP !== 'granted' && VDOP !== '?' ? '<button class="btn secondary sm" data-a="vdoperm">อนุญาตให้อ่าน</button>' : ''}<button class="${nm ? 'linkb' : 'btn secondary sm'}" data-a="vdopick">${nm ? 'เปลี่ยนโฟลเดอร์' : 'เลือกโฟลเดอร์'}</button></div>
+  ${SNMISS && r && r.miss.length + r.bad.length ? `<p class="b5xm">ไม่พบวิดีโอ: ${esc(r.miss.concat(r.bad).slice(0, 80).join(', '))}${r.miss.length + r.bad.length > 80 ? ' …' : ''}</p>` : ''}</div>`;
+}
+let SNMISS = false;
 function phEnd(msg) {
   if (!PHW) return;
   clearInterval(PHW.iv);
   PHW = null;
+  SNR = null;
   if (msg) {
     MQN = 'warn';
     note = msg;
@@ -18823,6 +19610,20 @@ function phEnd(msg) {
 addEventListener('message', e => {
   const d = e.data;
   if (!d || !d.psPH || !PHW || !mrtOrg(e.origin)) return;
+  if (d.wt || d.t === 'snaphave' || d.t === 'snapok' || d.t === 'snaperr') {
+    const W = PHW.wt;
+    if (!W) return;
+    if (d.t === 'snaperr') {
+      PHW.wt = null;
+      W.no(new Error(d.err || 'หน้ามือถือบันทึกภาพไม่ได้'));
+      return;
+    }
+    if (W.t === d.t) {
+      PHW.wt = null;
+      W.ok(d);
+    }
+    return;
+  } /* 5.6.4 */
   if (d.t === 'ready') {
     if (PHW.stage !== 'open') return;
     PHW.stage = 'send';
@@ -18830,6 +19631,8 @@ addEventListener('message', e => {
     view();
     const src = e.source,
       org = e.origin;
+    PHW.src = src;
+    PHW.org = org;
     PHW.snap.then(
       snap => {
         if (!PHW) return;
@@ -18849,9 +19652,9 @@ addEventListener('message', e => {
   }
   if (d.t === 'done') {
     const w = PHW.w,
-      PHW0 = PHW.sig;
+      PHW0 = PHW.sig,
+      SP = PHW.sn;
     clearInterval(PHW.iv);
-    PHW = null;
     PHD = d.ok
       ? {
           sig: PHW0,
@@ -18860,21 +19663,53 @@ addEventListener('message', e => {
           screens: +d.screens || 0,
           noMail: Array.isArray(d.noMail) ? d.noMail.map(String) : [],
           skipped: Array.isArray(d.skipped) ? d.skipped.map(String) : [],
+          old: !!(SP && !d.snaps),
         }
       : { sig: PHW0, at: Date.now(), err: String(d.err || 'ไม่ทราบสาเหตุ') };
-    if (d.ok) {
-      MQN = 'party';
-      note = `ส่งเข้าหน้ามือถือแล้ว — ${+d.people || 0} คน ${+d.screens || 0} จอ • คนถ่ายรูปเปิดลิงก์เดิมเห็นข้อมูลใหม่ทันที`;
-      setTimeout(() => {
-        try {
-          w && !w.closed && w.close();
-        } catch (_) {}
-      }, 3000);
-    } else {
-      MQN = 'warn';
-      note = 'ส่งเข้าหน้ามือถือไม่สำเร็จ — ' + (d.err || 'ดูรายละเอียดในหน้าต่างหน้ามือถือ');
-    }
-    view();
+    const fin = r => {
+      const txt =
+        r && !r.err
+          ? ` • ภาพตัวอย่างสินค้า ส่งใหม่ ${r.sent} เรื่อง${r.have ? ` (มีแล้ว ${r.have})` : ''}${(r.nm || 0) + r.bad.length ? ` • ไม่พบวิดีโอ ${(r.nm || 0) + r.bad.length} เรื่อง` : ''}`
+          : r && r.err
+            ? ` • ส่งภาพตัวอย่างไม่ครบ (${r.err})`
+            : '';
+      PHW = null;
+      SNR = null;
+      if (d.ok) {
+        MQN = r && r.err ? 'warn' : 'party';
+        note = `ส่งเข้าหน้ามือถือแล้ว — ${+d.people || 0} คน ${+d.screens || 0} จอ${txt}${PHD.old ? ' • ภาพตัวอย่างสินค้ายังไม่ได้ส่ง: วาง Code.gs และ Phone ใหม่ (5.6.4) ใน Apps Script ก่อน' : ''} • คนถ่ายรูปเปิดลิงก์เดิมเห็นข้อมูลใหม่ทันที`;
+        setTimeout(
+          () => {
+            try {
+              w && !w.closed && w.close();
+            } catch (_) {}
+          },
+          r ? 4000 : 3000,
+        );
+      } else {
+        MQN = 'warn';
+        note = 'ส่งเข้าหน้ามือถือไม่สำเร็จ — ' + (d.err || 'ดูรายละเอียดในหน้าต่างหน้ามือถือ');
+      }
+      view();
+    };
+    if (d.ok && d.snaps && SP) {
+      PHW.stage = 'snap';
+      PHW.iv = setInterval(() => {
+        if (PHW && PHW.w.closed) {
+          const W = PHW.wt;
+          PHW.wt = null;
+          if (W) W.no(new Error('หน้าต่างหน้ามือถือปิดก่อนเสร็จ'));
+        }
+      }, 1000);
+      view();
+      SP.then(
+        P => (P ? snRun(P) : null),
+        e => ({ at: Date.now(), sent: 0, have: 0, miss: [], bad: [], err: errN(e) }),
+      ).then(r => {
+        if (PHW) clearInterval(PHW.iv);
+        fin(r);
+      });
+    } else fin(null);
   }
 });
 /* แผงขั้นที่ 4 ในหน้างานโฟลเดอร์และรูป: วางลิงก์ครั้งแรก / ปุ่มส่ง / ผลส่ง • ส่งใบเช็คที่ใช้ชุดนี้ (หลังใส่วันที่ถ่ายเป็นฉบับที่ใส่แล้ว) */
@@ -18905,8 +19740,8 @@ const vPh = () => {
     return `<div class="mrtc"><b>วางลิงก์หน้ามือถือ (ครั้งแรกครั้งเดียว)</b><small>ในชีต “หน้ามือถือคนถ่ายรูป” กดเมนู หน้ามือถือ → ลิงก์หน้ามือถือ แล้วคัดลอกลิงก์แรกมาวาง</small><label class="fld"><input id="phurl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/…/exec" value="${esc(u)}" aria-label="ลิงก์หน้ามือถือคนถ่ายรูป"></label><div class="mrtb"><button class="btn primary" data-a="phsave">บันทึกลิงก์</button>${u ? '<button class="btn secondary" data-a="phset">ยกเลิก</button>' : ''}</div></div>`;
   const ok = m && !m.err;
   return `${!D && !ok ? alertHTML('wr', 'ยังไม่ได้ใส่วันที่ถ่ายของใบเช็คชุดนี้', '<p>ส่งได้เลย แต่ถ้ามีรูปใหม่ ใส่วันที่ถ่ายในขั้นที่ 3 ก่อน คนถ่ายรูปจะได้เห็นว่าเรื่องไหนถ่ายได้แล้ว</p>') : ''}${ok ? alertHTML('ok', `ส่งแล้ว ${new Date(m.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} — ${m.people} คน ${m.screens} จอ`, `<p>คนถ่ายรูปเปิดลิงก์เดิมเห็นข้อมูลใหม่ทันที${m.noMail.length ? ` • ยังไม่มีอีเมลคนถ่ายรูปของ ${esc(m.noMail.join(', '))} — ใส่ในแท็บ ผู้ใช้และสิทธิ์` : ''}${m.skipped.length ? ` • ไม่ได้ส่ง ${esc(m.skipped.join(', '))} (ไม่ใช่ใบที่คุณเป็นคนคัดรูป)` : ''}</p>`) : m && m.err ? alertHTML('er', 'ส่งไม่สำเร็จ', `<p>${esc(m.err)}</p>`) : ''}
- <div class="b5pgo"><span class="b5bigw"><button class="btn ${ok ? 'secondary' : 'primary'} b5bigb" data-a="phsend" ${busy ? 'disabled' : ''}>${IC.up}${busy ? (PHW.stage === 'open' ? 'กำลังเปิดหน้ามือถือ…' : 'กำลังส่ง…') : ok ? 'ส่งอีกครั้ง' : `ส่งเข้าหน้ามือถือ (${fs.length} ไฟล์)`}</button></span><p class="b5pgn">ส่งเฉพาะรายชื่อหนังต่อจอ (ถ่ายแล้ว / ยังไม่ถ่าย / วันที่หนังออก) และ Playlist ของจอ ไม่ส่งไฟล์ใบเช็ค • หน้าต่างเล็กเปิดขึ้นแล้วปิดเอง</p><button class="linkb" data-a="phset">เปลี่ยนลิงก์หน้ามือถือ</button></div>
- ${phPlTxt()}`;
+ <div class="b5pgo"><span class="b5bigw"><button class="btn ${ok ? 'secondary' : 'primary'} b5bigb" data-a="phsend" ${busy ? 'disabled' : ''}>${IC.up}${busy ? (PHW.stage === 'open' ? 'กำลังเปิดหน้ามือถือ…' : PHW.stage === 'snap' ? 'กำลังส่งภาพตัวอย่างสินค้า…' : 'กำลังส่ง…') : ok ? 'ส่งอีกครั้ง' : `ส่งเข้าหน้ามือถือ (${fs.length} ไฟล์)`}</button></span><p class="b5pgn">ส่งเฉพาะรายชื่อหนังต่อจอ (ถ่ายแล้ว / ยังไม่ถ่าย / วันที่หนังออก) Playlist และลำดับการออนของจอ กับภาพตัวอย่างสินค้าขนาดเล็ก — ไม่ส่งไฟล์ใบเช็คและไม่ส่งวิดีโอ • หน้าต่างเล็กเปิดขึ้นแล้วปิดเอง</p><button class="linkb" data-a="phset">เปลี่ยนลิงก์หน้ามือถือ</button></div>
+ ${phX()}${phPlTxt()}`;
 };
 /* 5.5.94: บอกว่าส่ง Playlist ของจอไปด้วยไหม (หน้ามือถือใช้ทำปุ่ม “ดู Playlist ของจอนี้”) */
 const phPlTxt = () => {
@@ -19563,8 +20398,12 @@ async function unzipFiles(files) {
     try {
       const z = await JSZip.loadAsync(await f.arrayBuffer(), { decodeFileName: zipName });
       const es = Object.values(z.files).filter(
-        e => !e.dir && !/(^|\/)(__MACOSX\/|\._|~\$)/.test(e.name) && /\.(xlsx|xlsm|xls)$/i.test(e.name),
-      );
+        e =>
+          !e.dir &&
+          !/(^|\/)(__MACOSX\/|\._|~\$)/.test(e.name) &&
+          (/\.(xlsx|xlsm|xls)$/i.test(e.name) ||
+            (/\.pdf$/i.test(e.name) && /playlist/i.test(e.name.split('/').pop()))),
+      ); /* 5.6.4: PDF Playlist ในไฟล์ .zip ด้วย */
       if (!es.length) {
         bad.push(f.name);
         continue;
@@ -19603,6 +20442,18 @@ async function addAny(kind, files) {
     await sdbLoad(files);
     return;
   } /* 4.8 */
+  if (kind === 'pdf') {
+    const pp = files.filter(f => /\.pdf$/i.test(f.name));
+    if (!pp.length) {
+      say('เลือกไฟล์ PDF Playlist (เช่น “Playlist สื่อ 40Blue …pdf”)');
+      return;
+    }
+    pdfAdd(pp);
+    MQN = 'done';
+    note = `ใส่ PDF ${pp.length} ไฟล์แล้ว — ลำดับการออนของจอจะส่งเข้าหน้ามือถือตอนกดส่ง`;
+    view();
+    return;
+  } /* 5.6.4 */
   if (kind === 'nwck') {
     await nsDrop(files);
     return;
@@ -19617,6 +20468,18 @@ async function addAny(kind, files) {
     await tcAdd(files);
     return;
   }
+  if (kind !== 'ck') {
+    const pp = files.filter(isPlPdf);
+    if (pp.length) {
+      pdfAdd(pp);
+      files = files.filter(f => !pp.includes(f));
+      say(`เก็บ PDF Playlist ${pp.length} ไฟล์ไว้ส่งลำดับการออนเข้าหน้ามือถือ`);
+      if (!files.length) {
+        view();
+        return;
+      }
+    }
+  } /* 5.6.4 */
   /* 5.5.46: ไฟล์ที่ไม่ใช่ Excel (เช่น PDF ที่อยู่ในโฟลเดอร์ Playlist เดียวกัน) ข้ามทันที ไม่ต้องอ่าน — เดิมอ่านทุกไฟล์แล้วลองเปิดเป็น Excel 2 รอบ ช้ามากเมื่อลากทั้งโฟลเดอร์จากไดรฟ์เครือข่าย */
   {
     const ok = f => /\.(xlsx|xlsm|xls|xlsb|json)$/i.test(f.name),
@@ -20315,6 +21178,43 @@ const ACT = {
     MQN = 'done';
     note = 'จำลิงก์ใบเช็ค MRT แล้ว — กด “ส่งเข้าใบเช็ค MRT” ได้เลย';
   },
+  phpdf: () => openPicker('pdf') /* 5.6.4 */,
+  vdopick: async () => {
+    if (!FSA) {
+      note = 'เบราว์เซอร์นี้เลือกโฟลเดอร์ไม่ได้ — ใช้ Chrome หรือ Edge';
+      return;
+    }
+    let d;
+    try {
+      d = await showDirectoryPicker({ id: 'vdo', mode: 'read', ...fsAt(VDO) });
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      note = 'เลือกโฟลเดอร์ไม่ได้ (' + errN(e) + ')';
+      return;
+    }
+    VDO = d;
+    VDOP = 'granted';
+    HDB.set('vdo', d).catch(() => {});
+    MQN = 'done';
+    note = `จำโฟลเดอร์ตัวอย่างสินค้า “${d.name}” แล้ว — กดส่งเข้าหน้ามือถือ ระบบหาวิดีโอของหนังที่ยังไม่ถ่ายแล้วส่งภาพตัวอย่างให้`;
+  },
+  vdoperm: async () => {
+    const d = await vdoDir();
+    if (!d) return;
+    try {
+      VDOP = await d.requestPermission({ mode: 'read' });
+    } catch (e) {
+      VDOP = 'prompt';
+    }
+    if (VDOP !== 'granted') {
+      MQN = 'warn';
+      note =
+        'Chrome ยังไม่ให้อ่านโฟลเดอร์ตัวอย่างสินค้า — กด “อนุญาตให้อ่าน” แล้วเลือก “อนุญาต” หรือกด “เปลี่ยนโฟลเดอร์” แล้วเลือกใหม่';
+    }
+  },
+  snmiss: () => {
+    SNMISS = !SNMISS;
+  },
   phsend: () => {
     if (PHW || FILLING || BUSY) return;
     const u = phUrl();
@@ -20338,7 +21238,14 @@ const ACT = {
     PHW = { w, t: Date.now(), stage: 'open', sig: ckSig(), snap: phSnap(fs) };
     PHW.snap.catch(() => {});
     PHD = null;
-    PHW.iv = setInterval(() => {
+    SNRES = null;
+    SNMISS = false;
+    {
+      const H = PHW;
+      H.sn = H.snap.then(sn => (sn && sn.sn ? snPrep(sn.people) : null));
+      H.sn.catch(() => {});
+    }
+    /* 5.6.4: หาวิดีโอระหว่างรอหน้าต่างหน้ามือถือ */ PHW.iv = setInterval(() => {
       if (!PHW) return;
       const s = (Date.now() - PHW.t) / 1000;
       if (PHW.w.closed)
@@ -20441,6 +21348,8 @@ const ACT = {
       PLM = {};
       PLX = [];
       PLI = [];
+      PLPDF = [];
+      PLLOOP = null;
       OP.base = '';
       OP.media = 'ทั้งหมด';
       BASEERR = '';
@@ -22650,6 +23559,8 @@ const ACT = {
     PLM = {};
     PLX = [];
     PLI = [];
+    PLPDF = [];
+    PLLOOP = null;
     OP.base = '';
     BASEERR = '';
     LIT = new Set();

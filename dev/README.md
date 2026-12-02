@@ -6,7 +6,7 @@
 
 | ไฟล์ | คืออะไร |
 |---|---|
-| `playlist_system.html` | **ตัวระบบทั้งหมด** ไฟล์เดียว (ไลบรารี SheetJS / JSZip ฝังอยู่ข้างใน) — โค้ดของระบบอยู่ใน `<script>` ที่มี `function layoutChk(` |
+| `playlist_system.html` | **ตัวระบบทั้งหมด** ไฟล์เดียว (ไลบรารี SheetJS / JSZip ฝังอยู่ข้างใน • 5.6.4: ตัวอ่าน PDF pdf.js 6.2.108 ฝังเป็น `<script type="text/plain" id="pdfjs-m">` / `pdfjs-w` ท้ายไฟล์ โหลดด้วย `pdfLib()` เมื่อมี PDF) — โค้ดของระบบอยู่ใน `<script>` ที่มี `function layoutChk(` |
 | `playlist_system.js` | สำเนาโค้ดที่จัดย่อหน้าให้อ่านง่าย **สร้างจาก HTML ด้วย `dev/build_js.py` ห้ามแก้ด้วยมือ** |
 | `index.html` | หน้าเปิด → ส่งต่อไป `playlist_system.html` |
 | `versions/` | สำเนา 5 เวอร์ชันก่อนหน้า + `index.html` หน้าเลือกเวอร์ชัน (ลิงก์ “ใช้เวอร์ชันก่อนหน้า” ท้ายหน้าระบบ) — `dev/set_version.py` เก็บให้อัตโนมัติ ห้ามแก้ด้วยมือ |

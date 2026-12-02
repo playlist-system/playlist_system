@@ -9,6 +9,7 @@
  *   คนถ่ายรูป (คอลัมน์ B) = เห็นเฉพาะใบของตัวเอง ดูอย่างเดียว
  * - 5.5.87: เมนูลิงก์หน้ามือถือให้ลิงก์สำหรับ LINE (?openExternalBrowser=1) • หน้ามือถือไม่โหลดฟอนต์จากเน็ต (เปิดเร็วขึ้น)
  * - 5.5.94: เก็บ Playlist ของแต่ละจอที่ส่งมาด้วย (ปุ่ม “ดู Playlist ของจอนี้” ไฮไลท์เรื่องที่ยังไม่ถ่าย)
+ * - 5.6.4: แตะชื่อหนัง → ตัวอย่างสินค้า (ภาพนิ่ง 3 ภาพจากวิดีโอของหนัง เก็บแยกในโฟลเดอร์ “ตัวอย่างสินค้า”) และลำดับการออนของจอ (จาก PDF Playlist)
  * ไม่มีการใช้ AI ในการทำงาน — เป็นสคริปต์ธรรมดา
  */
 const CFG = {
@@ -18,6 +19,8 @@ const CFG = {
   studioOrigin: 'https://playlist-system.github.io',   // เว็บ PHOTO CHECK STUDIO ที่ส่งข้อมูลมาได้
   tz: 'Asia/Bangkok',
   maxPeople: 80,
+  snapShards: 64,          // 5.6.4: ภาพตัวอย่างสินค้าแบ่งเก็บ 64 ไฟล์ (เปิดเฉพาะไฟล์ที่มีหนังเรื่องนั้น)
+  snapKeepDays: 75,        // ภาพที่ไม่ได้ส่งซ้ำเกิน 75 วันลบออก
 };
 const P_ = () => PropertiesService.getScriptProperties();
 
@@ -162,6 +165,20 @@ function cleanPerson_(x) {
     if (!v || !Array.isArray(v.r)) return;
     pls[s(k, 80)] = { d: num(v.d), r: v.r.slice(0, 400).map(r => { const o = [s(r[0]), num(r[1]), num(r[2]), s(r[3], 20), s(r[4], 20), s(r[5]), r[6] ? 1 : 0]; if (r[7]) o.push(s(r[7])); return o; }) };
   });
+  // 5.6.4: ลำดับการออนของจอ lo = {n: [[ชื่อ, วินาที]] (ชื่อหนังครั้งเดียวต่อคน), s: {lk: {d: วันที่ PDF, t: วินาทีต่อรอบ, ok, q: [index ใน n ตามลำดับ]}}}
+  let lo = null;
+  const LO = x && x.lo && typeof x.lo === 'object' && Array.isArray(x.lo.n) ? x.lo : null;
+  if (LO) {
+    const n = LO.n.slice(0, 3000).map(r => [s(r && r[0]), num(r && r[1])]), sm = {};
+    const SS = LO.s && typeof LO.s === 'object' ? LO.s : {};
+    Object.keys(SS).slice(0, 400).forEach(k => {
+      const v = SS[k];
+      if (!v || !Array.isArray(v.q)) return;
+      const q = v.q.slice(0, 2500).map(num).filter(i => i >= 0 && i < n.length && Math.floor(i) === i);
+      if (q.length) sm[s(k, 80)] = { d: num(v.d), t: num(v.t), ok: v.ok ? 1 : 0, q };
+    });
+    if (Object.keys(sm).length) lo = { n, s: sm };
+  }
   const screens = (Array.isArray(x.screens) ? x.screens : []).slice(0, 400).map(c => {
     const o = {
       c: s(c.c, 40), y: s(c.y, 20), p: s(c.p, 60), l: s(c.l, 120), n: num(c.n), s: num(c.s),
@@ -170,9 +187,13 @@ function cleanPerson_(x) {
     };
     const k = s(c.k, 80);
     if (k && pls[k]) o.k = k;
+    const lk = s(c.lk, 80);
+    if (lk && lo && lo.s[lk]) o.lk = lk;
     return o;
   });
-  return { name, file: s(x.file, 120), at: num(x.at) || Date.now(), mx: num(x.mx), screens, pls };
+  const out = { name, file: s(x.file, 120), at: num(x.at) || Date.now(), mx: num(x.mx), screens, pls };
+  if (lo) out.lo = lo;
+  return out;
 }
 
 // ===================== รับข้อมูลจาก PHOTO CHECK STUDIO =====================
@@ -226,6 +247,95 @@ function recvSave(pay) {
   }
 }
 
+// ===================== 5.6.4: ภาพตัวอย่างสินค้า =====================
+// PHOTO CHECK STUDIO ดึงภาพนิ่ง 3 ภาพจากวิดีโอของหนัง (โฟลเดอร์ตัวอย่างสินค้า เช่น ALLVDO) แล้วส่งมาทีละชุดผ่านหน้ารับข้อมูล
+// คีย์ = ชื่อหนังตัวเล็ก เฉพาะ a-z 0-9 (แบบเดียวกับ fk ในหน้ามือถือ) • เก็บใน 64 ไฟล์ snap_00.json … snap_63.json + snap_index.json (คีย์ → วันที่ส่ง, ลายเซ็นไฟล์)
+function snapFolder_() {
+  const id = P_().getProperty('SNAP_FOLDER');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (err) { /* สร้างใหม่ */ } }
+  const f = folder_().createFolder('ตัวอย่างสินค้า');
+  P_().setProperty('SNAP_FOLDER', f.getId());
+  return f;
+}
+const snapKey_ = k => String(k == null ? '' : k).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 120);
+function snapShard_(k) { let h = 5381; for (let i = 0; i < k.length; i++) h = ((h * 33) ^ k.charCodeAt(i)) >>> 0; return h % CFG.snapShards; }
+function snapFile_(name, prop) {
+  const id = P_().getProperty(prop);
+  if (id) { try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) return f; } catch (err) { /* สร้างใหม่ */ } }
+  const f = snapFolder_().createFile(name, '{}', 'application/json');
+  P_().setProperty(prop, f.getId());
+  return f;
+}
+function snapRead_(f) { try { return JSON.parse(f.getBlob().getDataAsString('UTF-8') || '{}') || {}; } catch (err) { return {}; } }
+const shardFile_ = i => snapFile_('snap_' + ('0' + i).slice(-2) + '.json', 'SN:' + i);
+const indexFile_ = () => snapFile_('snap_index.json', 'SNAP_INDEX');
+function snapIndex_() {
+  const c = CacheService.getScriptCache(), hit = c.get('snapidx');
+  if (hit) { try { return JSON.parse(hit); } catch (err) { /* อ่านจาก Drive */ } }
+  const ix = snapRead_(indexFile_());
+  try { const j = JSON.stringify(ix); if (j.length < 95000) c.put('snapidx', j, 21600); } catch (err) { /* ไม่มีแคชก็ได้ */ }
+  return ix;
+}
+/** คีย์ของภาพที่มีแล้ว (หน้ามือถือใช้ตัดสินว่าจะแสดงช่องตัวอย่างสินค้า) */
+function snapKeys_() { try { return Object.keys(snapIndex_()); } catch (err) { return []; } }
+
+/** ระบบถามว่ามีภาพของหนังเหล่านี้แล้วหรือยัง: {คีย์: ลายเซ็นไฟล์} → คืนเฉพาะที่มีแล้วและลายเซ็นตรงกัน */
+function snapHave(keys) {
+  const A = access_(whoAmI_());
+  if (!A.admin && !A.send.length) throw new Error('ส่งได้เฉพาะเจ้าของชีต หัวหน้า และคนคัดรูป');
+  const ix = snapIndex_(), out = {};
+  Object.keys(keys || {}).slice(0, 5000).forEach(k0 => { const k = snapKey_(k0), v = ix[k]; if (v && v.sg === String(keys[k0]).slice(0, 200)) out[k0] = v.sg; });
+  return out;
+}
+
+/** รับภาพชุดหนึ่ง [{k, f, sg, ts, im:[base64 jpeg ×≤3]}] — เขียนลงไฟล์ตามกลุ่ม แล้วอัปเดตรายการคีย์ */
+function recvSnaps(part) {
+  const A = access_(whoAmI_());
+  if (!A.admin && !A.send.length) throw new Error('ส่งได้เฉพาะเจ้าของชีต หัวหน้า และคนคัดรูป');
+  const now = Date.now(), keep = now - CFG.snapKeepDays * 864e5, by = {};
+  (Array.isArray(part) ? part : []).slice(0, 200).forEach(x => {
+    const k = snapKey_(x && x.k);
+    const im = (x && Array.isArray(x.im) ? x.im : []).slice(0, 3).map(String).filter(b => /^[A-Za-z0-9+/=]{100,200000}$/.test(b));
+    if (!k || !im.length) return;
+    const ts = (Array.isArray(x.ts) ? x.ts : []).slice(0, 3).map(v => (typeof v === 'number' && isFinite(v)) ? Math.round(v * 10) / 10 : 0);
+    (by[snapShard_(k)] = by[snapShard_(k)] || []).push({ k, v: { f: String(x.f || '').slice(0, 160), sg: String(x.sg || '').slice(0, 200), at: now, ts, im } });
+  });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ixf = indexFile_(), ix = snapRead_(ixf), cache = CacheService.getScriptCache();
+    let n = 0;
+    Object.keys(by).forEach(i => {
+      const f = shardFile_(+i), D = snapRead_(f);
+      Object.keys(D).forEach(k => { if (!D[k] || !(D[k].at >= keep)) delete D[k]; });
+      by[i].forEach(e => { D[e.k] = e.v; ix[e.k] = { at: now, sg: e.v.sg }; n++; try { cache.remove('S:' + e.k.slice(0, 200)); } catch (err) { /* ไม่เป็นไร */ } });
+      f.setContent(JSON.stringify(D));
+    });
+    Object.keys(ix).forEach(k => { if (!ix[k] || !(ix[k].at >= keep)) delete ix[k]; });
+    ixf.setContent(JSON.stringify(ix));
+    cache.remove('snapidx');
+    return { saved: n, total: Object.keys(ix).length };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** หน้ามือถือขอภาพของหนังเรื่องหนึ่ง (แตะชื่อหนัง) */
+function getSnap(k0) {
+  const A = access_(whoAmI_());
+  if (!A.names.length) throw new Error('เปิดดูไม่ได้');
+  const k = snapKey_(k0);
+  if (!k) return null;
+  const c = CacheService.getScriptCache(), hit = c.get('S:' + k.slice(0, 200));
+  if (hit) { try { return JSON.parse(hit); } catch (err) { /* อ่านจาก Drive */ } }
+  if (!snapIndex_()[k]) return null;
+  const v = snapRead_(shardFile_(snapShard_(k)))[k];
+  if (!v) return null;
+  const out = { f: v.f, ts: v.ts, im: v.im };
+  try { const j = JSON.stringify(out); if (j.length < 95000) c.put('S:' + k.slice(0, 200), j, 21600); } catch (err) { /* ไม่มีแคชก็ได้ */ }
+  return out;
+}
+
 // ===================== หน้ามือถือ =====================
 function doGet(e) {
   const prm = (e && e.parameter) || {};
@@ -235,7 +345,7 @@ function doGet(e) {
     const A = access_(whoAmI_());
     const cur = A.names.indexOf(prm.p) >= 0 ? prm.p : (A.names[0] || '');
     const json = cur ? personJson_(cur) : '';
-    D = { me: A.me, admin: A.admin, names: A.names, cur, data: json ? JSON.parse(json) : null };
+    D = { me: A.me, admin: A.admin, names: A.names, cur, data: json ? JSON.parse(json) : null, sk: A.names.length ? snapKeys_() : [] };
   } catch (err) {
     D = { err: String((err && err.message) || err) };
   }
@@ -269,7 +379,7 @@ const RECV_HTML = `<!doctype html><html lang="th"><head><meta charset="utf-8"><m
 @keyframes sp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation:none}}
 </style></head><body><div class="wrap"><div><h1>รับข้อมูลจาก PHOTO CHECK STUDIO</h1><div class="sub">หน้ามือถือคนถ่ายรูป</div></div><div id="b" aria-live="polite" style="display:grid;gap:8px"></div></div>
 <script>
-var D = __DATA__, S = { pay: null, step: 'wait', res: null, err: '' };
+var D = __DATA__, S = { pay: null, step: 'wait', res: null, err: '', sn: null };
 function op() { try { return window.top.opener || null; } catch (e) { return null; } }
 function tell(m) { var w = op(); if (!w) return; m.psPH = 1; try { w.postMessage(m, D.studio); } catch (e) {} }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -280,9 +390,11 @@ function draw() {
   p.forEach(function (x) { ns += (x.screens || []).length; });
   h += step(p.length ? 'ok' : S.step === 'err' ? 'bad' : 'run', p.length ? 'รับข้อมูล ' + p.length + ' คน ' + ns + ' จอ' : 'รอข้อมูลจาก PHOTO CHECK STUDIO', p.length ? esc(p.map(function (x) { return x.name; }).join(', ')) : '');
   if (p.length) h += step(S.res ? 'ok' : S.step === 'save' ? 'run' : S.step === 'err' ? 'bad' : 'wait', 'บันทึกให้หน้ามือถือ', S.step === 'save' ? 'อย่าเพิ่งปิดหน้านี้' : '');
-  if (S.step === 'done') h += '<div class="msg ok">เสร็จแล้ว<small>คนถ่ายรูปเปิดลิงก์เดิมเห็นข้อมูลใหม่ทันที' +
+  if (S.sn) h += step(S.sn.end ? 'ok' : S.sn.err ? 'bad' : 'run', S.sn.end ? 'ตัวอย่างสินค้า ' + S.sn.saved + ' เรื่อง' : 'ส่งตัวอย่างสินค้า' + (S.sn.n ? ' ' + S.sn.i + '/' + S.sn.n + ' ชุด' : ''),
+    S.sn.err ? esc(S.sn.err) : S.sn.end ? (S.sn.have ? 'มีอยู่แล้ว ' + S.sn.have + ' เรื่อง' : '') + (S.sn.miss ? (S.sn.have ? ' • ' : '') + 'ไม่พบวิดีโอ ' + S.sn.miss + ' เรื่อง' : '') : 'อย่าเพิ่งปิดหน้านี้');
+  if (S.step === 'done' && (!S.sn || S.sn.end || S.sn.err)) h += '<div class="msg ok">เสร็จแล้ว<small>คนถ่ายรูปเปิดลิงก์เดิมเห็นข้อมูลใหม่ทันที' +
     (S.res.noMail && S.res.noMail.length ? ' • ยังไม่มีอีเมลคนถ่ายรูปของ ' + esc(S.res.noMail.join(', ')) + ' — ใส่ในแท็บ “ผู้ใช้และสิทธิ์”' : '') +
-    (S.res.skipped && S.res.skipped.length ? ' • ไม่ได้ส่ง ' + esc(S.res.skipped.join(', ')) + ' (ไม่ใช่ใบที่คุณเป็นคนคัดรูป)' : '') + ' • หน้าต่างนี้ปิดเองใน 3 วินาที</small></div>';
+    (S.res.skipped && S.res.skipped.length ? ' • ไม่ได้ส่ง ' + esc(S.res.skipped.join(', ')) + ' (ไม่ใช่ใบที่คุณเป็นคนคัดรูป)' : '') + ' • หน้าต่างนี้ปิดเองในไม่กี่วินาที</small></div>';
   if (S.step === 'err') h += '<div class="msg bad">ส่งไม่สำเร็จ<small>' + esc(S.err) + '</small></div>';
   document.getElementById('b').innerHTML = h;
 }
@@ -293,8 +405,19 @@ window.addEventListener('message', function (e) {
   if (!S.pay || !S.pay.people || !S.pay.people.length) { fail({ message: 'ไม่ได้รับข้อมูลใบเช็ค' }); return; }
   S.step = 'save'; draw();
   google.script.run.withFailureHandler(fail).withSuccessHandler(function (r) {
-    S.res = r; S.step = 'done'; draw(); tell({ t: 'done', ok: true, people: r.people, screens: r.screens, fresh: r.fresh, noMail: r.noMail, skipped: r.skipped });
+    S.res = r; S.step = 'done'; if (S.pay.sn) S.sn = { i: 0, n: 0, saved: 0, have: 0, miss: 0 }; draw(); tell({ t: 'done', ok: true, people: r.people, screens: r.screens, fresh: r.fresh, noMail: r.noMail, skipped: r.skipped, snaps: 1 });
   }).recvSave(S.pay);
+});
+// 5.6.4: ภาพตัวอย่างสินค้า — ระบบถามว่ามีแล้วกี่เรื่อง (snapq) แล้วส่งที่ขาดมาทีละชุด (snaps) จบด้วย snapend
+window.addEventListener('message', function (e) {
+  var m = e.data;
+  if (e.origin !== D.studio || !m || !m.psPH || !S.res) return;
+  var sfail = function (er) { S.sn = S.sn || {}; S.sn.err = (er && er.message) || String(er || 'ไม่ทราบสาเหตุ'); draw(); tell({ t: 'snaperr', err: S.sn.err }); };
+  if (m.t === 'snapq') { S.sn = { i: 0, n: 0, saved: 0, have: 0, miss: 0 }; draw();
+    google.script.run.withFailureHandler(sfail).withSuccessHandler(function (have) { S.sn.have = Object.keys(have || {}).length; draw(); tell({ t: 'snaphave', have: have || {} }); }).snapHave(m.keys || {}); }
+  else if (m.t === 'snaps' && S.sn) { S.sn.n = m.n || 0; S.sn.i = m.i || 0; draw();
+    google.script.run.withFailureHandler(sfail).withSuccessHandler(function (r) { S.sn.saved += (r && r.saved) || 0; draw(); tell({ t: 'snapok', i: m.i }); }).recvSnaps(m.part || []); }
+  else if (m.t === 'snapend' && S.sn) { S.sn.end = 1; S.sn.miss = m.miss || 0; draw(); }
 });
 if (!D.ok) { S.step = 'err'; S.err = (D.me ? D.me + ' ' : '') + 'ส่งข้อมูลเข้าหน้ามือถือไม่ได้ — ส่งได้เฉพาะเจ้าของชีต หัวหน้า และคนคัดรูป (อีเมลในแท็บผู้ใช้และสิทธิ์)'; draw(); tell({ t: 'done', ok: false, err: S.err }); }
 else if (!op()) { S.step = 'err'; S.err = 'เปิดหน้านี้จากปุ่ม “ส่งเข้าหน้ามือถือ” (หน้างานโฟลเดอร์และรูป ขั้นที่ 4) ของ PHOTO CHECK STUDIO'; draw(); }
