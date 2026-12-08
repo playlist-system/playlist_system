@@ -214,6 +214,7 @@
  *   เวอร์ชัน 5.6.9: หน้ามือถือ ตัวอย่างสินค้า + ลำดับการออน (รวม Metro LED) • ตรวจสูตรคะแนน Analysis ตอนเติม • ปุ่มเรียงแถว Analysis
  *   เวอร์ชัน 5.7.0: Playlist เข้ามาเองจากโฟลเดอร์ Playlist รายวัน
  *   เวอร์ชัน 5.7.1: Playlist ย้อนหลังตามวันที่ในใบเช็ค
+ *   เวอร์ชัน 5.7.2: หนังที่เพิ่งได้ลงจอของทีมกลางรอบ ลงใต้วันที่เริ่มออน (ดู Playlist วันก่อน ๆ) • เลือกลงหนังที่ออนเฉพาะช่วงเวลา (จำนวนครั้ง 0)
  * ======================================================================
  */
 
@@ -1507,7 +1508,8 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     renew = 0,
     back = 0,
     fdrop = 0,
-    lateA = 0;
+    lateA = 0,
+    lateB = 0;
   /* BKJ: หมายเหตุ “ขึ้นเฉพาะ BKJ2-24,…” / “ยกเว้นจอ BKJ-12,…” / “ไม่ออน BKJ2-35” เทียบกับเลขจอที่หัวคอลัมน์ของใบเช็ค */
   const jamNums = b => {
     const s = new Set(),
@@ -1559,6 +1561,54 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
       return s.size > 0 && [...nums].every(x => s.has(x));
     }
     return false;
+  };
+  /* 5.7.2: หนังที่ยังไม่เคยลงใบเช็ค สัญญาเริ่มก่อนรอบ และวันนี้ไม่ได้ “ขึ้นใหม่” → ดู Playlist วันก่อน ๆ ของรอบนี้ของจอเดียวกัน (ไล่จากวันแรกของรอบ)
+    วันแรกที่มีไฟล์ หนังออนจอนี้อยู่แล้ว → −วันนั้น (ตกหล่นจริง ใช้กติกากันตกหล่นเดิม) • ยังไม่ออน (ออนเฉพาะจออื่น / ไม่มีหนัง / จำนวนครั้ง 0) → วันแรกที่ออน (วันก่อน ๆ ไม่ออนเลย = วันนี้)
+    ไม่มี Playlist วันก่อน ๆ ของจอนี้เลย → 0 (แบบเดิม) • มีวันที่ยังไม่ได้อ่านจากโฟลเดอร์ → ยังไม่รู้ (c:false) ขอให้อ่าน (LHQ) แล้วเติมใบนี้ใหม่ */
+  const LHR = new Map(),
+    lhF = n => String(n).replace(/^#/, '').trim().toUpperCase();
+  const lhOn = (b, p, jn, x, d) => {
+    const k = d + '|' + x.m + '|' + x.c + '|' + b.kind + '|' + (jn ? [...jn].join(',') : '');
+    let A = LHR.get(k);
+    if (!A) {
+      A = new Set();
+      for (const r of chkRows(
+        x,
+        { ...o, off: false, newOnly: false, nums: b.jc ? new Set(b.jc.values()) : null },
+        b.kind,
+      ))
+        if (
+          !(r.sd && +r.sd > d) &&
+          !(jn && (b.kind === 'jam' ? jamSkip(r.note, jn) || nameSkip(r.ad, jn) : locSkip(r.loc, jn)))
+        )
+          A.add(lhF(r.ad));
+      LHR.set(k, A);
+    }
+    return A.has(lhF(p.nm));
+  };
+  const lateEval = (b, p, jn) => {
+    const s = b.scr,
+      K = s.pf ? plaKind(s.pf) : '',
+      hm = new Map(lhDays(s.m + '|' + s.c, +P, dd));
+    let seen = false;
+    for (let t = +P; t < dd; t += 864e5) {
+      if (LHG && K && !lhKnown(K, t)) return { v: 0, c: false };
+      const x = hm.get(t);
+      if (!x) continue;
+      if (lhOn(b, p, jn, x, t)) return { v: seen ? t : -t, c: true };
+      seen = true;
+    }
+    return { v: seen ? dd : 0, c: true };
+  };
+  const lateDay = (b, p, jn) => {
+    if (!b.scr) return 0;
+    const r = lateEval(b, p, jn);
+    if (!r.c && LHQ) {
+      LHQ.T.push({ K: plaKind(b.scr.pf), done: () => lateEval(b, p, jn).c });
+      LHQ.a = Math.min(LHQ.a, +P);
+      LHQ.b = Math.max(LHQ.b, dd);
+    }
+    return r.c ? r.v : 0;
   };
   for (const b of B) {
     b.cnt = new Map();
@@ -1829,11 +1879,34 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
         continue;
       } /* ครึ่งเดือนเดียวกัน: หนังที่ออกไปแล้วกลับมาขึ้นอีก ใช้แถวเดิม (แบบที่ทีมทำ — ใบเช็คมือ ก.ย. ไม่มีหนังซ้ำ 2 แถวในครึ่งเดือนเดียวกัน) */
       if (gate && !NEWST.test(p.st) && p.g === +P) {
-        nost++;
+        const la = lateDay(b, p, jn);
+        if (la > 0) {
+          const tz = CONTM && dd >= +P2 && la < +P2 ? +P2 : la;
+          lateB++;
+          (b.lateBL || (b.lateBL = [])).push(
+            p.nm +
+              ' (ออนจอนี้ตั้งแต่ ' +
+              thdS(new Date(la)) +
+              (tz !== la ? ' → ลงใต้แถบ ' + thdS(new Date(tz)) : '') +
+              ')',
+          );
+          ent.push({ nm: p.nm, hash: p.hash, g: tz, ed: p.ed, m: true });
+          continue;
+        }
+        /* 5.7.2 */ nost++;
         (b.nostL || (b.nostL = [])).push(
           p.nm +
-            (p.sd
-              ? ' (เริ่ม ' + new Date(p.sd).getUTCDate() + '/' + (new Date(p.sd).getUTCMonth() + 1) + ')'
+            (p.sd || la < 0
+              ? ' (' +
+                [
+                  p.sd
+                    ? 'เริ่ม ' + new Date(p.sd).getUTCDate() + '/' + (new Date(p.sd).getUTCMonth() + 1)
+                    : '',
+                  la < 0 ? 'ออนจอนี้ตั้งแต่ ' + thdS(new Date(-la)) : '',
+                ]
+                  .filter(Boolean)
+                  .join(' • ') +
+                ')'
               : ''),
         );
         if (o.nostAdd) ent.push({ nm: p.nm, hash: p.hash, g: tg, ed: p.ed, m: true });
@@ -2327,6 +2400,8 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     nostL: B.map(b => [b.scr.c, [...new Set(b.nostL || [])]]).filter(x => x[1].length),
     lateA,
     lateAL: B.map(b => [b.scr.c, [...new Set(b.lateAL || [])]]).filter(x => x[1].length),
+    lateB,
+    lateBL: B.map(b => [b.scr.c, [...new Set(b.lateBL || [])]]).filter(x => x[1].length),
     mergedL: B.map(b => [b.scr.c, [...new Set(b.mergedL || [])]]).filter(x => x[1].length),
     axL: B.map(b => [b.scr.c, [...new Set(b.axL || [])]]).filter(x => x[1].length),
     moved,
@@ -6621,6 +6696,7 @@ async function fillWb(f, on, metro, o) {
             (L.noNotes ? ' • วันที่ 1 ยังไม่ใส่ “ออกวันที่”' : '') +
             (L.moved ? ' • ย้ายวันที่ถ่ายตามชื่อหนัง ' + L.moved + ' ช่อง (ทุกจอ)' : '') +
             (L.today ? ' • หนังใหม่ของวันนี้ ' + L.today + ' เรื่อง ลงใต้แถบวันที่ ' + rd(L.W) : '') +
+            (L.lateB ? ' • หนังที่เพิ่งได้ลงจอของทีม ' + L.lateB + ' เรื่อง ลงใต้วันที่เริ่มออน' : '') +
             (L.nost
               ? o.nostAdd
                 ? ' • เพิ่มหนังกันตกหล่น ' + L.nost + ' เรื่อง ใต้แถบวันที่ ' + rd(L.W)
@@ -6699,6 +6775,14 @@ async function fillWb(f, on, metro, o) {
               l.join(', '),
             0,
           ]); /* 5.5.89 */
+        for (const [c, l] of L.lateBL || [])
+          rep.push([
+            sn,
+            c,
+            'ตรวจ: เพิ่งได้ลงจอของทีม — วันแรกของรอบ Playlist ยังไม่ให้ออนจอนี้ (ออนเฉพาะจออื่น / ยังไม่มีหนัง / จำนวนครั้ง 0) ระบบดู Playlist วันก่อน ๆ แล้วลงใต้แถบวันที่ที่หนังเริ่มออนจอนี้ → ' +
+              l.join(', '),
+            0,
+          ]); /* 5.7.2 */
         for (const [c, l] of L.nostL || [])
           rep.push([
             sn,
@@ -6753,17 +6837,27 @@ async function fillWb(f, on, metro, o) {
                   .map(r => r.ad),
               ),
             ];
-          if (z.length)
+          const zt = sig ? [] : z.filter(a => j[3].rows.some(r => !r.off && r.ad === a && isTb(r))),
+            z0 = z.filter(a => !zt.includes(a));
+          /* 5.7.2 */ if (z0.length)
             rep.push([
               sn,
               j[3].c,
               (sig
                 ? 'ตรวจ: ไม่ใส่ตามหมายเหตุ “ไม่ออน/ออนเฉพาะ/ยกเว้น” → '
                 : 'ตรวจ: ไม่ใส่เพราะจำนวนครั้ง = 0 → ') +
-                z.join(', ') +
-                (!sig && j[3].rows.some(r => !r.off && isFrz(r) && z.includes(r.ad))
+                z0.join(', ') +
+                (!sig && j[3].rows.some(r => !r.off && isFrz(r) && z0.includes(r.ad))
                   ? ' (มีงาน Freeze Screen ที่เอาติ๊กออกไว้ในขั้นที่ 3)'
                   : ''),
+              0,
+            ]);
+          if (zt.length)
+            rep.push([
+              sn,
+              j[3].c,
+              'ตรวจ: ไม่ใส่ หนังออนเฉพาะช่วงเวลา (จำนวนครั้ง 0 หมายเหตุบอกเวลาที่ออน) ติ๊กเลือกได้ที่ ตั้งค่าการเติม → ' +
+                zt.join(', '),
               0,
             ]);
           if (sig) {
@@ -12187,9 +12281,17 @@ let FRZOUT = new Set();
 const isFrz = r => r.cnt === 0 && /freeze/i.test(String(r.note || '') + ' ' + String(r.ad || ''));
 const frzIn = ad => !FRZOUT.has(String(ad).trim());
 const frzOn = r => isFrz(r) && frzIn(r.ad);
+/* 5.7.2: หนังที่ Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน (เช่น “On Time base เช้า 06.00-12.00 น.” / “Event เริ่มนาทีที่ 05, 20, 40”) — ปกติไม่ลง
+   ผู้ใช้ติ๊กเรื่องที่ต้องการลง (ตั้งค่าการเติม) ระบบจำไว้ใน TBIN (ps_tbin) ใช้วันต่อไป */
+let TBIN = new Set();
+const TBRE = /time\s*base|\d{1,2}[.:]\d{2}\s*(?:น\.?)?\s*[-–]\s*\d{1,2}[.:]\d{2}|เริ่มนาที/i;
+const isTb = r => r.cnt === 0 && !isFrz(r) && TBRE.test(String(r.note || ''));
+const tbOn = r => isTb(r) && TBIN.has(String(r.ad).trim());
 const sigNoCnt = (scr, r) => !!SIGAL[scr.c] && r.cnt == null && !String(r.note || '').trim(); /* 5.5.15 */
 const skipRow = (scr, r) =>
-  SIGAL[scr.c] ? noteSkip(scr, r) || sigNoCnt(scr, r) : r.cnt === 0 && !MTP.test(r.ad.trim()) && !frzOn(r);
+  SIGAL[scr.c]
+    ? noteSkip(scr, r) || sigNoCnt(scr, r)
+    : r.cnt === 0 && !MTP.test(r.ad.trim()) && !frzOn(r) && !tbOn(r);
 /* ไฟล์ Playlist แบบ Signature Max: 1 ชีต = 1 จอ หัวตารางมีคำว่า หนังโฆษณา และ “รายการปลด” แยกส่วนที่ถอดแล้ว */
 const SIGCODE = { 'Exchange Tower': 'Exchange Tower (SM)', 'Exchange Tower (2)': 'Exchange Tower (SM) 2' };
 /* ไฟล์แบบ Signature Max / Show DC / BKJ: 1 ชีต = 1 จอ หัวตารางมีคำว่า หนังโฆษณา และ “รายการปลด” แยกส่วนที่ถอดแล้ว */
@@ -13382,6 +13484,49 @@ const vFrz = () => {
   const on = L.filter(x => frzIn(x.ad)).length;
   return `<div class="cols frz"><p class="cl">งาน Freeze Screen <span class="frzn">${on === L.length ? `ใส่ทั้ง ${on} เรื่อง` : `ใส่ ${on} จาก ${L.length} เรื่อง`}</span></p><small>หนังที่ขึ้นจอเฉพาะช่วงเวลา (Playlist ใส่จำนวนครั้ง = 0 และหมายเหตุ Freeze Screen) ระบบใส่ลงใบเช็คให้ทุกเรื่อง เรื่องไหนไม่ต้องการ เอาติ๊กออก ระบบจำไว้ใช้วันต่อไป</small>${L.map(x => `<label class="cb frzi"><input type="checkbox" data-frz="${esc(x.ad)}"${frzIn(x.ad) ? ' checked' : ''}><span>${esc(x.ad)}<small>${x.t ? esc(x.t) + ' • ' : ''}${x.n.size} จอ</small></span></label>`).join('')}</div>`;
 };
+/* 5.7.2: หนังออนเฉพาะช่วงเวลา (จำนวนครั้ง 0) — รายการให้ติ๊ก (ปกติไม่ลง) */
+const tbList = (S = DB) => {
+  const M = new Map();
+  for (const s of S) {
+    if (SIGAL[s.c]) continue;
+    for (const r of s.rows) {
+      if (r.off || !r.ad || !isTb(r)) continue;
+      const k = String(r.ad).trim();
+      let x = M.get(k);
+      if (!x)
+        M.set(
+          k,
+          (x = {
+            ad: k,
+            n: new Set(),
+            t: String(r.note || '')
+              .trim()
+              .replace(/\s+/g, ' ')
+              .slice(0, 60),
+          }),
+        );
+      x.n.add(s.m + '|' + s.c);
+    }
+  }
+  return [...M.values()].sort((a, b) => cmpN(a.ad, b.ad));
+};
+const tbSave = () => store.set('ps_tbin', JSON.stringify([...TBIN].slice(-300)));
+const tbRep = () => {
+  const L = tbList();
+  return L.length
+    ? [
+        '',
+        'หนังที่ออนเฉพาะช่วงเวลา (จำนวนครั้ง = 0)',
+        ...L.map(x => `  ${TBIN.has(x.ad) ? 'ใส่ (ติ๊กไว้)' : 'ไม่ใส่'} | ${x.ad} | ${x.t} | ${x.n.size} จอ`),
+      ]
+    : [];
+};
+const vTb = () => {
+  const L = tbList(frzAll());
+  if (!L.length) return '';
+  const on = L.filter(x => TBIN.has(x.ad)).length;
+  return `<div class="cols frz tbp"><p class="cl">หนังที่ออนเฉพาะช่วงเวลา <span class="frzn">${on ? `ลง ${on} จาก ${L.length} เรื่อง` : `ยังไม่ลง (${L.length} เรื่อง)`}</span></p><small>Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน ปกติระบบไม่ลงในใบเช็ค เรื่องไหนต้องการลง ติ๊กไว้ ระบบจำไว้ใช้วันต่อไป</small>${L.map(x => `<label class="cb frzi"><input type="checkbox" data-tb="${esc(x.ad)}"${TBIN.has(x.ad) ? ' checked' : ''}><span>${esc(x.ad)}<small>${esc(x.t)} • ${x.n.size} จอ</small></span></label>`).join('')}</div>`;
+};
 const plRepOf = I =>
     I.length
       ? [
@@ -13919,7 +14064,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.1 (8 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.2 (8 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -13982,6 +14127,11 @@ try {
   FRZOUT = new Set(JSON.parse(store.get('ps_frzout') || '[]'));
 } catch (_) {
   FRZOUT = new Set();
+}
+try {
+  TBIN = new Set(JSON.parse(store.get('ps_tbin') || '[]'));
+} catch (_) {
+  TBIN = new Set();
 }
 let adv = false,
   HELP = false,
@@ -15752,7 +15902,7 @@ function vFl() {
  ${tg('o_arr', 'จอย้ายแพค ย้ายชีตให้', 'แนะนำ: เปิด', 'Playlist วันนี้ย้ายจอไปแพคอื่น (เช่น Spare → 40Red) ระบบย้ายจอไปชีตของแพคนั้น พร้อมหนัง วันที่ถ่าย และ “ออกวันที่” • แก้ป้ายแพคที่เขียนผิดให้ • บอกในผลการเติมว่าย้ายอะไรไปไหน', OP.arr && !arrOn(OP) ? '<small class="wrn">ตอนนี้ยังไม่ย้าย — ใช้ได้เมื่อเปิด “เติมแบบที่ทีมทำมือ” และเลือกสื่อ “ทั้งหมด”</small>' : '')}
  ${tg('o_amv', 'จออยู่ผิดใบ ย้ายไปใบของคนดูแล', 'ปกติ: เปิด', 'ก่อนเติม ระบบเทียบใบเช็คกับรายชื่อจอของทีม จออยู่ผิดคนย้ายไปใบของคนที่ดูแล (ทั้งสองใบต้องเติมพร้อมกัน) ย้ายทั้งก้อนพร้อมหนังและวันที่ถ่าย • จอที่ยังไม่มีในใบของใครเพิ่มให้ แล้วบอกในผลการเติม', OP.amv && !sdb() ? '<small class="wrn">ยังไม่ได้ใส่รายชื่อจอของทีม — ใส่ได้ที่ เครื่องมือ › จอใหม่ / ฐานข้อมูลจอ</small>' : '')}
  ${tg('o_nost', 'ลงหนังที่ยังไม่เคยลงให้เอง', 'ปกติ: ปิด', 'หนังที่มีใน Playlist แต่ยังไม่เคยลงในใบเช็คของจอนั้น และวันนี้ไม่ได้ “ขึ้นใหม่” (ปกติขึ้นเป็น “กันตกหล่น” ให้ลงเอง) • ถ้าเปิด: ระบบลงให้ใต้แถบวันที่ที่เติม แล้วบอกใน “แจ้งให้ทราบ” ว่าเพิ่มเรื่องไหนในจอไหน', OP.nostAdd && !OP.hand ? '<small class="wrn">ใช้ได้เมื่อเปิด “เติมแบบที่ทีมทำมือ”</small>' : '')}
- ${vFrz()}
+ ${vFrz()}${vTb()}
  <button class="adv" data-a="adv" aria-expanded="${adv}"><span>ตัวเลือกเพิ่มเติม${advChg() ? ` <em class="chg">เปลี่ยนจากค่าแนะนำ ${advChg()} ข้อ</em>` : ''}</span>${IC.chev}</button>
  <div class="advb" ${adv ? '' : 'hidden'}>
  <div class="opt"><label class="fld"><span>สื่อ</span><select id="o_media" aria-describedby="d_media">${ms.map(m => `<option>${esc(m)}</option>`).join('')}</select></label><small id="d_media">เติมจอแยก (40/80 Blue/Red, CITY, Spare) เฉพาะสื่อที่เลือก ชีตจอแยกของสื่ออื่นจะไม่ถูกเติม ส่วน Signature Max, Show DC, BKJ และ Metro LED เติมตามปกติ ใช้เมื่ออยากเติมใหม่แค่สื่อเดียว <b>แนะนำ: ทั้งหมด</b></small></div>
@@ -15878,6 +16028,11 @@ function vRes0() {
       'Playlist ยังไม่มีจอนี้ วันที่ Playlist มีจอนี้ กดเติมตามปกติ หนังจะลงให้เอง',
     ],
     [
+      /^เพิ่งได้ลงจอของทีม/,
+      'ลงใต้วันที่หนังเริ่มออนจอนี้',
+      'วันแรกของรอบ Playlist ยังไม่ให้ออนจอนี้ (เช่น ออนเฉพาะจออื่น) ระบบดู Playlist วันก่อน ๆ แล้วลงใต้แถบวันที่ที่หนังเริ่มออนจอนี้',
+    ],
+    [
       /^มาช้า/,
       'ลงใต้แถบวันที่ที่เติม',
       'หนังเพิ่งมีใน Playlist แต่สัญญาเริ่มก่อนหน้านั้น ระบบจึงลงใต้แถบวันที่ที่เติม ไม่ย้อนไปลงใต้วันเริ่มสัญญา',
@@ -15903,6 +16058,12 @@ function vRes0() {
       'หมายเหตุในไฟล์ Playlist เขียนว่าไม่ออน ออนเฉพาะบางจอ หรือยกเว้นจอนี้',
     ],
     [
+      /^ไม่ใส่ หนังออนเฉพาะช่วงเวลา/,
+      'ไม่ลง: หนังที่ออนเฉพาะช่วงเวลา',
+      'Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน (เช่น 06.00–12.00 น.) ระบบจึงไม่ลง ถ้าต้องการลง กด “เลือกหนังที่จะลง” ติ๊กเรื่องนั้น แล้วกดเติมใหม่ ระบบจำไว้ใช้วันต่อไป',
+      'tb',
+    ],
+    [
       /^ไม่ใส่เพราะจำนวนครั้ง = 0/,
       'ไม่ลง เพราะ Playlist ให้ออน 0 ครั้ง',
       'ช่องจำนวนครั้งในไฟล์ Playlist ของจอนี้เป็น 0 จึงไม่ลงในใบเช็ค ถ้าหนังออนจริง ลงเองได้',
@@ -15915,7 +16076,7 @@ function vRes0() {
   ];
   const nOf = w => {
     const k = NL.findIndex(([re]) => re.test(w));
-    if (k >= 0) return [k, NL[k][1], NL[k][2]];
+    if (k >= 0) return [k, NL[k][1], NL[k][2], NL[k][3]];
     const h = w.split(' — ')[0];
     return [NL.length, h, w.slice(h.length).replace(/^\s*—\s*/, '')];
   };
@@ -15924,7 +16085,9 @@ function vRes0() {
     .map(({ g, n }) => {
       const [f, tag] = fmS(g.fm);
       return `<div class="b5gp b5ng"><p class="b5nq">${esc(n[1])}</p>${g.fm ? `<div class="b5nf">${esc(f)}</div>` : ''}${multi ? `<small class="b5fn">${esc(last.res[g.i].name)}</small>` : ''}
-  <p class="b5why">${esc(n[2])}${tag ? `<span class="b5nd">${esc(tag)}</span>` : ''}</p>${lns(g.rows)
+  <p class="b5why">${esc(n[2])}${tag ? `<span class="b5nd">${esc(tag)}</span>` : ''}</p>${n[3] === 'tb' ? '<div class="b5bt"><button class="btn secondary b5sm" data-a="tbpick">เลือกหนังที่จะลง</button></div>' : ''}${lns(
+    g.rows,
+  )
     .map(
       ([k, S]) =>
         `<div class="b5lr">${b5lb(k)}<span class="b5sts">${[...S]
@@ -16102,7 +16265,7 @@ const isWarn = x =>
 /* 4.9: ควรตรวจ แบ่ง 2 กลุ่ม — แจ้งให้ทราบ = ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น • ต้องแก้ = ที่เหลือ (เติมไม่ได้ ใช้รายการอื่นแทน จอขาด ชีตที่ข้าม ฯลฯ) */
 const isNote = x =>
     isWarn(x) &&
-    /^ตรวจ: (จอใหม่ รอรายการหนัง|มาช้า|กันตกหล่น|ยังไม่ใส่ เพราะวันเริ่ม|ไม่ใส่ตามหมายเหตุ|ไม่ใส่เพราะจำนวนครั้ง|แก้สูตรคะแนน)/.test(
+    /^ตรวจ: (จอใหม่ รอรายการหนัง|มาช้า|เพิ่งได้ลงจอของทีม|กันตกหล่น|ยังไม่ใส่ เพราะวันเริ่ม|ไม่ใส่ตามหมายเหตุ|ไม่ใส่เพราะจำนวนครั้ง|ไม่ใส่ หนังออนเฉพาะช่วงเวลา|แก้สูตรคะแนน)/.test(
       x[2],
     ),
   isMust = x => isWarn(x) && !isNote(x);
@@ -19656,6 +19819,75 @@ async function plaScan(root, days) {
   return { files, kd, fk, got, miss };
 }
 const plaSig = f => f.name + '|' + f.size;
+/* 5.7.2: Playlist วันก่อน ๆ ของรอบนี้ — ดูว่าหนังเริ่มออนจอของทีมวันไหน (layoutChk › lateDay) • ใช้ไฟล์ที่ใส่ไว้แล้ว (PFS) ก่อน วันที่ไม่มีอ่านจากโฟลเดอร์ Playlist รายวัน
+   อ่านเฉพาะแบบของจอที่มีหนังแบบนี้ ไล่จากวันแรกของรอบ หยุดเมื่อรู้คำตอบครบ (หนังตกหล่นจริงมักรู้ตั้งแต่วันแรก)
+   LHC: แบบ|วัน → จอที่อ่านได้ ([] = โฟลเดอร์ไม่มีไฟล์ของวันนั้น) • LHQ: หนังที่ยังไม่รู้คำตอบระหว่างเติมใบหนึ่ง (อ่านแล้วเติมใบนั้นใหม่) • LHG: อ่านโฟลเดอร์ได้ไหม (ไม่ได้ = ใช้เท่าที่ใส่ไว้) */
+let LHC = new Map(),
+  LHQ = null,
+  LHG = false;
+const lhIso = d => isoD(new Date(d)),
+  lhPfs = (k, d) => PFS.some(e => e.d === d && plaKind(e.f) === k),
+  lhKnown = (k, d) => lhPfs(k, d) || LHC.has(k + '|' + lhIso(d));
+function lhDays(key, a, b) {
+  const M = new Map();
+  for (const e of [...PFS].sort((x, y) => y.q - x.q))
+    if (e.d >= a && e.d < b && !M.has(e.d)) {
+      const s = (e.p || []).find(x => x.m + '|' + x.c === key);
+      if (s) M.set(e.d, s);
+    }
+  for (const [k, v] of LHC) {
+    const d = +new Date(k.slice(k.lastIndexOf('|') + 1) + 'T00:00:00Z');
+    if (d >= a && d < b && !M.has(d)) {
+      const s = v.find(x => x.m + '|' + x.c === key);
+      if (s) M.set(d, s);
+    }
+  }
+  return [...M].sort((x, y) => x[0] - y[0]);
+}
+async function lhCan() {
+  const h = PLA.h;
+  if (!FSA || !h || PLA.st === 'stop') return false;
+  try {
+    return (await h.queryPermission({ mode: 'read' })) === 'granted';
+  } catch (_) {
+    return false;
+  }
+}
+async function lhLoad(Q) {
+  if (!Q || !Q.T.length || !(await lhCan())) return false;
+  const root = await plaRoot(PLA.h);
+  if (!root) return false;
+  let n = 0;
+  for (let t = Q.a; t < Q.b; t += 864e5) {
+    const W = Q.T.filter(x => !x.done());
+    if (!W.length) break;
+    const K = [...new Set(W.map(x => x.K))].filter(k => k && !lhKnown(k, t));
+    if (!K.length) continue;
+    const day = lhIso(t),
+      S = await plaScan(root, [day]);
+    for (const k of K) {
+      const f = S.fk.get(k + '|' + day);
+      let p = [];
+      if (f)
+        try {
+          const buf = await f.arrayBuffer();
+          p =
+            parsePlaylist(
+              /Metro.*LED/i.test(f.name) ? { name: f.name, buf } : { name: f.name, buf: await slimXlsx(buf) },
+            ) || [];
+          for (const x of p) {
+            x.pf = f.name;
+            x.pd = t;
+          }
+        } catch (_) {
+          p = [];
+        }
+      LHC.set(k + '|' + day, p);
+      n++;
+    }
+  }
+  return n > 0;
+}
 async function plaGo(h, days, why) {
   h = h || PLA.h;
   if (!h || BUSY || FILLING) return;
@@ -22060,6 +22292,7 @@ const touch = s => {
 const curS = () => (cs != null && DB[cs] ? DB[cs] : null);
 /* เติมใบเช็คทุกไฟล์ด้วย Playlist ใน DB ตอนนี้ (แยกจาก ACT.fill ใน 4.3 — ขั้นตอนเหมือนเดิมทุกอย่าง) */
 async function fillRun(list, o, L, out, bt) {
+  LHG = await lhCan();
   const on = buildOn(o),
     ms = DB.find(s => s.m === 'MetroLED'),
     metro = ms ? listOf(ms, o) : [],
@@ -22101,11 +22334,31 @@ async function fillRun(list, o, L, out, bt) {
         } catch (e) {
           A = { err: 1, moves: [], notes: [], relabeled: [], sorted: [], ana: 0 };
         } /* จอย้ายแพค ย้ายชีตให้ (4.1) ก่อนเติม • 5.5.50: r10 = ชีตที่รหัสจออยู่แถว 10 ก็จัดด้วย (เดิมข้ามเงียบ ๆ จอ Spare ที่ Playlist ย้ายไป CITY / 40 Red จึงค้างชีต Spare) */
+      LHQ = { T: [], a: Infinity, b: 0 };
       try {
         r = await fillWb(g, on, metro, fo);
       } catch (e) {
         r = null;
       }
+      {
+        const Q = LHQ;
+        LHQ = null;
+        if (r && Q && Q.T.length) {
+          await busyStep(bt, i, list.length, f.name + ' • ดู Playlist วันก่อน ๆ ของรอบนี้');
+          let ok = false;
+          try {
+            ok = await lhLoad(Q);
+          } catch (_) {
+            ok = false;
+          }
+          if (ok)
+            try {
+              r = await fillWb(g, on, metro, fo);
+            } catch (e) {
+              r = null;
+            }
+        }
+      } /* 5.7.2: หนังที่ยังไม่เคยลง → อ่าน Playlist วันก่อน ๆ จากโฟลเดอร์ แล้วเติมใบนี้ใหม่ */
       if (
         r &&
         g !== f &&
@@ -22254,6 +22507,7 @@ async function fillDays(G, list) {
         `===== วันที่ ${thd(W)} (${THW[W.getUTCDay()]}) • วันที่ ${k + 1} จาก ${nD} =====`,
         ...plRepOf(PLI.filter(x => own.has(x.f))),
         ...frzRep(),
+        ...tbRep(),
       );
       const R = await fillRun(cur, o, L, null, `กำลังเติมวันที่ ${thdS(W)} (${k + 1}/${nD})`),
         sec = +((performance.now() - T1) / 1000).toFixed(1);
@@ -22663,12 +22917,8 @@ const ACT = {
       last = null;
       LIT = new Set();
     }
-    Object.assign(PLA, {
-      sig: null,
-      kd: null,
-      dl: null,
-      upd: null,
-    }); /* อ่านใหม่ทั้งหมด ไม่ข้ามไฟล์ที่เคยใส่ */
+    Object.assign(PLA, { sig: null, kd: null, dl: null, upd: null });
+    LHC = new Map(); /* อ่านใหม่ทั้งหมด ไม่ข้ามไฟล์ที่เคยใส่ */
     if (!(await fsHas(PLA.h, 'read'))) {
       PLA.st = 'need';
       return ACT.plaperm();
@@ -24829,6 +25079,21 @@ const ACT = {
     cs = null;
     window.scrollTo(0, 0);
   },
+  tbpick: () => {
+    if (BUSY || FILLING) return;
+    tab = 'fl';
+    cs = null;
+    B5PV = false;
+    B5SET = true;
+    setTimeout(() => {
+      const e = $('.tbp');
+      if (e) {
+        e.scrollIntoView({ block: 'center' });
+        const i = e.querySelector('input');
+        if (i) i.focus({ preventScroll: true });
+      }
+    }, 60);
+  } /* 5.7.2 */,
   b5set: () => {
     B5SET = !B5SET;
     if (B5SET)
@@ -25386,6 +25651,7 @@ const ACT = {
           'รายงานการเติมใบเช็ครูป',
           ...plRep(),
           ...frzRep(),
+          ...tbRep(),
           ...ohTxt(),
           ...amvTxt(AMV0),
           ...shutTxt(SHX0),
@@ -25533,6 +25799,14 @@ document.addEventListener('change', e => {
     softView();
     return;
   }
+  if (t.dataset.tb != null) {
+    const k = t.dataset.tb;
+    if (t.checked) TBIN.add(k);
+    else TBIN.delete(k);
+    tbSave();
+    softView();
+    return;
+  } /* 5.7.2 */
   if (t.id && t.id.startsWith('o_')) {
     OP.media = $('#o_media').value;
     OP.sort = $('#o_sort').value;
