@@ -81,7 +81,7 @@ const CONFIG = {
     { name: 'NTW Full Only', pattern: 'NTW[\\s_]*Full', group: 'NTW' },
     { name: 'NTW Spare', pattern: 'NTW[\\s_]*Spare', group: 'NTW' },
     { name: 'Central Network', pattern: 'Central[\\s_]*Network', group: 'ห้าง / อาคาร' },
-    { name: 'Parc Paragon', pattern: 'Parc[\\s_]*Paragon', group: 'ห้าง / อาคาร' },
+    { name: 'Parc Paragon', pattern: 'Parc[\\s_]*Paragon', group: 'ห้าง / อาคาร', daily: false }, // ธ.ค. 2569: ไม่ได้ส่งทุกวัน (เช่น 8 ธ.ค. ไม่มี) — ไม่นับว่าขาด
     { name: 'Paragon Max', pattern: 'Paragon[\\s_]*Max', group: 'ห้าง / อาคาร', daily: false },
     { name: 'Siam Paragon in mall', pattern: 'Siam[\\s_]*Paragon[\\s_]*in[\\s_]*mall', group: 'ห้าง / อาคาร', daily: false },
     { name: 'Siam Paragon Facade', pattern: 'Siam[\\s_]*Paragon[\\s_]*Facade', group: 'ห้าง / อาคาร', daily: false },
