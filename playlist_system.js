@@ -213,6 +213,7 @@
  *   เวอร์ชัน 5.6.8: ลบชีตที่ไม่เหลือจอ • สร้างชีตแพค / Metro LED ให้เอง • ลำดับแพคในชีต Analysis
  *   เวอร์ชัน 5.6.9: หน้ามือถือ ตัวอย่างสินค้า + ลำดับการออน (รวม Metro LED) • ตรวจสูตรคะแนน Analysis ตอนเติม • ปุ่มเรียงแถว Analysis
  *   เวอร์ชัน 5.7.0: Playlist เข้ามาเองจากโฟลเดอร์ Playlist รายวัน
+ *   เวอร์ชัน 5.7.1: Playlist ย้อนหลังตามวันที่ในใบเช็ค
  * ======================================================================
  */
 
@@ -13918,7 +13919,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.0 (8 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.1 (8 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -19523,16 +19524,79 @@ const plaKind = n => {
 let PLA = { st: FSA ? 'boot' : 'off' },
   PLAT = 0; /* st: off (เบราว์เซอร์นี้ทำไม่ได้) / boot / none (ยังไม่ได้เลือกโฟลเดอร์) / need (ต้องกดอนุญาต) / busy / ok / empty (ยังไม่มีไฟล์ของวันนั้น) / bad (โฟลเดอร์ผิด) / stop (ปิดไว้)
    h = โฟลเดอร์ที่จำไว้ • dl = วันที่อ่าน • kd = แบบ|วัน → เวลาไฟล์ที่ใส่แล้ว • sig = ไฟล์ที่ใส่แล้ว • upd = แบบที่มีฉบับใหม่กว่า */
-const plaDays = () => {
-  const n = new Date(),
-    td = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()),
-    T = Object.values(thruAll())
-      .map(Number)
-      .filter(x => x > 0 && x <= td && td - x <= 10 * 864e5);
+const plaTd = () => {
+  const n = new Date();
+  return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+};
+/* 5.7.1: ใบเช็คเติมถึงวันไหน ดูจากแถบวันที่ในชีตแรกที่มีจอ (แถบที่มีหนังข้างใต้ หรือมีแถบถัดไปแล้ว = เติมวันนั้นแล้ว • แถบสุดท้ายที่ว่าง = แถบรอวันถัดไป ไม่นับ — กติกาเดียวกับ THRU ตอนเติม)
+   ใช้เลือกวัน Playlist ที่จะอ่านจากโฟลเดอร์เท่านั้น ไม่ได้ใช้ตอนเติม • 0 = ไม่รู้ (ใบเปล่า / ไม่มีแถบวันที่ในช่วง 2 เดือน) */
+function ckThru(f) {
+  try {
+    if (!f.nd) f.nd = sheetNeeds(f.buf, f.name);
+    const S = ((f.nd && f.nd.S) || []).filter(x => x.codes && x.codes.length);
+    if (!S.length) return 0;
+    const wb = XLSX.read(f.buf.slice(0), { type: 'array', sheets: [S[0].sn] }),
+      ws = wb.Sheets[S[0].sn];
+    if (!ws || !ws['!ref']) return 0;
+    let cn = 0,
+      hr = 0;
+    for (const rw of [11, 10, 12]) {
+      for (const k of Object.keys(ws)) {
+        const m = k.match(/^([A-Z]+)(\d+)$/);
+        if (!m || +m[2] !== rw || !codeOf(ws[k].v)) continue;
+        const c = col2n(m[1]);
+        if (!cn || c < cn) cn = c;
+      }
+      if (cn) {
+        hr = rw;
+        break;
+      }
+    }
+    if (cn < 3) return 0;
+    const nc = n2col(cn - 2),
+      lc = n2col(cn - 1),
+      R = XLSX.utils.decode_range(ws['!ref']).e.r + 1,
+      td = plaTd(),
+      bars = [];
+    for (let r = hr + 1; r <= R; r++) {
+      const x = ws[nc + r];
+      if (x && typeof x.v === 'number' && x.v > 20000 && x.v < 80000) {
+        const d = +s2d(x.v);
+        if (d >= td - 62 * 864e5 && d <= td + 3 * 864e5) bars.push([r, d]);
+      }
+    }
+    let th = 0;
+    for (let i = 0; i < bars.length; i++) {
+      const [r0, d] = bars[i],
+        r1 = i + 1 < bars.length ? bars[i + 1][0] : R + 1;
+      let has = i + 1 < bars.length;
+      for (let r = r0 + 1; r < r1 && !has; r++) {
+        const y = ws[lc + r];
+        if (y && String(y.v == null ? '' : y.v).trim()) has = true;
+      }
+      if (has && d > th) th = d;
+    }
+    return th;
+  } catch (_) {
+    return 0;
+  }
+}
+const plaFrom = () => {
+  const td = plaTd(),
+    ok = x => x > 0 && x <= td && td - x <= 10 * 864e5,
+    K = C.map(f => f.ckt).filter(ok);
+  if (K.length) return { t: Math.min(...K) + 864e5, ck: Math.min(...K) };
+  const T = Object.values(thruAll()).map(Number).filter(ok);
+  return { t: T.length ? Math.max(...T) + 864e5 : td };
+};
+const plaSpan = (a, b) => {
   const L = [];
-  for (let t = Math.min(T.length ? Math.max(...T) + 864e5 : td, td); t <= td; t += 864e5)
-    L.push(isoD(new Date(t)));
+  for (let t = Math.min(a, b); t <= b; t += 864e5) L.push(isoD(new Date(t)));
   return L;
+};
+const plaDays = () => {
+  const td = plaTd();
+  return plaSpan(plaFrom().t, td);
 };
 const plaThd = d => thdS(new Date(d + 'T00:00:00Z')),
   plaRng = L =>
@@ -19592,10 +19656,20 @@ async function plaScan(root, days) {
   return { files, kd, fk, got, miss };
 }
 const plaSig = f => f.name + '|' + f.size;
-async function plaGo(h) {
+async function plaGo(h, days, why) {
   h = h || PLA.h;
   if (!h || BUSY || FILLING) return;
-  PLA = { ...PLA, h, name: h.name, st: 'busy', upd: null };
+  const have = new Set(PFS.map(e => isoD(new Date(e.d))));
+  days = (days || plaDays()).filter(d => !have.has(d));
+  if (!days.length) {
+    if (why) {
+      MQN = 'done';
+      note = `${why} — มี Playlist ของวันนั้นอยู่แล้ว`;
+    }
+    return;
+  }
+  const add = !!PFS.length;
+  PLA = { ...PLA, h, name: h.name, st: 'busy', upd: null, want: null, why: null };
   view();
   const root = await plaRoot(h);
   if (!root) {
@@ -19603,35 +19677,73 @@ async function plaGo(h) {
     view();
     return;
   }
-  const days = plaDays(),
-    S = await plaScan(root, days),
-    seen = new Set(),
+  const S = await plaScan(root, days),
+    seen = PLA.sig || new Set(),
     fs = S.files.filter(f => {
       const g = plaSig(f);
       if (seen.has(g)) return false;
       seen.add(g);
       return true;
     }); /* ไฟล์เดียวกันหลายวัน (เช่น ฉบับล่าสุดของแบบที่ไม่ได้ส่งทุกวัน) ใส่ครั้งเดียว */
-  Object.assign(PLA, { dl: days, kd: S.kd, sig: seen, miss: S.miss, at: Date.now() });
+  const kd = PLA.kd || new Map();
+  for (const [k, t] of S.kd) kd.set(k, t);
+  Object.assign(PLA, {
+    dl: [...new Set([...(PLA.dl || []), ...days])].sort(),
+    kd,
+    sig: seen,
+    miss: S.miss,
+    at: Date.now(),
+  });
   if (!fs.length) {
-    PLA.st = 'empty';
+    if (add) {
+      PLA.st = 'ok';
+      MQN = 'warn';
+      note = `${why ? why + ' — ' : ''}โฟลเดอร์ “${PLA.name}” ไม่มี Playlist ของวันที่ ${S.miss.map(plaThd).join(', ')}`;
+    } else PLA.st = 'empty';
     view();
     return;
   }
   PLA.st = 'ok';
   await addAny('pl', fs);
   const nd = S.got.length,
-    ms = S.miss.filter(d => d !== days[days.length - 1] || !nd);
+    last1 = days[days.length - 1],
+    isT = last1 === isoD(new Date(plaTd())),
+    ms = S.miss.filter(d => d !== last1 || !nd || !isT);
   MQN = 'done';
   note =
+    (why ? why + ' — ' : '') +
     (nd > 1
-      ? `อ่าน Playlist ${nd} วัน (${plaRng(S.got.map(x => x[0]))}) แล้ว ${fs.length} ไฟล์ จากโฟลเดอร์ “${PLA.name}” — ระบบเรียงวันให้แล้ว กดเติมครั้งเดียวได้ทุกวัน`
-      : `อ่าน Playlist วันที่ ${plaThd(S.got[0][0])} แล้ว ${fs.length} ไฟล์ จากโฟลเดอร์ “${PLA.name}”`) +
-    (ms.length ? ` • โฟลเดอร์ยังไม่มีไฟล์ของ ${ms.map(plaThd).join(', ')}` : '') +
-    (S.miss.includes(days[days.length - 1]) && nd
-      ? ` • ยังไม่มีไฟล์ของวันนี้ (${plaThd(days[days.length - 1])}) — มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง`
+      ? `อ่าน Playlist ${nd} วัน (${plaRng(S.got.map(x => x[0]))}) ${add ? 'เพิ่มให้แล้ว' : 'แล้ว'} ${fs.length} ไฟล์ จากโฟลเดอร์ “${PLA.name}” — ระบบเรียงวันให้แล้ว กดเติมครั้งเดียวได้ทุกวัน`
+      : `อ่าน Playlist วันที่ ${plaThd(S.got[0][0])} ${add ? 'เพิ่มให้แล้ว' : 'แล้ว'} ${fs.length} ไฟล์ จากโฟลเดอร์ “${PLA.name}”`) +
+    (ms.length ? ` • โฟลเดอร์ไม่มีไฟล์ของ ${ms.map(plaThd).join(', ')}` : '') +
+    (isT && S.miss.includes(last1) && nd
+      ? ` • ยังไม่มีไฟล์ของวันนี้ (${plaThd(last1)}) — มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง`
       : '');
   view();
+}
+/* 5.7.1: ใส่ใบเช็คแล้ว → ดูว่าใบเติมถึงวันไหน ขาด Playlist วันไหน อ่านจากโฟลเดอร์มาเพิ่มให้ (ไม่ต้องพึ่งวันที่ที่จำไว้ในเครื่อง) */
+async function plaAfter(n) {
+  if (BUSY || FILLING) {
+    if ((n | 0) < 60) setTimeout(() => plaAfter((n | 0) + 1), 250);
+    return;
+  }
+  if (!FSA || !PLA.h || ['stop', 'none', 'boot', 'bad', 'busy'].includes(PLA.st) || last || !C.length) return;
+  for (const f of C)
+    if (f.ckt === undefined) {
+      f.ckt = ckThru(f);
+      await new Promise(r => setTimeout(r, 0));
+    }
+  const F = plaFrom();
+  if (!F.ck) return;
+  const have = new Set(PFS.map(e => isoD(new Date(e.d)))),
+    want = plaSpan(F.t, plaTd()).filter(d => !have.has(d) && !(PLA.dl || []).includes(d));
+  if (!want.length) return;
+  const why = `ใบเช็คเติมถึงวันที่ ${thdS(new Date(F.ck))}`;
+  if (await fsHas(PLA.h, 'read')) await plaGo(PLA.h, want, why);
+  else {
+    PLA = { ...PLA, st: 'need', want, why };
+    view();
+  }
 }
 async function plaBoot() {
   if (!FSA) return;
@@ -19710,7 +19822,7 @@ document.addEventListener('visibilitychange', () => {
 const plaBtn = (a, t, c) => `<button class="btn ${c || 'secondary'}" data-a="${a}">${t}</button>`;
 function plaStrip(main) {
   const A = PLA;
-  if (main && PFS.length && A.st !== 'ok') return '';
+  if (main && PFS.length && !['ok', 'busy'].includes(A.st) && !(A.st === 'need' && A.want)) return '';
   const nm = esc(A.name || ''),
     cur = plaRng(A.dl || plaDays());
   let c = '',
@@ -19722,6 +19834,10 @@ function plaStrip(main) {
     x =
       'เลือกโฟลเดอร์ “Playlist รายวัน” ของ Google Drive ในเครื่องครั้งเดียว (เช่น G:\\My Drive\\Playlist รายวัน) ครั้งต่อไปเปิดระบบแล้ว ระบบอ่าน Playlist ของวันที่ยังไม่ได้เติมให้เอง';
     b = plaBtn('plaset', IC.folder + 'เลือกโฟลเดอร์ Playlist รายวัน', 'primary');
+  } else if (A.st === 'need' && A.want) {
+    t = `${esc(A.why || '')} — ต้องใช้ Playlist วันที่ ${plaRng(A.want)}`;
+    x = `กดอนุญาตให้ระบบอ่านโฟลเดอร์ “${nm}” — ตอน Chrome ถาม เลือก “อนุญาตทุกครั้ง” (Allow on every visit) วันต่อไปไม่ต้องกด`;
+    b = plaBtn('plaperm', IC.up + 'อนุญาตและอ่าน Playlist', 'primary');
   } else if (A.st === 'need') {
     t = 'กดอนุญาตให้ระบบอ่านโฟลเดอร์ Playlist';
     x = `Chrome ขอให้ยืนยันสิทธิ์อ่านโฟลเดอร์ “${nm}” อีกครั้ง — ตอน Chrome ถาม เลือก “อนุญาตทุกครั้ง” (Allow on every visit) วันต่อไประบบอ่านให้เองไม่ต้องกด`;
@@ -19733,7 +19849,7 @@ function plaStrip(main) {
   } else if (A.st === 'empty') {
     c = ' wr';
     t = `โฟลเดอร์ “${nm}” ยังไม่มี Playlist ของวันที่ ${cur}`;
-    x = 'PLAYLIST INBOX ดึงจากอีเมลทุกชั่วโมง ไฟล์มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง หรือกดอ่านอีกครั้ง';
+    x = `PLAYLIST INBOX ดึงจากอีเมลทุกชั่วโมง ไฟล์มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง หรือกดอ่านอีกครั้ง • ${plaFr('ต้องการวันก่อนหน้า: อ่านตั้งแต่')}`;
     b = plaBtn('plare', IC.reset + 'อ่านอีกครั้ง');
   } else if (A.st === 'bad') {
     c = ' wr';
@@ -19749,6 +19865,11 @@ function plaStrip(main) {
   } else return '';
   return `<div class="plast${c}" role="status"><span class="plai">${IC.folder}</span><div class="plat"><b>${t}</b><span>${x}</span></div>${b ? `<div class="b5bt">${b}</div>` : ''}</div>`;
 }
+const plaFr = lab => {
+  const td = plaTd(),
+    y = isoD(new Date(td - 864e5));
+  return `<label class="plafr">${lab} <input type="date" id="pla_from" value="${y}" min="${isoD(new Date(td - 31 * 864e5))}" max="${isoD(new Date(td))}"></label> <button class="linkb" data-a="plafrom">อ่าน</button>`;
+};
 function plaOth() {
   if (!FSA) return '';
   const A = PLA,
@@ -19757,7 +19878,7 @@ function plaOth() {
     return `<p class="plaoth">${IC.folder}<span>ให้ Playlist เข้ามาเองตอนเปิดระบบ</span><button class="linkb" data-a="plaset">เลือกโฟลเดอร์ Playlist รายวัน</button></p>`;
   if (A.st === 'stop')
     return `<p class="plaoth">${IC.folder}<span>ปิดการอ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b> ไว้</span><button class="linkb" data-a="plaon">เปิดอีกครั้ง</button></p>`;
-  return `<p class="plaoth">${IC.folder}<span>อ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b>${A.at ? ` (ล่าสุด ${new Date(A.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.)` : ''}</span><button class="linkb" data-a="plare">อ่านใหม่</button>·<button class="linkb" data-a="plaset">เปลี่ยนโฟลเดอร์</button>·<button class="linkb" data-a="plaoff">ไม่ต้องอ่านเอง</button></p>`;
+  return `<p class="plaoth">${IC.folder}<span>อ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b>${A.at ? ` (ล่าสุด ${new Date(A.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.)` : ''}</span><button class="linkb" data-a="plare">อ่านใหม่</button>·<button class="linkb" data-a="plaset">เปลี่ยนโฟลเดอร์</button>·<button class="linkb" data-a="plaoff">ไม่ต้องอ่านเอง</button></p><p class="plaoth">${IC.cal || IC.folder}<span>${plaFr('อ่าน Playlist ย้อนหลังตั้งแต่วันที่')}</span></p>`;
 }
 let PLP =
   null; /* {w: หน้าต่างที่เปิด, t: เวลาที่ได้ข่าวล่าสุด, iv: ตัวจับเวลา, st: ขั้นที่หน้า INBOX บอกมา (load/ask/zip), lab: ข้อความบนปุ่ม, late: รอนานแล้ว (ปุ่มกดได้ = เปิดหน้านั้นขึ้นมา)} */
@@ -21913,6 +22034,7 @@ async function addChecks(ck, msg) {
     dup = C.filter(x => names.has(x.name)).length;
   C = C.filter(x => !names.has(x.name));
   await addFiles('ck', uniq);
+  setTimeout(plaAfter, 0); /* 5.7.1 */
   const extra = [
     dup ? `แทนที่ไฟล์ชื่อซ้ำ ${dup} ไฟล์` : '',
     inDrop ? `มีไฟล์ชื่อซ้ำกัน ${inDrop} ไฟล์ ใช้ไฟล์ที่เลือกท้ายสุด` : '',
@@ -22519,7 +22641,7 @@ const ACT = {
       h = root;
       await HDB.set('pld', h).catch(() => {});
     }
-    await plaGo(h);
+    await plaGo(h, PLA.want || undefined, PLA.why || undefined);
   },
   plare: async () => {
     if (BUSY || FILLING || !PLA.h) return;
@@ -22541,11 +22663,35 @@ const ACT = {
       last = null;
       LIT = new Set();
     }
+    Object.assign(PLA, {
+      sig: null,
+      kd: null,
+      dl: null,
+      upd: null,
+    }); /* อ่านใหม่ทั้งหมด ไม่ข้ามไฟล์ที่เคยใส่ */
     if (!(await fsHas(PLA.h, 'read'))) {
       PLA.st = 'need';
       return ACT.plaperm();
     }
     await plaGo(PLA.h);
+  },
+  plafrom: async () => {
+    if (BUSY || FILLING || !PLA.h) return;
+    const v = ($('#pla_from') || {}).value,
+      t = v ? Date.parse(v + 'T00:00:00Z') : NaN,
+      td = plaTd();
+    if (isNaN(t) || t > td || td - t > 31 * 864e5) {
+      MQN = 'warn';
+      note = 'เลือกวันที่ย้อนหลังไม่เกิน 31 วัน';
+      return;
+    }
+    const days = plaSpan(t, td),
+      why = `อ่านย้อนหลังตั้งแต่วันที่ ${thdS(new Date(t))}`;
+    if (!(await fsHas(PLA.h, 'read'))) {
+      PLA = { ...PLA, st: 'need', want: days, why };
+      return ACT.plaperm();
+    }
+    await plaGo(PLA.h, days, why);
   },
   plaoff: () => {
     store.set('ps_pla', '0');
