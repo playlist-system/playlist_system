@@ -215,6 +215,7 @@
  *   เวอร์ชัน 5.7.0: Playlist เข้ามาเองจากโฟลเดอร์ Playlist รายวัน
  *   เวอร์ชัน 5.7.1: Playlist ย้อนหลังตามวันที่ในใบเช็ค
  *   เวอร์ชัน 5.7.2: หนังที่เพิ่งได้ลงจอของทีมกลางรอบ ลงใต้วันที่เริ่มออน (ดู Playlist วันก่อน ๆ) • เลือกลงหนังที่ออนเฉพาะช่วงเวลา (จำนวนครั้ง 0)
+ *   เวอร์ชัน 5.7.3: หนังออนเฉพาะช่วงเวลา ติ๊กในผลการเติมได้เลย + ปุ่มเติมใหม่ตอนนี้ • ติ๊กแยกแต่ละสื่อ
  * ======================================================================
  */
 
@@ -12286,12 +12287,19 @@ const frzOn = r => isFrz(r) && frzIn(r.ad);
 let TBIN = new Set();
 const TBRE = /time\s*base|\d{1,2}[.:]\d{2}\s*(?:น\.?)?\s*[-–]\s*\d{1,2}[.:]\d{2}|เริ่มนาที/i;
 const isTb = r => r.cnt === 0 && !isFrz(r) && TBRE.test(String(r.note || ''));
-const tbOn = r => isTb(r) && TBIN.has(String(r.ad).trim());
+const tbHas = (pk, ad) =>
+  TBIN.has(pk + '|' + ad) ||
+  TBIN.has(
+    ad,
+  ); /* 5.7.3: ติ๊กแยกแต่ละสื่อ (สื่อ|ชื่อหนัง ตามป้ายสื่อในผลการเติม) • ค่าที่ติ๊กใน 5.7.2 (ชื่อหนังอย่างเดียว) = ทุกสื่อ */
+const tbOn = (s, r) => isTb(r) && tbHas(b5k(s), String(r.ad).trim());
+let TB0 = null,
+  FQ = false; /* ค่าที่ติ๊กไว้ตอนกดเติมครั้งล่าสุด (ผลการเติมบอกว่าติ๊กเปลี่ยนหลังเติม) */
 const sigNoCnt = (scr, r) => !!SIGAL[scr.c] && r.cnt == null && !String(r.note || '').trim(); /* 5.5.15 */
 const skipRow = (scr, r) =>
   SIGAL[scr.c]
     ? noteSkip(scr, r) || sigNoCnt(scr, r)
-    : r.cnt === 0 && !MTP.test(r.ad.trim()) && !frzOn(r) && !tbOn(r);
+    : r.cnt === 0 && !MTP.test(r.ad.trim()) && !frzOn(r) && !tbOn(scr, r);
 /* ไฟล์ Playlist แบบ Signature Max: 1 ชีต = 1 จอ หัวตารางมีคำว่า หนังโฆษณา และ “รายการปลด” แยกส่วนที่ถอดแล้ว */
 const SIGCODE = { 'Exchange Tower': 'Exchange Tower (SM)', 'Exchange Tower (2)': 'Exchange Tower (SM) 2' };
 /* ไฟล์แบบ Signature Max / Show DC / BKJ: 1 ชีต = 1 จอ หัวตารางมีคำว่า หนังโฆษณา และ “รายการปลด” แยกส่วนที่ถอดแล้ว */
@@ -13489,15 +13497,19 @@ const tbList = (S = DB) => {
   const M = new Map();
   for (const s of S) {
     if (SIGAL[s.c]) continue;
+    const pk = b5k(s);
     for (const r of s.rows) {
       if (r.off || !r.ad || !isTb(r)) continue;
-      const k = String(r.ad).trim();
+      const ad = String(r.ad).trim(),
+        k = pk + '|' + ad;
       let x = M.get(k);
       if (!x)
         M.set(
           k,
           (x = {
-            ad: k,
+            pk,
+            ad,
+            k,
             n: new Set(),
             t: String(r.note || '')
               .trim()
@@ -13508,24 +13520,68 @@ const tbList = (S = DB) => {
       x.n.add(s.m + '|' + s.c);
     }
   }
-  return [...M.values()].sort((a, b) => cmpN(a.ad, b.ad));
+  return [...M.values()].sort(
+    (a, b) => b5ord(a.pk) - b5ord(b.pk) || String(a.pk).localeCompare(String(b.pk)) || cmpN(a.ad, b.ad),
+  );
 };
 const tbSave = () => store.set('ps_tbin', JSON.stringify([...TBIN].slice(-300)));
+const tbSet = (pk, ad, on) => {
+  const k = pk + '|' + ad;
+  if (on) TBIN.add(k);
+  else {
+    TBIN.delete(k);
+    if (TBIN.has(ad)) {
+      TBIN.delete(ad);
+      for (const x of tbList(frzAll())) if (x.ad === ad && x.pk !== pk) TBIN.add(x.k);
+    }
+  }
+  tbSave();
+}; /* เอาติ๊กออกในสื่อหนึ่ง ค่าเดิมแบบทุกสื่อ → แยกเป็นสื่ออื่นที่ยังติ๊กอยู่ */
 const tbRep = () => {
   const L = tbList();
   return L.length
     ? [
         '',
         'หนังที่ออนเฉพาะช่วงเวลา (จำนวนครั้ง = 0)',
-        ...L.map(x => `  ${TBIN.has(x.ad) ? 'ใส่ (ติ๊กไว้)' : 'ไม่ใส่'} | ${x.ad} | ${x.t} | ${x.n.size} จอ`),
+        ...L.map(
+          x =>
+            `  ${tbHas(x.pk, x.ad) ? 'ใส่ (ติ๊กไว้)' : 'ไม่ใส่'} | ${x.pk} | ${x.ad} | ${x.t} | ${x.n.size} จอ`,
+        ),
       ]
     : [];
 };
 const vTb = () => {
   const L = tbList(frzAll());
   if (!L.length) return '';
-  const on = L.filter(x => TBIN.has(x.ad)).length;
-  return `<div class="cols frz tbp"><p class="cl">หนังที่ออนเฉพาะช่วงเวลา <span class="frzn">${on ? `ลง ${on} จาก ${L.length} เรื่อง` : `ยังไม่ลง (${L.length} เรื่อง)`}</span></p><small>Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน ปกติระบบไม่ลงในใบเช็ค เรื่องไหนต้องการลง ติ๊กไว้ ระบบจำไว้ใช้วันต่อไป</small>${L.map(x => `<label class="cb frzi"><input type="checkbox" data-tb="${esc(x.ad)}"${TBIN.has(x.ad) ? ' checked' : ''}><span>${esc(x.ad)}<small>${esc(x.t)} • ${x.n.size} จอ</small></span></label>`).join('')}</div>`;
+  const on = L.filter(x => tbHas(x.pk, x.ad)).length,
+    G = [...new Set(L.map(x => x.pk))];
+  return `<div class="cols frz tbp"><p class="cl">หนังที่ออนเฉพาะช่วงเวลา <span class="frzn">${on ? `ลง ${on} จาก ${L.length} เรื่อง` : `ยังไม่ลง (${L.length} เรื่อง)`}</span></p><small>Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน ปกติระบบไม่ลงในใบเช็ค เรื่องไหนต้องการลง ติ๊กไว้ (ติ๊กแยกแต่ละสื่อ) ระบบจำไว้ใช้วันต่อไป</small>${G.map(
+    pk =>
+      `<div class="tbg">${b5lb(pk)}${L.filter(x => x.pk === pk)
+        .map(
+          x =>
+            `<label class="cb frzi"><input type="checkbox" data-tb="${esc(x.k)}"${tbHas(x.pk, x.ad) ? ' checked' : ''}><span>${esc(x.ad)}<small>${esc(x.t)} • ${x.n.size} จอ</small></span></label>`,
+        )
+        .join('')}</div>`,
+  ).join('')}</div>`;
+};
+/* ผลการเติม: ติ๊กในกล่อง “ไม่ลง: หนังที่ออนเฉพาะช่วงเวลา” ได้เลย ไม่ต้องไปหน้าเติม • ติ๊กเปลี่ยนหลังเติม → ปุ่ม “เติมใหม่ตอนนี้” (เติมใบเดิมชุดเดิมอีกครั้ง อยู่หน้าผลการเติม) */
+const tbPick = g => {
+  const F = [
+      ...new Set(
+        String(g.fm || '')
+          .split(', ')
+          .map(x => x.trim())
+          .filter(Boolean),
+      ),
+    ],
+    P = [...new Set(g.rows.map(x => b5pack(x[0], x[1])))],
+    I = [];
+  for (const pk of P) for (const ad of F) I.push({ pk, ad, k: pk + '|' + ad });
+  if (!I.length) return '';
+  const was = x => !!TB0 && (TB0.has(x.k) || TB0.has(x.ad)),
+    chg = I.some(x => tbHas(x.pk, x.ad) !== was(x));
+  return `<div class="tbr">${I.map(x => `<label class="cb frzi tbi"><input type="checkbox" data-tb="${esc(x.k)}"${tbHas(x.pk, x.ad) ? ' checked' : ''}><span>ลงเรื่องนี้ในสื่อ ${esc(x.pk)}${F.length > 1 ? `<small>${esc(x.ad)}</small>` : ''}</span></label>`).join('')}${chg ? `<p class="tbq">ติ๊กแล้ว ระบบจำไว้ใช้ตั้งแต่เติมครั้งต่อไป อยากให้ผลครั้งนี้มีเรื่องนี้ด้วย กดเติมใหม่ได้เลย</p><div class="b5bt"><button class="btn secondary b5sm" data-a="refill">เติมใหม่ตอนนี้</button></div>` : ''}</div>`;
 };
 const plRepOf = I =>
     I.length
@@ -14064,7 +14120,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.2 (8 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.3 (8 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -16060,7 +16116,7 @@ function vRes0() {
     [
       /^ไม่ใส่ หนังออนเฉพาะช่วงเวลา/,
       'ไม่ลง: หนังที่ออนเฉพาะช่วงเวลา',
-      'Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน (เช่น 06.00–12.00 น.) ระบบจึงไม่ลง ถ้าต้องการลง กด “เลือกหนังที่จะลง” ติ๊กเรื่องนั้น แล้วกดเติมใหม่ ระบบจำไว้ใช้วันต่อไป',
+      'Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน (เช่น 06.00–12.00 น.) ระบบจึงไม่ลง ถ้าต้องการลง ติ๊กด้านล่าง ระบบจำไว้ใช้วันต่อไป (ติ๊กแยกแต่ละสื่อ)',
       'tb',
     ],
     [
@@ -16085,7 +16141,7 @@ function vRes0() {
     .map(({ g, n }) => {
       const [f, tag] = fmS(g.fm);
       return `<div class="b5gp b5ng"><p class="b5nq">${esc(n[1])}</p>${g.fm ? `<div class="b5nf">${esc(f)}</div>` : ''}${multi ? `<small class="b5fn">${esc(last.res[g.i].name)}</small>` : ''}
-  <p class="b5why">${esc(n[2])}${tag ? `<span class="b5nd">${esc(tag)}</span>` : ''}</p>${n[3] === 'tb' ? '<div class="b5bt"><button class="btn secondary b5sm" data-a="tbpick">เลือกหนังที่จะลง</button></div>' : ''}${lns(
+  <p class="b5why">${esc(n[2])}${tag ? `<span class="b5nd">${esc(tag)}</span>` : ''}</p>${n[3] === 'tb' ? tbPick(g) : ''}${lns(
     g.rows,
   )
     .map(
@@ -25079,21 +25135,15 @@ const ACT = {
     cs = null;
     window.scrollTo(0, 0);
   },
-  tbpick: () => {
-    if (BUSY || FILLING) return;
-    tab = 'fl';
-    cs = null;
-    B5PV = false;
-    B5SET = true;
-    setTimeout(() => {
-      const e = $('.tbp');
-      if (e) {
-        e.scrollIntoView({ block: 'center' });
-        const i = e.querySelector('input');
-        if (i) i.focus({ preventScroll: true });
-      }
-    }, 60);
-  } /* 5.7.2 */,
+  refill: async () => {
+    if (BUSY || FILLING || !C.length) return;
+    FQ = true;
+    try {
+      await ACT.fill();
+    } finally {
+      FQ = false;
+    }
+  } /* 5.7.3: เติมใหม่จากหน้าผลการเติม (ไม่ถามเรื่องผลครั้งก่อนที่ยังไม่บันทึก — ผลใหม่แทนที่) */,
   b5set: () => {
     B5SET = !B5SET;
     if (B5SET)
@@ -25602,12 +25652,14 @@ const ACT = {
     if (
       last &&
       !last.saved &&
+      !FQ &&
       !confirm(
         'ผลการเติมครั้งก่อนยังไม่ได้บันทึกหรือดาวน์โหลด ถ้าเติมใหม่ ผลเดิมจะหายไป ต้องการเติมใหม่เลยไหม?',
       )
     )
       return;
     FILLING = true;
+    TB0 = new Set(TBIN);
     try {
       AMV0 = null;
       SHX0 = null;
@@ -25800,13 +25852,12 @@ document.addEventListener('change', e => {
     return;
   }
   if (t.dataset.tb != null) {
-    const k = t.dataset.tb;
-    if (t.checked) TBIN.add(k);
-    else TBIN.delete(k);
-    tbSave();
+    const k = t.dataset.tb,
+      i = k.indexOf('|');
+    if (i > 0) tbSet(k.slice(0, i), k.slice(i + 1), t.checked);
     softView();
     return;
-  } /* 5.7.2 */
+  } /* 5.7.2 • 5.7.3: แยกสื่อ */
   if (t.id && t.id.startsWith('o_')) {
     OP.media = $('#o_media').value;
     OP.sort = $('#o_sort').value;
