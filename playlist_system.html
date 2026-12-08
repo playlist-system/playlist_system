@@ -123,7 +123,7 @@ p{margin:0}
 .picd li small.pth{opacity:.75;overflow-wrap:anywhere}
 .cols .cl{font-weight:600;color:var(--tx)}.cols small{color:var(--mu);font-size:13px}
 .frz .cl{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.frzn{font-size:12px;font-weight:600;color:var(--tx2)}
-.frzi{display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--tx);overflow-wrap:anywhere;cursor:pointer}.frzi input{margin-top:3px;flex:none}.frzi small{display:block;font-weight:400}
+.frzi{display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--tx);overflow-wrap:anywhere;cursor:pointer}.frzi input{margin-top:3px;flex:none}.frzi small{display:block;font-weight:400}.tbg{display:grid;gap:8px;margin-top:12px}.tbg>.b5lb{justify-self:start}.tbr{display:grid;gap:8px;margin:2px 0 10px}.tbq{margin:2px 0 0;font-size:14px;color:var(--tx2)}.tbr .b5bt{margin-top:0}
 .crow{display:grid;gap:6px}.crow>span{font-size:13px;color:var(--tx2)}
 .opt{display:grid;gap:4px;padding:8px 0;border-bottom:1px dashed var(--ln)}
 .opt small{color:var(--mu);font-size:13px;line-height:1.55}.opt small b{color:var(--tx2);font-weight:600}
@@ -4939,9 +4939,11 @@ const frzOn=r=>isFrz(r)&&frzIn(r.ad);
 let TBIN=new Set();
 const TBRE=/time\s*base|\d{1,2}[.:]\d{2}\s*(?:น\.?)?\s*[-–]\s*\d{1,2}[.:]\d{2}|เริ่มนาที/i;
 const isTb=r=>r.cnt===0&&!isFrz(r)&&TBRE.test(String(r.note||''));
-const tbOn=r=>isTb(r)&&TBIN.has(String(r.ad).trim());
+const tbHas=(pk,ad)=>TBIN.has(pk+'|'+ad)||TBIN.has(ad); /* 5.7.3: ติ๊กแยกแต่ละสื่อ (สื่อ|ชื่อหนัง ตามป้ายสื่อในผลการเติม) • ค่าที่ติ๊กใน 5.7.2 (ชื่อหนังอย่างเดียว) = ทุกสื่อ */
+const tbOn=(s,r)=>isTb(r)&&tbHas(b5k(s),String(r.ad).trim());
+let TB0=null,FQ=false; /* ค่าที่ติ๊กไว้ตอนกดเติมครั้งล่าสุด (ผลการเติมบอกว่าติ๊กเปลี่ยนหลังเติม) */
 const sigNoCnt=(scr,r)=>!!SIGAL[scr.c]&&r.cnt==null&&!String(r.note||'').trim(); /* 5.5.15 */
-const skipRow=(scr,r)=>SIGAL[scr.c]?(noteSkip(scr,r)||sigNoCnt(scr,r)):(r.cnt===0&&!MTP.test(r.ad.trim())&&!frzOn(r)&&!tbOn(r));
+const skipRow=(scr,r)=>SIGAL[scr.c]?(noteSkip(scr,r)||sigNoCnt(scr,r)):(r.cnt===0&&!MTP.test(r.ad.trim())&&!frzOn(r)&&!tbOn(scr,r));
 /* ไฟล์ Playlist แบบ Signature Max: 1 ชีต = 1 จอ หัวตารางมีคำว่า หนังโฆษณา และ “รายการปลด” แยกส่วนที่ถอดแล้ว */
 const SIGCODE={'Exchange Tower':'Exchange Tower (SM)','Exchange Tower (2)':'Exchange Tower (SM) 2'};
 /* ไฟล์แบบ Signature Max / Show DC / BKJ: 1 ชีต = 1 จอ หัวตารางมีคำว่า หนังโฆษณา และ “รายการปลด” แยกส่วนที่ถอดแล้ว */
@@ -5182,11 +5184,16 @@ const frzAll=()=>{const G=plDays();return G?[...new Set(G.flatMap(g=>g.db))]:DB}
 const vFrz=()=>{const L=frzList(frzAll());if(!L.length)return'';const on=L.filter(x=>frzIn(x.ad)).length;
  return`<div class="cols frz"><p class="cl">งาน Freeze Screen <span class="frzn">${on===L.length?`ใส่ทั้ง ${on} เรื่อง`:`ใส่ ${on} จาก ${L.length} เรื่อง`}</span></p><small>หนังที่ขึ้นจอเฉพาะช่วงเวลา (Playlist ใส่จำนวนครั้ง = 0 และหมายเหตุ Freeze Screen) ระบบใส่ลงใบเช็คให้ทุกเรื่อง เรื่องไหนไม่ต้องการ เอาติ๊กออก ระบบจำไว้ใช้วันต่อไป</small>${L.map(x=>`<label class="cb frzi"><input type="checkbox" data-frz="${esc(x.ad)}"${frzIn(x.ad)?' checked':''}><span>${esc(x.ad)}<small>${x.t?esc(x.t)+' • ':''}${x.n.size} จอ</small></span></label>`).join('')}</div>`};
 /* 5.7.2: หนังออนเฉพาะช่วงเวลา (จำนวนครั้ง 0) — รายการให้ติ๊ก (ปกติไม่ลง) */
-const tbList=(S=DB)=>{const M=new Map();for(const s of S){if(SIGAL[s.c])continue;for(const r of s.rows){if(r.off||!r.ad||!isTb(r))continue;const k=String(r.ad).trim();let x=M.get(k);if(!x)M.set(k,x={ad:k,n:new Set(),t:String(r.note||'').trim().replace(/\s+/g,' ').slice(0,60)});x.n.add(s.m+'|'+s.c)}}return[...M.values()].sort((a,b)=>cmpN(a.ad,b.ad))};
+const tbList=(S=DB)=>{const M=new Map();for(const s of S){if(SIGAL[s.c])continue;const pk=b5k(s);for(const r of s.rows){if(r.off||!r.ad||!isTb(r))continue;const ad=String(r.ad).trim(),k=pk+'|'+ad;let x=M.get(k);if(!x)M.set(k,x={pk,ad,k,n:new Set(),t:String(r.note||'').trim().replace(/\s+/g,' ').slice(0,60)});x.n.add(s.m+'|'+s.c)}}return[...M.values()].sort((a,b)=>b5ord(a.pk)-b5ord(b.pk)||String(a.pk).localeCompare(String(b.pk))||cmpN(a.ad,b.ad))};
 const tbSave=()=>store.set('ps_tbin',JSON.stringify([...TBIN].slice(-300)));
-const tbRep=()=>{const L=tbList();return L.length?['','หนังที่ออนเฉพาะช่วงเวลา (จำนวนครั้ง = 0)',...L.map(x=>`  ${TBIN.has(x.ad)?'ใส่ (ติ๊กไว้)':'ไม่ใส่'} | ${x.ad} | ${x.t} | ${x.n.size} จอ`)]:[]};
-const vTb=()=>{const L=tbList(frzAll());if(!L.length)return'';const on=L.filter(x=>TBIN.has(x.ad)).length;
- return`<div class="cols frz tbp"><p class="cl">หนังที่ออนเฉพาะช่วงเวลา <span class="frzn">${on?`ลง ${on} จาก ${L.length} เรื่อง`:`ยังไม่ลง (${L.length} เรื่อง)`}</span></p><small>Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน ปกติระบบไม่ลงในใบเช็ค เรื่องไหนต้องการลง ติ๊กไว้ ระบบจำไว้ใช้วันต่อไป</small>${L.map(x=>`<label class="cb frzi"><input type="checkbox" data-tb="${esc(x.ad)}"${TBIN.has(x.ad)?' checked':''}><span>${esc(x.ad)}<small>${esc(x.t)} • ${x.n.size} จอ</small></span></label>`).join('')}</div>`};
+const tbSet=(pk,ad,on)=>{const k=pk+'|'+ad;if(on)TBIN.add(k);else{TBIN.delete(k);if(TBIN.has(ad)){TBIN.delete(ad);for(const x of tbList(frzAll()))if(x.ad===ad&&x.pk!==pk)TBIN.add(x.k)}}tbSave()}; /* เอาติ๊กออกในสื่อหนึ่ง ค่าเดิมแบบทุกสื่อ → แยกเป็นสื่ออื่นที่ยังติ๊กอยู่ */
+const tbRep=()=>{const L=tbList();return L.length?['','หนังที่ออนเฉพาะช่วงเวลา (จำนวนครั้ง = 0)',...L.map(x=>`  ${tbHas(x.pk,x.ad)?'ใส่ (ติ๊กไว้)':'ไม่ใส่'} | ${x.pk} | ${x.ad} | ${x.t} | ${x.n.size} จอ`)]:[]};
+const vTb=()=>{const L=tbList(frzAll());if(!L.length)return'';const on=L.filter(x=>tbHas(x.pk,x.ad)).length,G=[...new Set(L.map(x=>x.pk))];
+ return`<div class="cols frz tbp"><p class="cl">หนังที่ออนเฉพาะช่วงเวลา <span class="frzn">${on?`ลง ${on} จาก ${L.length} เรื่อง`:`ยังไม่ลง (${L.length} เรื่อง)`}</span></p><small>Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน ปกติระบบไม่ลงในใบเช็ค เรื่องไหนต้องการลง ติ๊กไว้ (ติ๊กแยกแต่ละสื่อ) ระบบจำไว้ใช้วันต่อไป</small>${G.map(pk=>`<div class="tbg">${b5lb(pk)}${L.filter(x=>x.pk===pk).map(x=>`<label class="cb frzi"><input type="checkbox" data-tb="${esc(x.k)}"${tbHas(x.pk,x.ad)?' checked':''}><span>${esc(x.ad)}<small>${esc(x.t)} • ${x.n.size} จอ</small></span></label>`).join('')}</div>`).join('')}</div>`};
+/* ผลการเติม: ติ๊กในกล่อง “ไม่ลง: หนังที่ออนเฉพาะช่วงเวลา” ได้เลย ไม่ต้องไปหน้าเติม • ติ๊กเปลี่ยนหลังเติม → ปุ่ม “เติมใหม่ตอนนี้” (เติมใบเดิมชุดเดิมอีกครั้ง อยู่หน้าผลการเติม) */
+const tbPick=g=>{const F=[...new Set(String(g.fm||'').split(', ').map(x=>x.trim()).filter(Boolean))],P=[...new Set(g.rows.map(x=>b5pack(x[0],x[1])))],I=[];for(const pk of P)for(const ad of F)I.push({pk,ad,k:pk+'|'+ad});if(!I.length)return'';
+ const was=x=>!!TB0&&(TB0.has(x.k)||TB0.has(x.ad)),chg=I.some(x=>tbHas(x.pk,x.ad)!==was(x));
+ return`<div class="tbr">${I.map(x=>`<label class="cb frzi tbi"><input type="checkbox" data-tb="${esc(x.k)}"${tbHas(x.pk,x.ad)?' checked':''}><span>ลงเรื่องนี้ในสื่อ ${esc(x.pk)}${F.length>1?`<small>${esc(x.ad)}</small>`:''}</span></label>`).join('')}${chg?`<p class="tbq">ติ๊กแล้ว ระบบจำไว้ใช้ตั้งแต่เติมครั้งต่อไป อยากให้ผลครั้งนี้มีเรื่องนี้ด้วย กดเติมใหม่ได้เลย</p><div class="b5bt"><button class="btn secondary b5sm" data-a="refill">เติมใหม่ตอนนี้</button></div>`:''}</div>`};
 const plRepOf=I=>I.length?['','ด่านตรวจ Playlist',...I.map(x=>`  ${x.lv==='stop'?'ต้องตรวจ':'ข้อสังเกต'}${x.ack?' (กดตรวจแล้ว)':''} | ${x.f} | ${x.t}`)]:[],plRep=()=>plRepOf(PLI);
 /* ตอนเติม: หมายเหตุที่พูดถึงจอที่กำลังเติม (ไม่ออน / ยกเว้น / เฉพาะ …) แต่ระบบอ่านกติกาไม่ออก → ขึ้นใน “ควรตรวจ” ไม่เปลี่ยนผลการเติม */
 const RULEW=/ยกเว้น|ไม่ออน|ไม่ขึ้น|ไม่รับ|ฉพาะ|ห้าม|งด/,NORMN=t=>String(t||'').replace(/([ัิ-ฺ็-๎])\1+/g,'$1');
@@ -5250,7 +5257,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.2 (8 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.3 (8 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
@@ -5788,13 +5795,13 @@ function vRes0(){if(!last)return vFl();
   [/^กันตกหล่น — เพิ่มให้แล้ว/,'ลงให้แล้ว: หนังที่ยังไม่เคยลงในจอนี้','มีใน Playlist แต่ยังไม่เคยลงในใบเช็คของจอนี้ ระบบลงให้แล้วใต้แถบวันที่ที่เติม ถ้าไม่ต้องมี ลบแถวนั้นออก'],
   [/^กันตกหล่น/,'ยังไม่ได้ลง: หนังที่ยังไม่เคยลงในจอนี้','มีใน Playlist แต่ยังไม่เคยลงในใบเช็คของจอนี้ และวันนี้ไม่ได้ขึ้นใหม่ ระบบจึงไม่ลงให้ ถ้าต้องมี ลงเองได้'],
   [/^ไม่ใส่ตามหมายเหตุ/,'ไม่ลง ตามหมายเหตุใน Playlist','หมายเหตุในไฟล์ Playlist เขียนว่าไม่ออน ออนเฉพาะบางจอ หรือยกเว้นจอนี้'],
-  [/^ไม่ใส่ หนังออนเฉพาะช่วงเวลา/,'ไม่ลง: หนังที่ออนเฉพาะช่วงเวลา','Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน (เช่น 06.00–12.00 น.) ระบบจึงไม่ลง ถ้าต้องการลง กด “เลือกหนังที่จะลง” ติ๊กเรื่องนั้น แล้วกดเติมใหม่ ระบบจำไว้ใช้วันต่อไป','tb'],
+  [/^ไม่ใส่ หนังออนเฉพาะช่วงเวลา/,'ไม่ลง: หนังที่ออนเฉพาะช่วงเวลา','Playlist ใส่จำนวนครั้ง 0 แต่หมายเหตุบอกเวลาที่ออน (เช่น 06.00–12.00 น.) ระบบจึงไม่ลง ถ้าต้องการลง ติ๊กด้านล่าง ระบบจำไว้ใช้วันต่อไป (ติ๊กแยกแต่ละสื่อ)','tb'],
   [/^ไม่ใส่เพราะจำนวนครั้ง = 0/,'ไม่ลง เพราะ Playlist ให้ออน 0 ครั้ง','ช่องจำนวนครั้งในไฟล์ Playlist ของจอนี้เป็น 0 จึงไม่ลงในใบเช็ค ถ้าหนังออนจริง ลงเองได้'],
   [/^ไม่ใส่เพราะจำนวนครั้งว่าง/,'ไม่ลง เพราะช่องจำนวนครั้งว่าง','ช่องจำนวนครั้งในไฟล์ Playlist ว่าง แปลว่าจอนี้ไม่ได้ออนหนังเรื่องนี้']];
  const nOf=w=>{const k=NL.findIndex(([re])=>re.test(w));if(k>=0)return[k,NL[k][1],NL[k][2],NL[k][3]];const h=w.split(' — ')[0];return[NL.length,h,w.slice(h.length).replace(/^\s*—\s*/,'')]};
  const NGs=NG.map(g=>({g,n:nOf(g.why)})).sort((a,b)=>a.n[0]-b.n[0]);
  const nHTML=NGs.slice(0,40).map(({g,n})=>{const[f,tag]=fmS(g.fm);return`<div class="b5gp b5ng"><p class="b5nq">${esc(n[1])}</p>${g.fm?`<div class="b5nf">${esc(f)}</div>`:''}${multi?`<small class="b5fn">${esc(last.res[g.i].name)}</small>`:''}
-  <p class="b5why">${esc(n[2])}${tag?`<span class="b5nd">${esc(tag)}</span>`:''}</p>${n[3]==='tb'?'<div class="b5bt"><button class="btn secondary b5sm" data-a="tbpick">เลือกหนังที่จะลง</button></div>':''}${lns(g.rows).map(([k,S])=>`<div class="b5lr">${b5lb(k)}<span class="b5sts">${[...S].slice(0,24).map(c=>`<span><i style="--c:${b5c(k)}" aria-hidden="true"></i>${esc(c)}</span>`).join('')}${S.size>24?`<span>และอีก ${S.size-24} จอ</span>`:''}</span></div>`).join('')}</div>`}).join('');
+  <p class="b5why">${esc(n[2])}${tag?`<span class="b5nd">${esc(tag)}</span>`:''}</p>${n[3]==='tb'?tbPick(g):''}${lns(g.rows).map(([k,S])=>`<div class="b5lr">${b5lb(k)}<span class="b5sts">${[...S].slice(0,24).map(c=>`<span><i style="--c:${b5c(k)}" aria-hidden="true"></i>${esc(c)}</span>`).join('')}${S.size>24?`<span>และอีก ${S.size-24} จอ</span>`:''}</span></div>`).join('')}</div>`}).join('');
  const nSec=nn?`<section class="b5pn b5ntc" aria-labelledby="b5nh"><h2 id="b5nh">แจ้งให้ทราบ ${NG.length} เรื่อง<small>ระบบตั้งใจทำแบบนี้ ไม่ต้องแก้</small></h2>${nHTML}${NGs.length>40?`<p class="hint">และอีก ${NGs.length-40} เรื่อง ดูได้ในรายละเอียดทีละไฟล์ด้านล่าง</p>`:''}</section>`:'';
  const FL=new Map();last.res.forEach(r=>r.rep.filter(isFilled).forEach(x=>{const k=b5pack(x[0],x[1]);FL.set(k,(FL.get(k)||0)+1)}));
  const fSec=tot?`<section class="b5pn" aria-labelledby="b5fh"><h2 id="b5fh">เติมแล้ว ${tot.toLocaleString()} จอ<small>${last.W?`หนังใหม่ลงใต้แถบวันที่ ${new Date(last.W).getUTCDate()}`:''}</small></h2><ul class="b5fl">${[...FL].sort((a,b)=>b5ord(a[0])-b5ord(b[0])).map(([k,n])=>`<li style="--c:${b5c(k)}"><b>${esc(k)}</b><span>${n.toLocaleString()} จอ</span></li>`).join('')}</ul></section>`:'';
@@ -7504,7 +7511,7 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
   if(want&&(want==='last'?last:C.length)&&!(TCS===want&&TCK===tcKey(want))&&(!k||tcOk())){tcSet(want);await tcRead()}
   if(sdb())await sdbRun()},
  fillsec:()=>{if(BUSY||FILLING)return;if(tab!=='tools'){tab='home'}else tab=FTAB==='res'&&!last?'fl':FTAB||'home';cs=null;window.scrollTo(0,0)},
- tbpick:()=>{if(BUSY||FILLING)return;tab='fl';cs=null;B5PV=false;B5SET=true;setTimeout(()=>{const e=$('.tbp');if(e){e.scrollIntoView({block:'center'});const i=e.querySelector('input');if(i)i.focus({preventScroll:true})}},60)}, /* 5.7.2 */
+ refill:async()=>{if(BUSY||FILLING||!C.length)return;FQ=true;try{await ACT.fill()}finally{FQ=false}}, /* 5.7.3: เติมใหม่จากหน้าผลการเติม (ไม่ถามเรื่องผลครั้งก่อนที่ยังไม่บันทึก — ผลใหม่แทนที่) */
  b5set:()=>{B5SET=!B5SET;if(B5SET)setTimeout(()=>{const e=$('.b5dwp .ib');if(e)e.focus({preventScroll:true})},40)},b5dt:()=>{B5DT=!B5DT},b5col:()=>{B5COL=!B5COL}, /* 5.5.98 */
  b5fold:async()=>{await ACT.tools();if(B5TK.includes(TOOLV))TOOLV='pic'},b5tool:async()=>{await ACT.tools();if(!B5TK.includes(TOOLV))ACT.toolv('blank')},
  b5pv:()=>{B5PV=!B5PV;if(B5PV)setTimeout(()=>{const e=$('#q');if(e)e.focus({preventScroll:true})},40)},
@@ -7573,7 +7580,7 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  /* เติมใบเช็ค: เหมือนเวอร์ชัน 1.0 แต่ล็อกหน้าจอระหว่างเติม และไฟล์ที่เปิดไม่ได้ไม่ทำให้ไฟล์อื่นล้ม */
  fill:async()=>{if(FILLING||BUSY)return;if(!DB.length){note='ยังไม่ได้ใส่ Playlist ของวันนี้ — ใส่ไฟล์ที่ขั้นที่ 1 ก่อน';return}const MD=plDays();if(BASEERR&&!MD){note='แก้วันที่ทำงานให้ถูกต้องก่อน';return}
   const o={...OP,W:workDate()};if(!MD&&o.hand&&!o.W){note='ไม่พบวันที่ Playlist — ใส่วันที่ทำงานเอง เช่น 2-Oct-26';return}
-  const list=[...C];if(!list.length)return;{const ps=PLI.filter(x=>x.lv==='stop'&&!x.ack);if(ps.length&&!confirm(`ด่านตรวจ Playlist พบ ${ps.length} เรื่องที่ระบบอาจอ่านผิด:\n\n${ps.slice(0,6).map(x=>'• '+x.f+': '+x.t).join('\n')}${ps.length>6?'\n…':''}\n\nเติมต่อเลยไหม? (กด Cancel เพื่อกลับไปตรวจ)`))return}if(last&&!last.saved&&!confirm('ผลการเติมครั้งก่อนยังไม่ได้บันทึกหรือดาวน์โหลด ถ้าเติมใหม่ ผลเดิมจะหายไป ต้องการเติมใหม่เลยไหม?'))return;FILLING=true;
+  const list=[...C];if(!list.length)return;{const ps=PLI.filter(x=>x.lv==='stop'&&!x.ack);if(ps.length&&!confirm(`ด่านตรวจ Playlist พบ ${ps.length} เรื่องที่ระบบอาจอ่านผิด:\n\n${ps.slice(0,6).map(x=>'• '+x.f+': '+x.t).join('\n')}${ps.length>6?'\n…':''}\n\nเติมต่อเลยไหม? (กด Cancel เพื่อกลับไปตรวจ)`))return}if(last&&!last.saved&&!FQ&&!confirm('ผลการเติมครั้งก่อนยังไม่ได้บันทึกหรือดาวน์โหลด ถ้าเติมใหม่ ผลเดิมจะหายไป ต้องการเติมใหม่เลยไหม?'))return;FILLING=true;TB0=new Set(TBIN);
   try{AMV0=null;SHX0=null;OHX=[];for(let i=0;i<list.length;i++){const f=list[i];let z=null;try{z=await oldHdrFix(f.buf)}catch(_){z=null}if(z&&z.fixed.length){list[i]={...f,buf:z.buf,nd:null,oh:z.fixed};OHX.push([f.name,z.fixed])}} /* 5.5.28: ใบแบบเก่า */
    {const AM=await autoMv(list);if(AM.names.length)list.splice(0,list.length,...AM.list);AMV0=AM} /* 5.5.21 */
    SHX0=await shutRun(list); /* 5.5.71 */
@@ -7597,7 +7604,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.classList&&t.classList.contains('pc-in')){const v=t.value.slice(1).toUpperCase();if(/^[0-9A-F]{6}$/.test(v)&&CLR.P){CLR.P[t.dataset.k]=v;CLR.k=Object.keys(CLRS).find(k=>palEq(CLRS[k],CLR.P))||'custom'}view();return} /* 5.5.84 */
  if(t.id==='o_base'){const raw=t.value.trim();if(!raw){OP.base='';BASEERR=''}else{const d=parseUserDate(raw);if(d){OP.base=end(d);BASEERR=''}else{BASEERR=raw;OP.base=''}}softView();return}
  if(t.dataset.frz!=null){const k=t.dataset.frz;if(t.checked)FRZOUT.delete(k);else FRZOUT.add(k);frzSave();softView();return}
- if(t.dataset.tb!=null){const k=t.dataset.tb;if(t.checked)TBIN.add(k);else TBIN.delete(k);tbSave();softView();return} /* 5.7.2 */
+ if(t.dataset.tb!=null){const k=t.dataset.tb,i=k.indexOf('|');if(i>0)tbSet(k.slice(0,i),k.slice(i+1),t.checked);softView();return} /* 5.7.2 • 5.7.3: แยกสื่อ */
  if(t.id&&t.id.startsWith('o_')){OP.media=$('#o_media').value;OP.sort=$('#o_sort').value;OP.newOnly=$('#o_new').checked;OP.dedupe=$('#o_dd').checked;OP.off=$('#o_off').checked;OP.hand=$('#o_hand').checked;OP.r2=$('#o_r2').value;OP.arr=$('#o_arr').checked;OP.arrMk=$('#o_arrmk').checked;OP.arrSort=$('#o_arrsort').checked;{const e=$('#o_nost');if(e&&!!OP.nostAdd!==e.checked){OP.nostAdd=e.checked;store.set('ps_nost',OP.nostAdd?'1':'0')}}{const e=$('#o_amv');if(e&&!!OP.amv!==e.checked){OP.amv=e.checked;store.set('ps_amv',OP.amv?'1':'0')}}softView();return}
  if(t.id==='colpick'&&t.dataset.k==='p'){OP.padc='FF'+t.value.slice(1).toUpperCase();store.set('ps_padc',OP.padc);padAdd(OP.padc);view();return}
  if(t.dataset.fpad!=null){const m=fcol(t.dataset.fpad);m.p=t.value;store.set(fkey(t.dataset.fpad),JSON.stringify(m));softView();return}
