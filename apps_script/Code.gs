@@ -81,7 +81,7 @@ const CONFIG = {
     { name: 'NTW Full Only', pattern: 'NTW[\\s_]*Full', group: 'NTW' },
     { name: 'NTW Spare', pattern: 'NTW[\\s_]*Spare', group: 'NTW' },
     { name: 'Central Network', pattern: 'Central[\\s_]*Network', group: 'ห้าง / อาคาร' },
-    { name: 'Parc Paragon', pattern: 'Parc[\\s_]*Paragon', group: 'ห้าง / อาคาร' },
+    { name: 'Parc Paragon', pattern: 'Parc[\\s_]*Paragon', group: 'ห้าง / อาคาร', daily: false }, // ธ.ค. 2569: ไม่ได้ส่งทุกวัน (เช่น 8 ธ.ค. ไม่มี) — ไม่นับว่าขาด
     { name: 'Paragon Max', pattern: 'Paragon[\\s_]*Max', group: 'ห้าง / อาคาร', daily: false },
     { name: 'Siam Paragon in mall', pattern: 'Siam[\\s_]*Paragon[\\s_]*in[\\s_]*mall', group: 'ห้าง / อาคาร', daily: false },
     { name: 'Siam Paragon Facade', pattern: 'Siam[\\s_]*Paragon[\\s_]*Facade', group: 'ห้าง / อาคาร', daily: false },
@@ -826,28 +826,28 @@ function page_(send) {
 :root{color-scheme:light;
  --paper:#EEF2F8;--surface:#FFFFFF;--rail:#E4EAF3;--slotIn:#F6F8FC;--ink:#0B1E46;--ink2:#36435F;--muted:#5B6782;--line:#D6DEEA;--line2:#E6EBF3;--box:#8C97A9;--dis:#B8C1CF;
  --blue:#1F5FE0;--blueInk:#FFFFFF;--blueSoft:#E7EEFD;--blueLine:#9DB8F2;--ok:#0E7A54;--okSoft:#E2F3EB;--wait:#8F5200;--waitSoft:#FFF4DC;--waitLine:#E3B65B;--err:#B3261E;
- --now:#EE7D22;--board:#0B1E46;--board2:#16306A;--bInk:#FFFFFF;--bMuted:#A9B6D3;--bLine:rgba(255,255,255,.16);--sheet:#1E8E5A;--pin:#34D399;
+ --now:#EE7D22;--sky:#DCE7F8;--okDot:#1FA971;--okLine:#9FD8BF;--warn:#E8890C;--chip:#F1F5FC;--board:#0B1E46;--board2:#16306A;--bInk:#FFFFFF;--bMuted:#A9B6D3;--bLine:rgba(255,255,255,.16);--sheet:#1E8E5A;--pin:#34D399;
  --sh:0 1px 2px rgba(11,30,70,.05),0 10px 30px -14px rgba(11,30,70,.22);--slotSh:0 1px 0 rgba(11,30,70,.06),0 2px 6px -2px rgba(11,30,70,.12);
  --hd:"Prompt","IBM Plex Sans Thai","Leelawadee UI",Tahoma,sans-serif;--ui:"IBM Plex Sans Thai","Leelawadee UI",Tahoma,sans-serif}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;
  --paper:#0A1224;--surface:#111C33;--rail:#0D1730;--slotIn:#0F1A31;--ink:#E7ECF7;--ink2:#C2CBDD;--muted:#97A3BC;--line:#26344F;--line2:#1C2944;--box:#6B7A94;--dis:#4A5873;
  --blue:#7CA4FF;--blueInk:#06122E;--blueSoft:#172A4F;--blueLine:#34528A;--ok:#4CD69A;--okSoft:#10302A;--wait:#F2C46B;--waitSoft:#2C2310;--waitLine:#7D6220;--err:#F28B82;
- --board:#0E1B3B;--board2:#1A3270;--sheet:#3BBF80;--sh:none;--slotSh:none}}
+ --board:#0E1B3B;--board2:#1A3270;--sky:#0E1A35;--okDot:#3CCB8B;--okLine:#245E47;--warn:#E9A23B;--chip:#16233F;--sheet:#3BBF80;--sh:none;--slotSh:none}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--ui)}
+body{margin:0;background:var(--paper);background:linear-gradient(180deg,var(--sky) 0,var(--paper) 560px) no-repeat,var(--paper);color:var(--ink);font:15px/1.6 var(--ui)}
 button,input{font:inherit;color:inherit}
 a{color:inherit}
 svg{flex:none}
 .in{max-width:1180px;margin:0 auto;padding:0 28px}
-.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top{background:transparent}
 .top .in{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;min-height:72px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .brand svg{display:block}
-.brand b{display:block;font:700 19px/1.2 var(--hd);letter-spacing:.04em}
+.brand b{display:block;font:700 22px/1.2 var(--hd);letter-spacing:.03em}
 .brand small{display:block;font-size:12px;color:var(--muted)}
 .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.date{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.date{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:var(--slotSh)}
 .nav{width:38px;height:38px;border:0;border-radius:999px;background:transparent;display:grid;place-items:center;color:var(--ink2);cursor:pointer}
 .nav:hover:not(:disabled){background:var(--paper)}
 .nav:disabled{color:var(--dis);cursor:default}
@@ -863,51 +863,64 @@ svg{flex:none}
 .btn:disabled{opacity:.5;cursor:default}
 .btn:focus-visible,.nav:focus-visible,.lk:focus-visible,.go:focus-visible,.tchip:focus-visible,.ico:focus-visible,button.day:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .lk{border:0;background:none;padding:4px 2px;color:var(--ink);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-main{padding:28px 0 128px;transition:opacity .15s}
+main{padding:8px 0 128px;transition:opacity .15s}
 main.dim{opacity:.55}
 main .in{display:flex;flex-direction:column;gap:22px}
 .banner{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:14px;background:var(--waitSoft);border:1.5px dashed var(--waitLine);color:var(--ink2);font-size:14px}
 .banner.info{background:var(--blueSoft);border:1px solid var(--blueLine)}
-/* ---- กระดานสรุป ---- */
-.board{position:relative;background:var(--board);color:var(--bInk);border-radius:22px;padding:26px 30px 22px;overflow:hidden}
-.board::after{content:"";position:absolute;inset:0;background:radial-gradient(800px 260px at 85% -40%,var(--board2),transparent 70%);pointer-events:none}
-.board>*{position:relative;z-index:1}
-.bhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 18px;flex-wrap:wrap}
-.kicker{font-size:13px;color:var(--bMuted)}
-.count{display:flex;align-items:baseline;gap:6px 16px;margin-top:2px;flex-wrap:wrap}
-.count .n{font:700 64px/1 var(--hd);letter-spacing:-.01em;white-space:nowrap}
-.count .n span{color:var(--bMuted);font-weight:600}
-.count .t{font:600 20px/1.35 var(--hd);min-width:0}
-.count .t small{display:block;font:400 14px/1.55 var(--ui);color:var(--bMuted);margin-top:4px;max-width:72ch}
-.count .t small b{color:#FFD08A;font-weight:600}
-.auto{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--bMuted);padding:7px 12px;border:1px solid var(--bLine);border-radius:99px;white-space:nowrap}
-.auto i{width:8px;height:8px;border-radius:9px;background:var(--pin);box-shadow:0 0 0 4px rgba(52,211,153,.18)}
-.auto.off i{background:#8C97A9;box-shadow:none}
-.tl{margin-top:18px}
-.track{position:relative;height:80px}
-.hours{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font:500 12px/1 var(--hd);color:var(--bMuted)}
+/* ---- สรุปของวัน ---- */
+.sum{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:24px 28px}
+.sumL{display:flex;flex-direction:column;justify-content:center;gap:14px;padding-right:28px;border-right:1px solid var(--line2);min-width:0}
+.big{font:700 76px/1 var(--hd);letter-spacing:-.02em;white-space:nowrap}
+.state{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--okSoft)}
+.state .si{width:40px;height:40px;border-radius:40px;background:var(--okDot);color:#fff;display:grid;place-items:center;flex:none}
+.state b{display:block;font:600 16px/1.35 var(--hd);color:var(--ok)}
+.state small{display:block;font-size:13px;line-height:1.45;color:var(--ink2);margin-top:2px}
+.state.miss{background:var(--waitSoft)}
+.state.miss .si{background:var(--now)}
+.state.miss b{color:var(--wait)}
+.state.none{background:var(--slotIn)}
+.state.none .si{background:var(--box)}
+.state.none b{color:var(--ink2)}
+.sumR{display:flex;flex-direction:column;gap:4px;padding-left:28px;min-width:0}
+.kick{display:flex;align-items:center;gap:9px;font:600 16px/1.4 var(--hd)}
+.kick i{width:9px;height:9px;border-radius:9px;background:var(--okDot);box-shadow:0 0 0 4px var(--okSoft);flex:none}
+.kick.off i{background:var(--box);box-shadow:none}
+.kick.plain i{display:none}
+.sline{font-size:14px;line-height:1.55;color:var(--ink2)}
+.tl{margin-top:12px}
+.track{position:relative;height:84px}
+.hours{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;font:500 12px/1 var(--hd);color:var(--muted)}
 .hours span{width:0;display:flex;justify-content:center}
-.rail{position:absolute;left:0;right:0;bottom:24px;height:2px;background:var(--bLine)}
-.rail .past{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.55)}
-.rail .fut{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 6px,transparent 6px 12px)}
-.tick{position:absolute;bottom:20px;width:2px;height:10px;margin-left:-1px;background:rgba(255,255,255,.22);border-radius:2px}
-.drop{--lv:0;position:absolute;bottom:20px;width:0;z-index:2}
-.drop .pin{position:absolute;left:-5px;bottom:0;width:10px;height:10px;border-radius:10px;background:var(--pin);border:2px solid var(--board)}
-.drop.pre .pin{background:#9DB8F2}
-.drop .stem{position:absolute;left:-.5px;bottom:8px;width:1px;height:calc(10px + var(--lv)*32px);background:rgba(255,255,255,.45)}
-.drop .chip{position:absolute;left:0;transform:translateX(-50%);bottom:calc(18px + var(--lv)*32px);display:flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;border-radius:8px;background:#fff;color:#0B1E46;font:600 12px/1.3 var(--ui);white-space:nowrap;box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
-.drop.edge .chip{transform:none;left:-6px}
-.drop.edgeR .chip{transform:none;left:auto;right:-6px}
-.drop .chip em{font:600 11px/1 var(--hd);font-style:normal;color:#5C6B8F}
-.nowm{position:absolute;bottom:14px;top:0;width:2px;background:var(--now);transform:translateX(-1px);z-index:1}
-.nowm b{position:absolute;top:0;left:8px;font:600 12px/1 var(--hd);color:var(--now);white-space:nowrap}
-.nowm.flip b{left:auto;right:8px}
+.rail{position:absolute;left:0;right:0;top:27px;height:2px;border-radius:2px;background:var(--line)}
+.rail .past{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--okDot)}
+.hd{position:absolute;top:23px;width:10px;height:10px;margin-left:-5px;border-radius:10px;background:var(--surface);border:2px solid var(--line)}
+.hd.on{background:var(--okDot);border-color:var(--okDot)}
+.drop{--lv:0;position:absolute;top:28px;width:0;z-index:2}
+.drop .pin{position:absolute;left:-4px;top:7px;width:8px;height:8px;border-radius:8px;background:var(--blue)}
+.drop.pre .pin{background:var(--blueLine)}
+.drop .stem{position:absolute;left:-.5px;top:14px;height:calc(4px + var(--lv)*30px);border-left:1px dashed var(--blueLine)}
+.drop .chip{position:absolute;left:0;transform:translateX(-50%);top:calc(18px + var(--lv)*30px);display:flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:8px;background:var(--chip);border:1px solid var(--line);color:var(--ink);font:600 12px/1.3 var(--ui);white-space:nowrap}
+.drop.edge .chip{transform:none;left:-8px}
+.drop.edgeR .chip{transform:none;left:auto;right:-8px}
+.drop .chip em{font:600 11px/1 var(--hd);font-style:normal;color:var(--muted)}
+.nowm{position:absolute;top:22px;width:0;z-index:3}
+.nowm i{position:absolute;left:-6px;top:0;width:12px;height:12px;border-radius:12px;background:var(--now);box-shadow:0 0 0 4px rgba(238,125,34,.2)}
+.nowm b{position:absolute;left:0;transform:translateX(-50%);top:24px;padding:3px 10px;border-radius:99px;background:var(--now);color:#fff;font:600 12px/1.3 var(--hd);white-space:nowrap}
+.nowm.edge b{transform:none;left:-10px}
+.nowm.edgeR b{transform:none;left:auto;right:-10px}
 /* ---- ฉบับแก้ไข ---- */
-.revnote{display:flex;align-items:center;gap:12px 14px;flex-wrap:wrap;background:var(--blueSoft);border:1px solid var(--blue);border-radius:16px;padding:14px 18px}
-.revnote .ri{width:36px;height:36px;border-radius:10px;background:var(--blue);color:var(--blueInk);display:grid;place-items:center;flex:none}
-.revnote .rt{flex:1;min-width:240px;font-size:14px;line-height:1.55;color:var(--ink2)}
-.revnote .rt b{font:600 16px/1.4 var(--hd);display:block;color:var(--ink)}
-.revnote .btn{min-height:40px}
+.revnote{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;background:var(--waitSoft);border:1px solid var(--waitLine);border-radius:16px;padding:14px 18px}
+.revnote .ri{width:38px;height:38px;border-radius:38px;background:var(--warn);color:#fff;display:grid;place-items:center;flex:none}
+.revnote .rt{flex:1;min-width:240px;font-size:13px;line-height:1.55;color:var(--ink2)}
+.revnote .rt b{display:block;font:600 15px/1.45 var(--hd);color:var(--ink)}
+.revnote .rt strong{color:var(--wait)}
+.revnote .btn{min-height:40px;border-color:var(--waitLine)}
+/* ---- การ์ด ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:18px 20px 20px}
+.ch{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 0 14px;font:600 17px/1.35 var(--hd)}
+.ch svg{align-self:center;color:var(--blue)}
+.ch small{font:400 13px/1.45 var(--ui);color:var(--muted)}
 /* ---- กำลังจะมา / ตามงาน ---- */
 .strip{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px 18px;align-items:start}
 .strip h3{margin:2px 0 0;font:600 16px/1.3 var(--hd)}
@@ -925,62 +938,69 @@ label.day:not(:has(input:checked)){opacity:.6}
 .day .ds{font-size:12px;line-height:1.45;color:var(--muted)}
 .day .ds.rv{color:var(--blue);font-weight:600}
 .day .go{align-self:flex-start;padding:0;border:0;background:none;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--ink2);cursor:pointer}
-.ring{--p:0;width:42px;height:42px;border-radius:42px;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.ring{--p:0;--rc:var(--okDot);width:42px;height:42px;border-radius:42px;background:conic-gradient(var(--rc) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
 .ring span{width:32px;height:32px;border-radius:32px;background:var(--slotIn);display:grid;place-items:center;font:700 11px/1 var(--hd);color:var(--ink2)}
-.catch{background:var(--blueSoft);border-color:var(--blueLine)}
-.catch .day{background:var(--surface)}
-.catch .ring span{background:var(--surface)}
-.catch .act{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;grid-column:2}
-.catch .act .note{font-size:13px;color:var(--ink2)}
 .box{position:absolute;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--box);background:var(--surface);display:grid;place-items:center}
 .box svg{opacity:0}
 input:checked~.box{background:var(--ink);border-color:var(--ink)}
 input:checked~.box svg{opacity:1}
 input:focus-visible~.box{outline:3px solid var(--blue);outline-offset:2px}
 .day .box{right:12px;top:50%;margin-top:-10px}
-/* ---- ช่องรับ Playlist ---- */
-.rack{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:6px 22px}
-.row{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px 18px;padding:18px 0}
-.row+.row{border-top:1px solid var(--line2)}
-.row h2{margin:0;padding-top:8px;font:600 16px/1.3 var(--hd)}
-.row h2 small{display:block;font:400 12px/1.5 var(--ui);color:var(--muted)}
-.row h2 .gcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.gc{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font:600 12px/1.6 var(--hd);background:var(--okSoft);color:var(--ok);white-space:nowrap}
-.gc.part{background:var(--waitSoft);color:var(--wait)}
-.gc.nd{background:var(--line2);color:var(--muted)}
-.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:10px;border-radius:16px;background:var(--rail)}
-.slot{position:relative;display:flex;flex-direction:column;gap:6px;min-height:118px;padding:12px;border-radius:12px;min-width:0}
-.slot.w2{grid-column:span 2}
-.slot .nm{font:600 16px/1.25 var(--hd);padding-right:26px;overflow-wrap:anywhere}
-.slot input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-label.slot{background:var(--surface);box-shadow:var(--slotSh);cursor:pointer;border:1px solid transparent}
-label.slot:hover{border-color:var(--line)}
-label.slot:not(:has(input:checked)){background:var(--slotIn)}
-label.slot:not(:has(input:checked)) .sheet{opacity:.45}
-.slot .sheet{position:absolute;right:12px;top:12px;display:block}
-.slot .box{right:12px;bottom:12px}
-.srow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.stamp{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border:1.5px solid currentColor;border-radius:99px;font:600 12px/1.5 var(--hd);color:var(--ok);white-space:nowrap}
-.stamp.info{color:var(--blue)}
-.stamp.grey{color:var(--muted)}
-.slot .mm{font-size:12px;line-height:1.45;color:var(--ink2);padding-right:26px}
-.slot .fn{padding-right:26px;font-size:12px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:auto}
-.slot .hint{font-size:12px;line-height:1.45}
-.slot.wait{background:var(--slotIn);border:1.5px dashed var(--waitLine)}
-.slot.wait .stamp,.slot.wait .hint{color:var(--wait)}
-.slot.nd{background:var(--slotIn);border:1px solid var(--line2)}
-.slot.nd .nm{color:var(--ink2)}
-.slot.nd .fn{padding-right:0}
-.slot.line{background:var(--blueSoft);border:1.5px dashed var(--blueLine)}
-.slot.line .stamp{color:var(--blue)}
-.slot.line .hint{color:var(--ink2)}
-label.slot.rev{border:2px solid var(--blue)}
-.tagnd,.tagrev{font:600 11px/1.7 var(--hd);padding:0 8px;border-radius:99px;white-space:nowrap}
-.tagnd{color:var(--muted);background:var(--line2)}
-.tagrev{color:var(--blueInk);background:var(--blue)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);padding:12px 0 8px;border-top:1px solid var(--line2)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+/* ---- ตามงานวันหยุด ---- */
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.dc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 12px 12px;border:1px solid var(--line2);border-radius:16px;background:var(--slotIn);text-align:center;min-width:0;cursor:pointer}
+.dc:hover{border-color:var(--box)}
+.dc:not(:has(input:checked)){opacity:.55}
+.dc input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.dc .dn{font:600 15px/1.3 var(--hd)}
+.dc .ds{font-size:12px;line-height:1.45;color:var(--muted)}
+.dc .ds.rv{color:var(--wait);font-weight:600}
+.dc.today{background:var(--blueSoft);border-color:var(--blueLine)}
+.dc.today.full{background:var(--okSoft);border-color:var(--okLine)}
+.dc .tday{position:absolute;top:-1px;right:-1px;padding:1px 10px;border-radius:0 16px 0 12px;background:var(--blue);color:var(--blueInk);font:600 12px/1.6 var(--hd)}
+.dc.full .tday{background:var(--okDot);color:#fff}
+.gauge{position:relative;width:76px;height:76px;display:grid;place-items:center;margin:2px 0}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.gauge b{font:700 20px/1 var(--hd)}
+.gauge b small{font-size:13px;font-weight:600;color:var(--muted)}
+.dpick{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:4px 12px 4px 6px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:12px;color:var(--muted)}
+.box.il{position:relative}
+.dc input:checked~.dpick .box{background:var(--ink);border-color:var(--ink)}
+.dc input:checked~.dpick .box svg{opacity:1}
+.dc input:focus-visible~.dpick .box{outline:3px solid var(--blue);outline-offset:2px}
+.dpick .go{padding:0;border:0;background:none;font-size:12px;font-weight:600;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cact{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px}
+.cact .btn{min-height:50px;padding:0 26px;font-size:15px}
+.cact .note{font-size:13px;color:var(--muted);text-align:center}
+/* ---- รายการไฟล์ Playlist ---- */
+.gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gcard{border:1px solid var(--line2);border-radius:16px;background:var(--surface);padding:12px 10px 6px;box-shadow:var(--slotSh);min-width:0}
+.ghead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:0 4px 8px}
+.gp{display:inline-flex;align-items:stretch;border-radius:99px;background:var(--ink);color:var(--surface);font:600 13px/1.7 var(--hd);overflow:hidden;white-space:nowrap}
+.gp b{padding:1px 10px;background:var(--okDot);color:#fff;font-weight:700}
+.gp.part b{background:var(--now)}
+.gp.nd b{background:var(--ink2)}
+.gp span{padding:1px 12px 1px 9px}
+.gsub{font-size:12px;color:var(--muted)}
+.kr{position:relative;display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid var(--line2);min-height:52px}
+.kr:first-child{border-top:0}
+label.kr{cursor:pointer;border-radius:10px}
+label.kr:hover{background:var(--slotIn)}
+.kr input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.kr .box{position:relative;flex:none}
+.kr .nob{width:20px;height:20px;border-radius:6px;border:1.5px dashed var(--line);flex:none}
+.kr .kt{flex:1;min-width:0;display:flex;flex-direction:column}
+.kr .kn{font:600 15px/1.3 var(--hd);overflow-wrap:anywhere}
+.kr .km{font-size:12px;line-height:1.4;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kr .ks{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+label.kr:not(:has(input:checked)) .kn{color:var(--ink2)}
+.kr.rev{background:var(--waitSoft);border-radius:10px}
+.kr.nd .kn{color:var(--ink2);font-weight:500}
+.st{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;font:600 12px/1.6 var(--hd);white-space:nowrap;background:var(--okSoft);color:var(--ok)}
+.st.info{background:var(--blueSoft);color:var(--blue)}
+.st.wait{background:var(--waitSoft);color:var(--wait);box-shadow:inset 0 0 0 1px var(--waitLine)}
+.st.grey{background:var(--line2);color:var(--muted)}
+.st.rev{background:var(--warn);color:#fff}
 /* ---- ไฟล์อื่น ---- */
 .more{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px 18px}
 .more h3{margin:2px 0 0;font:600 16px/1.3 var(--hd)}
@@ -1048,7 +1068,7 @@ label.slot.rev{border:2px solid var(--blue)}
 .pp .dayrow{grid-template-columns:1fr;gap:8px}
 .pp .choice{display:flex;flex-wrap:wrap;gap:10px}
 .pp .choice .btn{flex:1 1 auto}
-@media (max-width:1000px){.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1000px){.gg{grid-template-columns:repeat(2,minmax(0,1fr))}.sum{grid-template-columns:minmax(220px,260px) minmax(0,1fr)}.big{font-size:64px}}
 @media (max-width:640px){
  .in{padding:0 16px}
  .top .in{min-height:0;padding-top:12px;padding-bottom:12px}
@@ -1057,24 +1077,23 @@ label.slot.rev{border:2px solid var(--blue)}
  .tools .btn{flex:1 1 auto}
  main{padding:18px 0 150px}
  main .in{gap:16px}
- .board{padding:20px 18px 16px;border-radius:18px}
- .count .n{font-size:48px}
- .count .t{font-size:17px}
- .auto{display:none}
+ .sum{grid-template-columns:1fr;padding:16px;border-radius:18px}
+ .sumL{flex-direction:row;align-items:center;gap:12px;padding:0 0 14px;border-right:0;border-bottom:1px solid var(--line2)}
+ .big{font-size:46px}
+ .state{flex:1;min-width:0;padding:10px 12px;gap:10px}
+ .state .si{width:30px;height:30px}
+ .state b{font-size:15px}
+ .sumR{padding:14px 0 0}
+ .kick{font-size:15px}
  .hours span:nth-child(even){visibility:hidden}
- .drop .chip,.drop .stem{display:none}
- .track{height:56px}
- .nowm b{left:auto;right:8px}
- .drop .pin{width:12px;height:12px;left:-6px}
+ .drop{display:none}
  .strip,.more{grid-template-columns:1fr;padding:14px}
- .catch .act{grid-column:1}
- .catch .act .btn{width:100%}
- .rack{padding:4px 14px;border-radius:18px}
- .row{grid-template-columns:1fr;gap:8px;padding:16px 0}
- .row h2{padding-top:0}
- .row h2 small{display:inline;margin-left:6px}
- .slots{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:8px}
- .slot.w2{grid-column:auto}
+ .card{padding:14px;border-radius:18px}
+ .days{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .dc{padding:12px 8px 10px}
+ .gauge{width:64px;height:64px}
+ .cact .btn{width:100%}
+ .gg{grid-template-columns:1fr;gap:10px}
  .dock>.in{flex-wrap:wrap;gap:8px 10px;min-height:0}
  .tchips{display:none}
  .tray{flex:1 1 100%}
@@ -1099,10 +1118,12 @@ var P = { check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', clock: '<circle cx="12" c
   cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>', ext: '<path d="M7 17L17 7M9 7h8v8"/>', info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/>', folder: '<path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2h6a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5z"/>',
   down: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>', tray: '<path d="M3 13h5l2 3h4l2-3h5v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 3v9M8.5 8.5 12 12l3.5-3.5"/>',
-  rev: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>' };
+  rev: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>', bang: '<path d="M12 6.5v7M12 17.5h.01"/>',
+  doc: '<path d="M7.5 3.5h6.5l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>' };
 var LOGO = '<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#0B1E46"/><path d="M15 8h11l5 5v10H15z" fill="#fff"/><path d="M26 8v5h5" fill="#C9D6F5"/><path d="M18 15h8M18 18.5h6" stroke="#1E8E5A" stroke-width="2" stroke-linecap="round"/><path d="M9 25h7l2.5 4h7l2.5-4h7v8a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="#EE7D22"/><path d="M22 20v6.5M19 24l3 3 3-3" stroke="#0B1E46" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
 var SHEET = '<svg class="sheet" aria-hidden="true" width="22" height="26" viewBox="0 0 22 26"><path d="M2 3a2 2 0 0 1 2-2h10l6 6v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="var(--sheet)"/><path d="M14 1v6h6" fill="#fff" opacity=".55"/><path d="M6 12h10M6 15.5h10M6 19h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
 var BOX = '<span class="box" aria-hidden="true">' + sv(P.check, 13, 'var(--surface)', 3.2) + '</span>';
+var BOXI = '<span class="box il" aria-hidden="true">' + sv(P.check, 13, 'var(--surface)', 3.2) + '</span>';
 function $(s) { return document.querySelector(s); }
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function dt(d) { return new Date(d + 'T12:00:00Z'); }
@@ -1184,7 +1205,7 @@ function sendStudio(days) {
 }
 /* ---------- ส่วนต่าง ๆ ของหน้า ---------- */
 function brand(sub) { return '<div class="brand">' + LOGO + '<div><b>PLAYLIST INBOX</b><small>' + esc(sub) + '</small></div></div>'; }
-function ring(h, t) { var p = t ? Math.round(Math.min(h, t) / t * 100) : 0; return '<span class="ring" style="--p:' + p + '" aria-hidden="true"><span>' + h + '/' + t + '</span></span>'; }
+function ring(h, t) { var p = t ? Math.round(Math.min(h, t) / t * 100) : 0; return '<span class="ring" style="--p:' + p + (p < 100 ? ';--rc:var(--blue)' : '') + '" aria-hidden="true"><span>' + h + '/' + t + '</span></span>'; }
 function dayCard(a, opt) {
   var ds = a.n + ' ไฟล์ · ' + (a.miss.length ? 'ขาด ' + (a.miss.length > 2 ? a.miss.length + ' แบบ' : a.miss.join(', ')) : 'ครบ');
   var rd = a.redo && a.redo.length ? a.redo : null;
@@ -1201,17 +1222,33 @@ function catchLabel() {
   if (BUSY === 'zipall') return 'กำลังเตรียมไฟล์ ' + PROG + '/' + ZTOT + '…';
   return L.length ? 'ดาวน์โหลด ' + L.length + ' วัน · ' + n + ' ไฟล์ (.zip)' : 'ยังไม่ได้เลือกวัน';
 }
+/* วงกลมจำนวนแบบที่มา (การ์ดตามงานวันหยุด) — ครบ = เขียว */
+function gauge(h, t) {
+  var p = t ? Math.min(h, t) / t : 0, c = 2 * Math.PI * 32, full = t && h >= t;
+  return '<span class="gauge" aria-hidden="true"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="var(--line)" stroke-width="6"/>' +
+    (p ? '<circle cx="38" cy="38" r="32" fill="none" stroke="' + (full ? 'var(--okDot)' : 'var(--blue)') + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '"/>' : '') +
+    '</svg><b>' + h + '<small>/' + t + '</small></b></span>';
+}
+function dayBig(a) {
+  var isT = a.day === D.today, full = a.total && a.have >= a.total;
+  var ds = a.n + ' ไฟล์ · ' + (a.miss.length ? 'ขาด ' + (a.miss.length > 2 ? a.miss.length + ' แบบ' : a.miss.join(', ')) : 'ครบ');
+  var rd = a.redo && a.redo.length ? a.redo : null;
+  var rv = a.rev && a.rev.length ? '<span class="ds rv">' + (rd ? 'ดึงไปแล้ว แต่มีฉบับแก้ไข: ' + esc(rd.join(', ')) : 'มีฉบับแก้ไข: ' + esc(a.rev.join(', '))) + '</span>' : '';
+  return '<label class="dc' + (isT ? ' today' : '') + (full ? ' full' : '') + '"><input type="checkbox" data-cd="' + a.day + '"' + (CSEL[a.day] ? ' checked' : '') + ' aria-label="' + esc(dayName(a.day)) + ' รวมในไฟล์ .zip">' +
+    (isT ? '<span class="tday">วันนี้</span>' : '') + '<span class="dn">' + esc(dayName(a.day)) + '</span>' + gauge(a.have, a.total) + '<span class="ds">' + esc(ds) + '</span>' + rv +
+    '<span class="dpick">' + BOXI + (isT ? '<span>ดูด้านล่าง</span>' : '<button class="go" data-go="' + a.day + '">ดูรายการ</button>') + '</span></label>';
+}
 function catchHtml() {
   var C = D.catchup.days, prev = C.filter(function (a) { return a.day !== D.today; }), onlyRedo = prev.length && prev.every(function (a) { return a.redo && a.redo.length; });
   var title = onlyRedo ? 'ดึงใหม่: มีฉบับแก้ไข' : 'ตามงานวันหยุด';
   var sub = onlyRedo ? 'วันที่ดึงไปแล้ว แต่มีฉบับแก้ไขส่งมาทีหลัง' : 'วันที่ยังไม่ได้ดึง รวมเป็น .zip เดียว แยกโฟลเดอร์ตามวัน';
-  return '<section class="strip catch" aria-label="ตามงานวันหยุด"><h3>' + title + '<small>' + sub + '</small></h3>' +
-    '<div class="dayrow">' + C.map(function (a) { return dayCard(a, { pick: 1, go: a.day !== D.today }); }).join('') + '</div>' +
-    '<div class="act"><span class="note">ลากไฟล์ .zip ลงขั้นที่ 1 ทีเดียว ระบบเรียงวันให้เอง · <button class="lk" data-a="cskip" title="ดึง Playlist ของวันก่อนหน้าไปแล้วทางอื่น — ไม่ต้องแสดงกล่องนี้อีก">ดึงไปแล้ว ไม่ต้องแสดง</button></span>' +
-    '<button class="btn pri" id="zipall" data-a="zipall"' + (!catchDays().length || BUSY ? ' disabled' : '') + '>' + sv(P.down, 18, 0, 2.2) + esc(catchLabel()) + '</button></div></section>';
+  return '<section class="card" aria-label="' + title + '"><h2 class="ch">' + sv(P.cal, 20) + '<span>' + title + '</span><small>' + sub + '</small></h2>' +
+    '<div class="days">' + C.map(dayBig).join('') + '</div>' +
+    '<div class="cact"><button class="btn dark" id="zipall" data-a="zipall"' + (!catchDays().length || BUSY ? ' disabled' : '') + '>' + sv(P.down, 18, 0, 2.2) + esc(catchLabel()) + '</button>' +
+    '<span class="note">ลากไฟล์ .zip ลงขั้นที่ 1 ทีเดียว ระบบเรียงวันให้เอง · <button class="lk" data-a="cskip" title="ดึง Playlist ของวันก่อนหน้าไปแล้วทางอื่น — ไม่ต้องแสดงกล่องนี้อีก">ดึงไปแล้ว ไม่ต้องแสดง</button></span></div></section>';
 }
 function aheadHtml() {
-  return '<section class="strip" aria-label="Playlist ล่วงหน้า"><h3>กำลังจะมา<small>ส่งมาก่อนวันฉาย เก็บเข้าโฟลเดอร์ของวันนั้นแล้ว</small></h3><div class="dayrow">' +
+  return '<section class="card" aria-label="Playlist ล่วงหน้า"><h2 class="ch">' + sv(P.clock, 20) + '<span>กำลังจะมา</span><small>ส่งมาก่อนวันฉาย เก็บเข้าโฟลเดอร์ของวันนั้นแล้ว</small></h2><div class="dayrow">' +
     D.ahead.map(function (a) { return dayCard(a, { link: 1 }); }).join('') + '</div></section>';
 }
 function hm2pos(hm) { var p = String(hm).split(':'), s = +D.startHour, e = +D.endHour + 1; return Math.max(0, Math.min(100, ((+p[0] + (+p[1] || 0) / 60) - s) / (e - s) * 100)); }
@@ -1234,83 +1271,88 @@ function boardHtml(g, isToday, future) {
   var main = mainKinds(), nd = ndKinds();
   var have = main.filter(function (k) { return g.by[k.name] || (future && k.latest); }), miss = main.filter(function (k) { return !(g.by[k.name] || (future && k.latest)); });
   var ndh = nd.filter(function (k) { return g.by[k.name]; });
-  var t, sub = [];
+  var cls = '', ic = P.check, t, sm = '', sub = [];
   if (!D.files.length) {
+    cls = ' none'; ic = P.clock;
     t = future ? 'ยังไม่มีไฟล์ล่วงหน้าของวันนั้น' : isToday ? 'ยังไม่มี Playlist ของวันนี้' : 'ไม่มี Playlist ของวันนั้น';
-    sub.push(future ? 'Playlist ที่ส่งมาก่อนวันฉาย ระบบเก็บเข้าโฟลเดอร์ของวันนั้นให้เอง' : isToday ? (D.auto === false ? 'ดึงอัตโนมัติปิดอยู่ กด “ดึงตอนนี้” หรือเปิดด้วย setup ในหน้าโค้ด' : 'ระบบดึงจากอีเมลให้เองทุกชั่วโมง ' + D.startHour + ':00–' + D.endHour + ':59 หรือกด “ดึงตอนนี้”') : 'ระบบไม่ได้เก็บ Playlist ของวันนั้นไว้ในโฟลเดอร์');
+    sub.push(future ? 'Playlist ที่ส่งมาก่อนวันฉาย ระบบเก็บเข้าโฟลเดอร์ของวันนั้นให้เอง' : isToday ? (D.auto === false ? 'ดึงอัตโนมัติปิดอยู่ กด “ดึงตอนนี้” หรือเปิดด้วย setup ในหน้าโค้ด' : 'ระบบดึงจากอีเมลให้เอง หรือกด “ดึงตอนนี้” ด้านล่าง') : 'ระบบไม่ได้เก็บ Playlist ของวันนั้นไว้ในโฟลเดอร์');
   } else if (!miss.length) {
-    t = future ? 'ครบทุกแบบที่ต้องมา (ล่วงหน้า)' : isToday ? 'ครบทุกแบบที่ต้องมาวันนี้' : 'ครบทุกแบบที่ต้องมา';
-    sub.push(future ? 'ส่งมาก่อนวันฉาย เก็บไว้ในโฟลเดอร์ของวันนั้นแล้ว ถึงวันดาวน์โหลดหรือกด “ดึง Playlist วันนี้” ในระบบได้ตามปกติ' : isToday ? 'ดาวน์โหลด หรือกด “ดึง Playlist วันนี้” ในระบบได้เลย' : 'ดาวน์โหลดแล้วลากไฟล์ .zip ลงขั้นที่ 1 ของ PHOTO CHECK STUDIO ได้เลย');
+    t = future ? 'ส่งมาล่วงหน้าครบทุกแบบแล้ว' : 'แบบที่ต้องมาทุกวัน มาครบแล้ว';
+    sub.push(future ? 'เก็บไว้ในโฟลเดอร์ของวันนั้นแล้ว ถึงวันดาวน์โหลดหรือกด “ดึง Playlist วันนี้” ในระบบได้ตามปกติ' : isToday ? 'ดาวน์โหลด หรือกด “ดึง Playlist วันนี้” ในระบบได้เลย' : 'ดาวน์โหลดแล้วลากไฟล์ .zip ลงขั้นที่ 1 ของ PHOTO CHECK STUDIO ได้เลย');
   } else {
-    t = future ? 'แบบส่งมาล่วงหน้าแล้ว' : 'แบบที่ต้องมาทุกวัน มาแล้ว';
-    var names = miss.map(function (k) { return '<b>' + esc(k.name) + '</b>'; });
-    sub.push((future || !isToday ? 'ขาด ' : 'ยังขาด ') + (miss.length > 4 ? miss.length + ' แบบ: ' + names.slice(0, 4).join(', ') + ' และอีก ' + (miss.length - 4) + ' แบบ' : andList(names)) +
-      (isToday && D.auto !== false ? ' · ระบบตรวจอีเมลให้ทุกชั่วโมงจนถึง ' + D.endHour + ':59' : '') +
-      (future ? ' · ส่งมาก่อนวันฉาย ถึงวันระบบดึงที่เหลือให้ตามปกติ' : ''));
+    cls = ' miss'; ic = P.clock;
+    var names = miss.map(function (k) { return k.name; });
+    t = (future || !isToday ? 'ขาด ' : 'ยังขาด ') + miss.length + ' แบบ';
+    sm = miss.length > 4 ? names.slice(0, 4).join(', ') + ' และอีก ' + (miss.length - 4) + ' แบบ' : andList(names);
+    if (isToday && D.auto !== false) sub.push('ระบบตรวจอีเมลให้ทุกชั่วโมงจนถึง ' + D.endHour + ':59 มาแล้วจะขึ้นในรายการด้านล่าง');
+    if (future) sub.push('ส่งมาก่อนวันฉาย ถึงวันระบบดึงที่เหลือให้ตามปกติ');
   }
   if (D.files.length && nd.length) sub.push('แบบที่ไม่ได้ส่งทุกวัน ' + (future ? 'ส่งมาล่วงหน้าแล้ว ' : isToday ? 'วันนี้มาแล้ว ' : 'วันนั้นมา ') + ndh.length + ' จาก ' + nd.length + ' แบบ (ไม่นับว่าขาด)');
-  var h = '<section class="board" aria-label="สรุป Playlist"><div class="bhead"><div><div class="kicker">Playlist ' + (future ? 'ล่วงหน้า ' : '') + esc(thLong(D.day)) + '</div>' +
-    '<div class="count"><span class="n">' + have.length + '<span>/' + main.length + '</span></span><span class="t">' + esc(t) + '<small>' + sub.join('<br>') + '</small></span></div></div>' +
-    (isToday ? '<span class="auto' + (D.auto === false ? ' off' : '') + '"><i></i>' + (D.auto === false ? 'ดึงอัตโนมัติปิดอยู่' : 'ตรวจอีเมลทุกชั่วโมง ' + D.startHour + ':00–' + D.endHour + ':59') + '</span>' : '') + '</div>';
+  var kick = isToday ? '<div class="kick' + (D.auto === false ? ' off' : '') + '"><i></i>' + (D.auto === false ? 'ดึงอัตโนมัติปิดอยู่' : 'ตรวจอีเมลทุกชั่วโมง ' + D.startHour + ':00–' + D.endHour + ':59') + '</div>' :
+    '<div class="kick plain"><i></i>Playlist ' + (future ? 'ล่วงหน้า ' : '') + esc(thLong(D.day)) + '</div>';
+  var h = '<section class="sum" aria-label="สรุป Playlist"><div class="sumL"><div class="big" aria-label="มาแล้ว ' + have.length + ' จาก ' + main.length + ' แบบ">' + have.length + '/' + main.length + '</div>' +
+    '<div class="state' + cls + '"><span class="si">' + sv(ic, 22, 0, 3) + '</span><span><b>' + esc(t).replace('ทุกวัน ', 'ทุกวัน<br>') + '</b>' + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</span></div></div>' +
+    '<div class="sumR">' + kick + sub.map(function (x) { return '<div class="sline">' + x + '</div>'; }).join('');
   if (!future) {
-    var nowp = isToday ? hm2pos(D.now || '0:00') : 100, s = +D.startHour, e = +D.endHour + 1, x;
-    h += '<div class="tl"><div class="track" id="track"><div class="rail"><div class="past" style="width:' + nowp + '%"></div>' + (isToday ? '<div class="fut" style="left:' + nowp + '%"></div>' : '') + '</div>';
-    for (x = s; x <= e; x++) h += '<span class="tick" style="left:' + ((x - s) / (e - s) * 100) + '%"></span>';
-    drops().forEach(function (d) { h += '<span class="drop' + (d.pre ? ' pre edge' : '') + '" style="left:' + d.pos + '%"><span class="stem"></span><span class="chip"><em>' + esc(d.em) + '</em>' + esc(d.label) + (d.n > 1 ? ' ×' + d.n : '') + '</span><span class="pin"></span></span>'; });
-    if (isToday) h += '<span class="nowm" id="nowm" style="left:' + nowp + '%"><b>ตอนนี้ ' + esc(D.now || '') + '</b></span>';
-    h += '<div class="hours">'; for (x = s; x <= e; x++) h += '<span>' + (x < 10 ? '0' : '') + x + '</span>'; h += '</div></div></div>';
+    var nowp = isToday ? hm2pos(D.now || '0:00') : 100, s = +D.startHour, e = +D.endHour + 1, x, px;
+    h += '<div class="tl"><div class="track" id="track"><div class="hours">';
+    for (x = s; x <= e; x++) h += '<span>' + (x < 10 ? '0' : '') + x + '</span>';
+    h += '</div><div class="rail"><div class="past" style="width:' + nowp + '%"></div></div>';
+    for (x = s; x <= e; x++) { px = (x - s) / (e - s) * 100; h += '<span class="hd' + (px <= nowp ? ' on' : '') + '" style="left:' + px + '%"></span>'; }
+    drops().forEach(function (d) { h += '<span class="drop' + (d.pre ? ' pre' : '') + '" style="left:' + d.pos + '%"><span class="pin"></span><span class="stem"></span><span class="chip"><em>' + esc(d.em) + '</em>' + esc(d.label) + (d.n > 1 ? ' ×' + d.n : '') + '</span></span>'; });
+    if (isToday) h += '<span class="nowm" id="nowm" style="left:' + nowp + '%"><i></i><b>ตอนนี้ ' + esc(D.now || '') + '</b></span>';
+    h += '</div></div>';
   }
-  return h + '</section>';
+  return h + '</div></section>';
 }
 function revHtml(isToday) {
   var R = D.revs || [];
   if (!R.length) return '';
   var after = R.some(function (r) { return r.after; }), names = andList(R.map(function (r) { return esc(r.kind); }));
   var when = R.map(function (r) { return r.time; }).join(', ');
-  return '<section class="revnote" role="status" aria-label="ฉบับแก้ไข"><span class="ri">' + sv(P.rev, 18, 0, 2.4) + '</span><div class="rt"><b>มีฉบับแก้ไขส่งมาใหม่ ' + R.length + ' แบบ</b>' +
-    names + ' ' + (isToday ? 'ของวันนี้' : 'ของวันนั้น') + ' ส่งมาใหม่เมื่อ ' + esc(when) + ' · ระบบใช้ฉบับใหม่แทนให้แล้ว ฉบับเก่าอยู่ในถังขยะของ Drive (กู้คืนได้ 30 วัน)' +
-    (after ? ' · <b style="display:inline;font:inherit;font-weight:700">วันนั้นดึงเข้าระบบไปก่อนฉบับแก้ไขมา ให้ดึงใหม่อีกครั้ง</b>' : ' · ถ้าดึงเข้า PHOTO CHECK STUDIO ไปก่อนหน้านี้ ให้ดึงใหม่อีกครั้ง') + '</div>' +
+  return '<section class="revnote" role="status" aria-label="ฉบับแก้ไข"><span class="ri">' + sv(P.bang, 22, 0, 3) + '</span><div class="rt"><b>มีฉบับแก้ไขส่งมาใหม่ ' + R.length + ' แบบ: ' + names + ' ' + (isToday ? 'ของวันนี้' : 'ของวันนั้น') + ' ส่งมาใหม่เมื่อ ' + esc(when) + '</b>' +
+    'ระบบใช้ฉบับใหม่แทนให้แล้ว ฉบับเก่าอยู่ในถังขยะของ Drive (กู้คืนได้ 30 วัน) · ' + (after ? '<strong>วันนั้นดึงเข้าระบบไปก่อนฉบับแก้ไขมา ให้ดึงใหม่อีกครั้ง</strong>' : 'ถ้าดึงเข้า PHOTO CHECK STUDIO ไปก่อนหน้านี้ ให้ดึงใหม่อีกครั้ง') + '</div>' +
     '<a class="btn" href="https://drive.google.com/drive/trash" target="_blank" rel="noopener">ดูฉบับเก่า</a>' + (after ? '<button class="btn dark" data-a="zip">' + sv(P.down, 16, 0, 2.2) + 'ดาวน์โหลดใหม่</button>' : '') + '</section>';
 }
-function trimName(f, wide) { return wide || f.name.length <= 26 ? f.name : '…' + f.name.slice(-24); } // ช่องเล็ก: แสดงท้ายชื่อไฟล์ (ส่วนที่ต่างกัน) ชื่อเต็มอยู่ใน title
-function slot(k, L, ctx, wide) {
-  var w = wide ? ' w2' : '', nm = '<span class="nm">' + esc(shortName(k)) + '</span>';
-  var ndtag = !k.daily ? '<span class="tagnd">ไม่ทุกวัน</span>' : '';
+/* แถวของ Playlist หนึ่งแบบ: ช่องติ๊ก · ชื่อ (+ ชื่อไฟล์ / หมายเหตุ) · สถานะ */
+function krow(k, L, ctx) {
+  var nm = '<span class="kn">' + esc(shortName(k)) + '</span>', ndt = !k.daily ? '<span class="st grey">ไม่ทุกวัน</span>' : '';
+  var empty = function (c, meta, chip) { return '<div class="kr' + c + '"><span class="nob" aria-hidden="true"></span><span class="kt">' + nm + '<span class="km">' + esc(meta) + '</span></span><span class="ks">' + chip + '</span></div>'; };
   if (L) {
-    var f = L[L.length - 1], rv = revOf(f), mm = '';
-    var st = f.old ? '<span class="stamp info">' + sv(P.info, 13, 0, 2.6) + 'ฉบับ ' + esc(f.old) + '</span>' : '<span class="stamp">' + sv(P.check, 13, 0, 3) + esc(f.time) + '</span>';
+    var f = L[L.length - 1], rv = revOf(f), mm = f.name.length > 30 ? '…' + f.name.slice(-28) : f.name; // ชื่อไฟล์ยาว: แสดงท้ายชื่อ (ส่วนที่ต่างกัน) ชื่อเต็มอยู่ใน title
+    var st = f.old ? '<span class="st info">' + sv(P.info, 12, 0, 2.6) + 'ฉบับ ' + esc(f.old) + '</span>' : '<span class="st">' + sv(P.check, 12, 0, 3) + esc(f.time) + '</span>';
     if (rv) mm = 'ส่งมาใหม่แทนฉบับ' + (rv.oldTime ? 'เมื่อ ' + rv.oldTime : 'เดิม') + ' · ฉบับเก่าอยู่ในถังขยะ Drive';
     else if (f.old) mm = k.daily ? 'วันนี้ยังไม่มีฉบับใหม่ ใช้ฉบับล่าสุดไปก่อน' : 'ไม่ได้ส่งทุกวัน ใช้ฉบับล่าสุด';
     else if (L.length > 1) mm = 'มี ' + L.length + ' ฉบับ ติ๊กไว้ให้ฉบับล่าสุด';
-    return '<label class="slot' + w + (rv ? ' rev' : '') + '" title="' + esc(f.name + ' · ' + kb(f.size)) + '"><input type="checkbox" data-id="' + esc(f.id) + '"' + (SEL[f.id] ? ' checked' : '') + ' aria-label="' + esc(k.name) + '">' +
-      SHEET + nm + '<span class="srow">' + st + (rv ? '<span class="tagrev">ฉบับแก้ไข</span>' : '') + ndtag + '</span>' + (mm ? '<span class="mm">' + esc(mm) + '</span>' : '') +
-      (f.old ? '' : '<span class="fn">' + esc(trimName(f, wide)) + '</span>') + BOX + '</label>';
+    return '<label class="kr' + (rv ? ' rev' : '') + '" title="' + esc(f.name + ' · ' + kb(f.size)) + '"><input type="checkbox" data-id="' + esc(f.id) + '"' + (SEL[f.id] ? ' checked' : '') + ' aria-label="' + esc(k.name) + '">' +
+      BOX + '<span class="kt">' + nm + '<span class="km">' + esc(mm) + '</span></span><span class="ks">' + st + (rv ? '<span class="st rev">ฉบับแก้ไข</span>' : ndt) + '</span></label>';
   }
-  if (k.line) return '<div class="slot line' + w + '">' + nm + '<span class="srow"><span class="stamp">' + sv(P.info, 13, 0, 2.6) + 'มาทาง LINE</span></span><span class="hint">ดาวน์โหลดจาก LINE แล้วลากลงระบบพร้อมไฟล์ .zip</span></div>';
-  if (ctx.future && k.latest) return '<div class="slot line' + w + '">' + nm + '<span class="srow"><span class="stamp">' + sv(P.info, 13, 0, 2.6) + 'ใช้ฉบับล่าสุด</span>' + ndtag + '</span><span class="hint">ไม่ได้ส่งทุกวัน ถึงวันระบบใช้ฉบับล่าสุดให้เอง</span></div>';
+  if (k.line) return empty(' line', 'ดาวน์โหลดจาก LINE แล้วลากลงระบบพร้อมไฟล์ .zip', '<span class="st info">' + sv(P.info, 12, 0, 2.6) + 'มาทาง LINE</span>');
+  if (ctx.future && k.latest) return empty('', 'ไม่ได้ส่งทุกวัน ถึงวันระบบใช้ฉบับล่าสุดให้เอง', '<span class="st info">ใช้ฉบับล่าสุด</span>');
   if (!k.daily) {
     var ls = lastSeen(k, D.day), fq = k.tip || freq(k);
     var none = ctx.future ? 'ยังไม่มีไฟล์ล่วงหน้า' : ctx.isToday ? 'วันนี้ยังไม่มี' : 'วันนั้นไม่มี';
-    return '<div class="slot nd' + w + '">' + nm + '<span class="srow">' + (ls ? '<span class="stamp grey">ล่าสุด ' + esc(thShort(ls)) + '</span>' : '') + ndtag + '</span><span class="fn">' + esc(none + (fq ? ' · ' + fq : '')) + '</span></div>';
+    return empty(' nd', none + (fq ? ' · ' + fq : ''), ls ? '<span class="st grey">ล่าสุด ' + esc(thShort(ls)) + '</span>' : ndt);
   }
   var hint = ctx.future ? 'ยังไม่มีไฟล์ล่วงหน้าของวันนั้น' : !ctx.isToday ? 'ไม่มีไฟล์ของวันนั้นในโฟลเดอร์' : k.tip ? k.tip : k.latest ? 'ไม่ได้ส่งทุกวัน ยังไม่มีฉบับไหนในอีเมล' : 'ยังไม่มีอีเมลวันนี้';
-  return '<div class="slot wait' + w + '">' + nm + '<span class="srow"><span class="stamp">' + sv(P.clock, 13, 0, 2.6) + (ctx.isToday ? 'รออยู่' : ctx.future ? 'ยังไม่มี' : 'ไม่มี') + '</span></span><span class="hint">' + esc(hint) + '</span></div>';
+  return empty(' wait', hint, '<span class="st wait">' + sv(P.clock, 12, 0, 2.6) + (ctx.isToday ? 'รออยู่' : ctx.future ? 'ยังไม่มี' : 'ไม่มี') + '</span>');
 }
 function rackHtml(g, ctx) {
-  var h = '<section class="rack" aria-label="Playlist ทุกแบบ">';
-  D.groups.forEach(function (gn) {
+  var G = D.groups.filter(function (gn) { return D.kinds.some(function (k) { return (k.group || 'อื่น ๆ') === gn; }); });
+  var h = '<section class="card" aria-label="Playlist ทุกแบบ"><h2 class="ch">' + sv(P.doc, 20) + '<span>รายการไฟล์ Playlist ทั้งหมด (' + G.length + ' กลุ่ม)</span><small>ติ๊กไว้ให้ฉบับล่าสุดของแบบที่มาแล้ว เอาติ๊กออกได้</small></h2><div class="gg">';
+  G.forEach(function (gn) {
     var K = D.kinds.filter(function (k) { return (k.group || 'อื่น ๆ') === gn; });
-    if (!K.length) return;
-    var d = 0, dh = 0, nt = 0, ng = 0, small = K.length >= 4;
-    K.forEach(function (k) { var got = !!g.by[k.name]; if (k.line) return; if (k.daily) { d++; if (got || (ctx.future && k.latest)) dh++; } else { nt++; if (got) ng++; } });
-    var gc = (d ? '<span class="gc' + (dh < d ? ' part' : '') + '">' + sv(dh < d ? P.clock : P.check, 12, 0, 3) + dh + '/' + d + ' ทุกวัน</span>' : '') + (nt ? '<span class="gc nd">ไม่ทุกวัน มา ' + ng + '/' + nt + '</span>' : '');
-    h += '<div class="row"><h2>' + esc(gn) + '<small>' + K.length + ' แบบ</small>' + (gc ? '<span class="gcs">' + gc + '</span>' : '') + '</h2><div class="slots">' +
-      K.map(function (k) { return slot(k, g.by[k.name], ctx, !small); }).join('') + '</div></div>';
+    var d = 0, dh = 0, nt = 0, ng = 0, rv = false;
+    K.forEach(function (k) {
+      var L = g.by[k.name], got = !!L; if (L && revOf(L[L.length - 1])) rv = true;
+      if (k.line) return; if (k.daily) { d++; if (got || (ctx.future && k.latest)) dh++; } else { nt++; if (got) ng++; }
+    });
+    var cnt = d ? dh + '/' + d + ' ทุกวัน' : nt ? 'มา ' + ng + '/' + nt : '';
+    h += '<div class="gcard"><div class="ghead"><span class="gp' + (d ? (dh < d ? ' part' : '') : ' nd') + '">' + (cnt ? '<b>' + cnt + '</b>' : '') + '<span>' + esc(gn) + '</span></span>' +
+      (d && nt ? '<span class="gsub">ไม่ทุกวัน มา ' + ng + '/' + nt + '</span>' : '') + (rv ? '<span class="st rev">ฉบับแก้ไข</span>' : '') + '</div>' +
+      '<div class="kl">' + K.map(function (k) { return krow(k, g.by[k.name], ctx); }).join('') + '</div></div>';
   });
-  h += '<div class="legend"><span><i style="background:var(--surface);border:1px solid var(--line)"></i>มาแล้ว (ติ๊กไว้ให้)</span><span><i style="border:1.5px dashed var(--waitLine);background:var(--waitSoft)"></i>ต้องมาทุกวัน แต่ยังไม่มา</span>' +
-    '<span><i style="background:var(--slotIn);border:1px solid var(--line2)"></i>ไม่ได้ส่งทุกวัน ยังไม่มี (ไม่นับว่าขาด)</span>' + ((D.revs || []).length ? '<span><i style="border:2px solid var(--blue)"></i>ฉบับแก้ไข</span>' : '') +
-    (D.kinds.some(function (k) { return k.line; }) ? '<span><i style="background:var(--blueSoft);border:1.5px dashed var(--blueLine)"></i>มาทาง LINE</span>' : '') + '</div>';
-  return h + '</section>';
+  return h + '</div></section>';
 }
 function mini(f, label) {
   return '<label class="mini" title="' + esc(f.name) + '"><input type="checkbox" data-id="' + esc(f.id) + '"' + (SEL[f.id] ? ' checked' : '') + ' aria-label="' + esc(label) + '">' +
@@ -1371,19 +1413,21 @@ function drawDock(bump) {
   d.className = 'dock' + (TRAY ? ' open' : ''); d.innerHTML = dockHtml(); fitChips(); NEWID = '';
   if (bump) { var i = $('#trayico'); if (i) { i.classList.remove('bump'); void i.offsetWidth; i.classList.add('bump'); } }
 }
-/* ป้ายเวลาที่ไฟล์เข้า: ชนกันหรือชนป้าย “ตอนนี้” → ยกขึ้นอีกชั้น */
+/* ป้ายเวลาที่ไฟล์เข้า (ใต้เส้นเวลา): ชนกันหรือชนป้าย “ตอนนี้” → ลงไปอีกชั้น • ป้ายที่ล้นขอบชิดขอบแทน */
 function levelDrops() {
-  var tr = $('#track'); if (!tr || innerWidth <= 640) return;
-  var nowb = $('#nowm b'), lv = [], mx = 0, T = tr.getBoundingClientRect();
-  /* ป้ายที่ล้นขอบซ้าย/ขวา ชิดขอบแทนการอยู่กึ่งกลางหมุด */
-  [].slice.call(tr.querySelectorAll('.drop')).forEach(function (d) { var r = d.querySelector('.chip').getBoundingClientRect(); if (r.left < T.left) d.classList.add('edge'); else if (r.right > T.right) d.classList.add('edgeR'); });
-  var D2 = [].slice.call(tr.querySelectorAll('.drop')).map(function (d) { var c = d.querySelector('.chip'); return { d: d, c: c, r: c.getBoundingClientRect() }; }).sort(function (a, b) { return a.r.left - b.r.left; });
-  D2.forEach(function (o) { var k = 0; while (lv[k] !== undefined && o.r.left < lv[k] + 8) k++; o.d.style.setProperty('--lv', k); lv[k] = o.r.right; if (k > mx) mx = k; });
-  tr.style.height = (80 + mx * 32) + 'px';
-  if (nowb) {
-    var hit = function () { var b = nowb.getBoundingClientRect(); return D2.some(function (o) { var r = o.c.getBoundingClientRect(); return r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 2 && r.bottom > b.top - 2; }); };
-    if (hit()) { $('#nowm').classList.add('flip'); if (hit()) tr.style.height = (parseInt(tr.style.height, 10) + 24) + 'px'; }
+  var tr = $('#track'); if (!tr) return;
+  var T = tr.getBoundingClientRect(), occ = [[]], mx = -1, nm = $('#nowm');
+  var edge = function (el, r) { el.classList.remove('edge', 'edgeR'); if (r.left < T.left) el.classList.add('edge'); else if (r.right > T.right) el.classList.add('edgeR'); };
+  if (nm) { var nb = nm.querySelector('b'); edge(nm, nb.getBoundingClientRect()); var q = nb.getBoundingClientRect(); occ[0].push([q.left, q.right]); mx = 0; }
+  if (innerWidth > 640) {
+    var L = [].slice.call(tr.querySelectorAll('.drop'));
+    L.forEach(function (d) { d.style.setProperty('--lv', 0); edge(d, d.querySelector('.chip').getBoundingClientRect()); });
+    L.map(function (d) { return { d: d, r: d.querySelector('.chip').getBoundingClientRect() }; }).sort(function (a, b) { return a.r.left - b.r.left; }).forEach(function (o) {
+      var k = 0; while (occ[k] && occ[k].some(function (x) { return o.r.left < x[1] + 8 && o.r.right > x[0] - 8; })) k++;
+      (occ[k] = occ[k] || []).push([o.r.left, o.r.right]); o.d.style.setProperty('--lv', k); if (k > mx) mx = k;
+    });
   }
+  tr.style.height = (mx < 0 ? 40 : 76 + mx * 30) + 'px';
 }
 function sendView() { return SEND && !(SENDMSG && !SENDOK); }
 function drawAsk() {
