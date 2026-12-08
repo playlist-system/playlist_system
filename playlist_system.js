@@ -212,6 +212,7 @@
  *   เวอร์ชัน 5.6.7: ตรวจสูตร Analysis ที่ชี้ชีตไม่มีจอ
  *   เวอร์ชัน 5.6.8: ลบชีตที่ไม่เหลือจอ • สร้างชีตแพค / Metro LED ให้เอง • ลำดับแพคในชีต Analysis
  *   เวอร์ชัน 5.6.9: หน้ามือถือ ตัวอย่างสินค้า + ลำดับการออน (รวม Metro LED) • ตรวจสูตรคะแนน Analysis ตอนเติม • ปุ่มเรียงแถว Analysis
+ *   เวอร์ชัน 5.7.0: Playlist เข้ามาเองจากโฟลเดอร์ Playlist รายวัน
  * ======================================================================
  */
 
@@ -13917,7 +13918,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.6.9 (8 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.0 (8 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -15262,7 +15263,7 @@ function vData(part) {
   }
  ${vPLI()}
  ${!MD && ds.length > 1 ? alertHTML('wr', `ไฟล์ Playlist มีหลายวันปนกัน (${ds.map(d => thd(new Date(d))).join(', ')})`, `<p>ระบบใช้ ${thd(wd)} เป็นวันทำงาน ช่องไฟเหลืองในเช็กลิสต์คือแบบที่ไฟล์เป็นวันอื่น ใส่ไฟล์ของวันที่ถูกต้องแทน หรือกด “ล้าง Playlist (เริ่มวันใหม่)” แล้วใส่เฉพาะไฟล์ของวันนั้น</p>`) : ''}</div>`;
-  const OTH = `<section class="b5pn b5oth" aria-labelledby="b5d4"><h2 id="b5d4">อื่น ๆ เกี่ยวกับ Playlist<small>ใช้เป็นครั้งคราว</small></h2><div class="b5bt"><button class="btn secondary" data-a="pickdir" data-k="pl">${IC.folder}เลือก Playlist ทั้งโฟลเดอร์</button>${plwBtn('secondary')}${has ? `<button class="btn secondary" data-a="savepj">${IC.save}บันทึกงานไว้ทำต่อ</button>` : ''}<button class="btn secondary" data-a="pick" data-k="pj">${IC.folder}เปิดงานที่บันทึกไว้</button>${has ? `<button class="btn secondary" data-a="expx">${IC.dl}ส่งออก Playlist (.xlsx)</button><button class="btn secondary" data-a="reset">${IC.reset}ล้าง Playlist (เริ่มวันใหม่)</button>` : ''}</div></section>`;
+  const OTH = `<section class="b5pn b5oth" aria-labelledby="b5d4"><h2 id="b5d4">อื่น ๆ เกี่ยวกับ Playlist<small>ใช้เป็นครั้งคราว</small></h2><div class="b5bt"><button class="btn secondary" data-a="pickdir" data-k="pl">${IC.folder}เลือก Playlist ทั้งโฟลเดอร์</button>${plwBtn('secondary')}${has ? `<button class="btn secondary" data-a="savepj">${IC.save}บันทึกงานไว้ทำต่อ</button>` : ''}<button class="btn secondary" data-a="pick" data-k="pj">${IC.folder}เปิดงานที่บันทึกไว้</button>${has ? `<button class="btn secondary" data-a="expx">${IC.dl}ส่งออก Playlist (.xlsx)</button><button class="btn secondary" data-a="reset">${IC.reset}ล้าง Playlist (เริ่มวันใหม่)</button>` : ''}</div>${plaOth()}</section>`;
   if (part === 'alerts') return AL;
   if (part === 'more') return `${vDays(MD)}${AL}${vFiles(MD, wd)}${OTH}`;
   return `<div class="b5head"><div><h1>จัดการไฟล์ Playlist</h1><p>ลากไฟล์ Playlist ทุกไฟล์ของวันมาวางตรงไหนก็ได้ในหน้านี้ • หยุดหลายวัน ใส่ของทุกวันพร้อมกันได้ ระบบเติมต่อกันให้ทีละวัน</p></div><button class="btn secondary" data-a="tab" data-k="fl">${IC.back}กลับไปหน้าเติมใบเช็ค</button></div>
@@ -15769,12 +15770,12 @@ function vFl() {
  ${b5route(0)}<section class="b5pn b5start" data-dz="any" data-tour="hflow" aria-labelledby="b5s1">${b5gauge()}
  <div class="b5stx"><h2 id="b5s1">ลาก Playlist และใบเช็ครูปมาวางที่นี่</h2><p>วางพร้อมกันได้ทั้งหมด หรือทั้งโฟลเดอร์ ระบบแยกให้เอง: ไฟล์ Playlist (.xlsx / .zip) เข้าแผง Playlist • ไฟล์ใบเช็ค (.xlsm) เข้าแผงใบเช็ครูป</p>
  <div class="b5bt"><button class="btn primary" data-a="pick" data-k="any">${IC.up}เลือกไฟล์</button>${plpBtn('secondary')}${FSA ? `<button class="btn secondary" data-a="ckdir">${IC.folder}เปิดใบเช็คทั้งโฟลเดอร์${CKDIR ? ` (ล่าสุด: ${esc(CKDIR.name)})` : ''}</button>` : ''}</div></div></section>
- <div class="b5bt b5stl"><button class="btn quiet" data-a="pickdir" data-k="pl">${IC.folder}เลือก Playlist ทั้งโฟลเดอร์</button>${plwBtn('quiet')}<button class="btn quiet" data-a="pick" data-k="pj">${IC.folder}เปิดงานที่บันทึกไว้</button></div>${vData('alerts')}
+ ${plaStrip()}<div class="b5bt b5stl"><button class="btn quiet" data-a="pickdir" data-k="pl">${IC.folder}เลือก Playlist ทั้งโฟลเดอร์</button>${plwBtn('quiet')}<button class="btn quiet" data-a="pick" data-k="pj">${IC.folder}เปิดงานที่บันทึกไว้</button></div>${vData('alerts')}
  <div class="b5tri"><section class="b5pn"><h2>Playlist</h2><p>ยังไม่มี • ใส่ Playlist ของวันนี้ ใบเช็คใช้แพคไหน ต้องมี Playlist ของแพคนั้น</p></section>
  <section class="b5pn"><h2>ใบเช็ครูป</h2><p>ยังไม่มี • ใส่ใบเช็คของวันก่อนหน้า ของทุกคนพร้อมกัน หรือเฉพาะของคุณก็ได้</p></section>
  <section class="b5pn"><h2>ต้นเดือน?</h2><p>ยังไม่มีใบเช็คของเดือนใหม่ ทำใบเปล่าจากใบเดือนก่อนได้</p><button class="b5lk" data-a="htool" data-k="blank">ไปที่ เครื่องมือ › ใบเปล่าเดือนใหม่</button></section></div>${drw}`;
   return `<div class="b5head"><div><h1>${IC.fillI}เติมใบเช็ค${wd && !BASEERR ? ` <span class="b5hd">วันที่ ${MD ? rngTxt(MD) : thd(wd)}</span>` : ''}</h1><p>ลากไฟล์มาวางตรงไหนก็ได้ในหน้านี้ ระบบแยก Playlist กับใบเช็คให้เอง</p></div></div>
- ${b5route()}<div class="b5g">${plP}${ckP}${flP}</div>${has ? vData('more') : vData('alerts')}${drw}${B5PV ? b5pvDw() : ''}`;
+ ${b5route()}${plaStrip(1)}<div class="b5g">${plP}${ckP}${flP}</div>${has ? vData('more') : vData('alerts')}${drw}${B5PV ? b5pvDw() : ''}`;
 }
 const b5txt = h =>
   h.replace(
@@ -19476,6 +19477,288 @@ const PLW_URL =
     PLW_URL
       ? `<button class="btn ${c}" data-a="plpull" title="ดึง Playlist ของวันนี้ (11 แบบ + Playlist เพิ่มเติม) จาก Google Drive ของบริษัทเข้าระบบเลย — วันจันทร์ / หลังวันหยุด เลือกดึงวันที่ยังไม่ได้ดึงมาพร้อมกันได้ (ต้องล็อกอินบัญชี Google ของบริษัท)"${PLP && !PLP.late ? ' disabled' : ''}>${IC.up}<span class="plpl">${PLP ? PLP.lab || 'กำลังดึง Playlist …' : 'ดึง Playlist วันนี้'}</span></button>`
       : '';
+/* 5.7.0: Playlist โหลดเองจากโฟลเดอร์ “Playlist รายวัน” ของ Google Drive ในเครื่อง (เช่น G:\My Drive\Playlist รายวัน — PLAYLIST INBOX เก็บไฟล์ลงโฟลเดอร์ Playlist_ปปปป-ดด-วว ทุกชั่วโมง)
+   เปิดระบบ → อ่านโฟลเดอร์ของวันที่ยังไม่ได้เติม (วันถัดจากวันที่เติมล่าสุดในเครื่องนี้ ถึงวันนี้ ไม่เกิน 10 วัน) • แต่ละวัน แต่ละแบบ ใช้ไฟล์ที่ใหม่สุด แบบเดียวกับที่ PLAYLIST INBOX ติ๊กไว้ให้
+   PLK = ชื่อแบบเดียวกับ CONFIG.kinds ใน apps_script/Code.gs (แก้ที่นั่น แก้ที่นี่ด้วย) • ไฟล์ที่ไม่ตรงแบบไหนเลยไม่อ่าน (INBOX ก็ไม่ติ๊ก)
+   Chrome ยังไม่ให้สิทธิ์ในรอบนี้ → แถบ “อนุญาตและอ่าน Playlist” (กดครั้งเดียว) • กลับมาที่หน้านี้: อ่านแบบที่เพิ่งมาให้เอง (ก่อนกดเติม) ฉบับใหม่กว่าที่ใส่ไว้ → แถบให้กดอ่านใหม่ */
+const PLK = [
+  ['แยกจอ 40Blue', 'แยกจอ.*40\\s*Blue'],
+  ['แยกจอ 40Red', 'แยกจอ.*40\\s*Red'],
+  ['แยกจอ 80Blue', 'แยกจอ.*80\\s*Blue'],
+  ['แยกจอ 80Red', 'แยกจอ.*80\\s*Red'],
+  ['แยกจอ CITY', 'แยกจอ.*CITY'],
+  ['แยกจอ Spare', 'แยกจอ.*Spare'],
+  ['Show DC', 'Show[\\s_]*DC'],
+  ['Signature Max', 'Signature'],
+  ['BKJ1', 'BKJ\\s*1'],
+  ['BKJ2', 'BKJ\\s*2'],
+  ['Metro LED', 'รายการหนัง.*Metro'],
+  ['Rama9 Connect', 'Rama\\s*9[\\s_]*connect'],
+  ['Digital MRT', 'Digital[\\s_]*MRT'],
+  ['Gateway X', 'Gateway[\\s_]*X'],
+  ['Air Traveller', 'Air[\\s_]*Travell?er(?![\\s_]*Gateway)'],
+  ['The 20', 'The[\\s_]*20(?!\\d)'],
+  ['LA PlanB', 'LA[\\s_]*Plan[\\s_]*B'],
+  ['NTW 57Blue_1', 'NTW[\\s_]*57[\\s_]*Blue[\\s_]*1(?!\\d)'],
+  ['NTW 57Blue_2', 'NTW[\\s_]*57[\\s_]*Blue[\\s_]*2(?!\\d)'],
+  ['NTW 57Red_1', 'NTW[\\s_]*57[\\s_]*Red[\\s_]*1(?!\\d)'],
+  ['NTW 57Red_2', 'NTW[\\s_]*57[\\s_]*Red[\\s_]*2(?!\\d)'],
+  ['NTW Full Only', 'NTW[\\s_]*Full'],
+  ['NTW Spare', 'NTW[\\s_]*Spare'],
+  ['Central Network', 'Central[\\s_]*Network'],
+  ['Parc Paragon', 'Parc[\\s_]*Paragon'],
+  ['Paragon Max', 'Paragon[\\s_]*Max'],
+  ['Siam Paragon in mall', 'Siam[\\s_]*Paragon[\\s_]*in[\\s_]*mall'],
+  ['Siam Paragon Facade', 'Siam[\\s_]*Paragon[\\s_]*Facade'],
+  ['The District EM', 'District[\\s_]*EM'],
+  ['The Panoramix', 'Panoramix'],
+  ['LIDO Connect', 'LIDO'],
+].map(([k, p]) => [k, new RegExp(p, 'i')]);
+const plaKind = n => {
+  n = String(n).normalize('NFC');
+  if (!/\.(xlsx|xls)$/i.test(n) || /^~\$/.test(n) || /^Metro[\s_]*LED/i.test(n)) return '';
+  for (const [k, re] of PLK) if (re.test(n)) return k;
+  return '';
+};
+let PLA = { st: FSA ? 'boot' : 'off' },
+  PLAT = 0; /* st: off (เบราว์เซอร์นี้ทำไม่ได้) / boot / none (ยังไม่ได้เลือกโฟลเดอร์) / need (ต้องกดอนุญาต) / busy / ok / empty (ยังไม่มีไฟล์ของวันนั้น) / bad (โฟลเดอร์ผิด) / stop (ปิดไว้)
+   h = โฟลเดอร์ที่จำไว้ • dl = วันที่อ่าน • kd = แบบ|วัน → เวลาไฟล์ที่ใส่แล้ว • sig = ไฟล์ที่ใส่แล้ว • upd = แบบที่มีฉบับใหม่กว่า */
+const plaDays = () => {
+  const n = new Date(),
+    td = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()),
+    T = Object.values(thruAll())
+      .map(Number)
+      .filter(x => x > 0 && x <= td && td - x <= 10 * 864e5);
+  const L = [];
+  for (let t = Math.min(T.length ? Math.max(...T) + 864e5 : td, td); t <= td; t += 864e5)
+    L.push(isoD(new Date(t)));
+  return L;
+};
+const plaThd = d => thdS(new Date(d + 'T00:00:00Z')),
+  plaRng = L =>
+    L.length > 1 ? `${plaThd(L[0])} – ${plaThd(L[L.length - 1])}` : plaThd(L[0] || isoD(new Date()));
+async function plaRoot(d) {
+  const has = async x => {
+    try {
+      for await (const [n, h] of x.entries())
+        if (h.kind === 'directory' && /^Playlist_\d{4}-\d{2}-\d{2}$/.test(n)) return true;
+    } catch (_) {}
+    return false;
+  };
+  if (await has(d)) return d;
+  try {
+    const x = await d.getDirectoryHandle('Playlist รายวัน');
+    if (await has(x)) return x;
+  } catch (_) {}
+  return null;
+}
+async function plaScan(root, days) {
+  const files = [],
+    kd = new Map(),
+    fk = new Map(),
+    got = [],
+    miss = [];
+  for (const day of days) {
+    let dir = null;
+    try {
+      dir = await root.getDirectoryHandle('Playlist_' + day);
+    } catch (_) {}
+    if (!dir) {
+      miss.push(day);
+      continue;
+    }
+    const by = new Map();
+    for await (const [n, h] of dir.entries()) {
+      if (h.kind !== 'file') continue;
+      const k = plaKind(n);
+      if (!k) continue;
+      let f = null;
+      try {
+        f = await h.getFile();
+      } catch (_) {
+        continue;
+      }
+      const o = by.get(k);
+      if (!o || f.lastModified > o.lastModified) by.set(k, f);
+    }
+    for (const [k, f] of by) {
+      kd.set(k + '|' + day, f.lastModified);
+      fk.set(k + '|' + day, f);
+      files.push(f);
+    }
+    if (by.size) got.push([day, by.size]);
+    else miss.push(day);
+  }
+  return { files, kd, fk, got, miss };
+}
+const plaSig = f => f.name + '|' + f.size;
+async function plaGo(h) {
+  h = h || PLA.h;
+  if (!h || BUSY || FILLING) return;
+  PLA = { ...PLA, h, name: h.name, st: 'busy', upd: null };
+  view();
+  const root = await plaRoot(h);
+  if (!root) {
+    PLA.st = 'bad';
+    view();
+    return;
+  }
+  const days = plaDays(),
+    S = await plaScan(root, days),
+    seen = new Set(),
+    fs = S.files.filter(f => {
+      const g = plaSig(f);
+      if (seen.has(g)) return false;
+      seen.add(g);
+      return true;
+    }); /* ไฟล์เดียวกันหลายวัน (เช่น ฉบับล่าสุดของแบบที่ไม่ได้ส่งทุกวัน) ใส่ครั้งเดียว */
+  Object.assign(PLA, { dl: days, kd: S.kd, sig: seen, miss: S.miss, at: Date.now() });
+  if (!fs.length) {
+    PLA.st = 'empty';
+    view();
+    return;
+  }
+  PLA.st = 'ok';
+  await addAny('pl', fs);
+  const nd = S.got.length,
+    ms = S.miss.filter(d => d !== days[days.length - 1] || !nd);
+  MQN = 'done';
+  note =
+    (nd > 1
+      ? `อ่าน Playlist ${nd} วัน (${plaRng(S.got.map(x => x[0]))}) แล้ว ${fs.length} ไฟล์ จากโฟลเดอร์ “${PLA.name}” — ระบบเรียงวันให้แล้ว กดเติมครั้งเดียวได้ทุกวัน`
+      : `อ่าน Playlist วันที่ ${plaThd(S.got[0][0])} แล้ว ${fs.length} ไฟล์ จากโฟลเดอร์ “${PLA.name}”`) +
+    (ms.length ? ` • โฟลเดอร์ยังไม่มีไฟล์ของ ${ms.map(plaThd).join(', ')}` : '') +
+    (S.miss.includes(days[days.length - 1]) && nd
+      ? ` • ยังไม่มีไฟล์ของวันนี้ (${plaThd(days[days.length - 1])}) — มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง`
+      : '');
+  view();
+}
+async function plaBoot() {
+  if (!FSA) return;
+  let h = null;
+  try {
+    h = await HDB.get('pld');
+  } catch (_) {}
+  if (!h) {
+    PLA = { st: 'none' };
+    view();
+    return;
+  }
+  if (store.get('ps_pla') === '0') {
+    PLA = { st: 'stop', h, name: h.name };
+    view();
+    return;
+  }
+  PLA = { st: 'need', h, name: h.name };
+  if (PFS.length || C.length || BUSY || FILLING) {
+    if (PFS.length) PLA.st = 'ok';
+    view();
+    return;
+  }
+  if (await fsHas(h, 'read')) await plaGo(h);
+  else view();
+}
+/* กลับมาที่หน้านี้: ยังไม่มีไฟล์ → อ่านอีกครั้ง • มีแล้วแต่ยังไม่กดเติม → ใส่แบบที่เพิ่งมาให้เอง • ฉบับใหม่กว่าที่ใส่ไว้ → แถบให้กดอ่านใหม่ (ไม่สลับไฟล์เองระหว่างทำงาน) */
+async function plaPeek() {
+  if (
+    !FSA ||
+    BUSY ||
+    FILLING ||
+    document.hidden ||
+    Date.now() - PLAT < 20000 ||
+    !PLA.h ||
+    !['empty', 'ok'].includes(PLA.st)
+  )
+    return;
+  PLAT = Date.now();
+  if (!(await fsHas(PLA.h, 'read'))) return;
+  if (PLA.st === 'empty') {
+    if (!PFS.length && !last) await plaGo(PLA.h);
+    return;
+  }
+  if (last || !PLA.dl) return;
+  const root = await plaRoot(PLA.h);
+  if (!root) return;
+  const S = await plaScan(root, PLA.dl),
+    add = [],
+    upd = new Set();
+  for (const [k, t] of S.kd) {
+    const o = PLA.kd.get(k);
+    if (o === undefined) {
+      const f = S.fk.get(k);
+      if (!PLA.sig.has(plaSig(f))) {
+        add.push(f);
+        PLA.sig.add(plaSig(f));
+      }
+      PLA.kd.set(k, t);
+    } else if (t > o) upd.add(k.split('|')[0]);
+  }
+  if (add.length && !BUSY && !FILLING && !last) {
+    await addAny('pl', add);
+    MQN = 'done';
+    note = `มี Playlist เข้ามาใหม่ ${add.length} ไฟล์ (${[...new Set(add.map(f => plaKind(f.name)))].join(', ')}) — ใส่ให้แล้ว`;
+  }
+  PLA.upd = upd.size ? [...upd] : null;
+  if (add.length || upd.size) view();
+}
+addEventListener('focus', () => {
+  plaPeek();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) plaPeek();
+});
+const plaBtn = (a, t, c) => `<button class="btn ${c || 'secondary'}" data-a="${a}">${t}</button>`;
+function plaStrip(main) {
+  const A = PLA;
+  if (main && PFS.length && A.st !== 'ok') return '';
+  const nm = esc(A.name || ''),
+    cur = plaRng(A.dl || plaDays());
+  let c = '',
+    t = '',
+    x = '',
+    b = '';
+  if (A.st === 'none' && !main) {
+    t = 'ให้ Playlist เข้ามาเองตอนเปิดระบบ';
+    x =
+      'เลือกโฟลเดอร์ “Playlist รายวัน” ของ Google Drive ในเครื่องครั้งเดียว (เช่น G:\\My Drive\\Playlist รายวัน) ครั้งต่อไปเปิดระบบแล้ว ระบบอ่าน Playlist ของวันที่ยังไม่ได้เติมให้เอง';
+    b = plaBtn('plaset', IC.folder + 'เลือกโฟลเดอร์ Playlist รายวัน', 'primary');
+  } else if (A.st === 'need') {
+    t = 'กดอนุญาตให้ระบบอ่านโฟลเดอร์ Playlist';
+    x = `Chrome ขอให้ยืนยันสิทธิ์อ่านโฟลเดอร์ “${nm}” อีกครั้ง — ตอน Chrome ถาม เลือก “อนุญาตทุกครั้ง” (Allow on every visit) วันต่อไประบบอ่านให้เองไม่ต้องกด`;
+    b = plaBtn('plaperm', IC.up + 'อนุญาตและอ่าน Playlist', 'primary');
+  } else if (A.st === 'busy') {
+    c = ' busy';
+    t = `กำลังอ่าน Playlist จากโฟลเดอร์ “${nm}” …`;
+    x = 'อ่านไฟล์ในเครื่องนี้ ไม่ได้ส่งไปที่ไหน';
+  } else if (A.st === 'empty') {
+    c = ' wr';
+    t = `โฟลเดอร์ “${nm}” ยังไม่มี Playlist ของวันที่ ${cur}`;
+    x = 'PLAYLIST INBOX ดึงจากอีเมลทุกชั่วโมง ไฟล์มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง หรือกดอ่านอีกครั้ง';
+    b = plaBtn('plare', IC.reset + 'อ่านอีกครั้ง');
+  } else if (A.st === 'bad') {
+    c = ' wr';
+    t = `โฟลเดอร์ “${nm}” ไม่มีโฟลเดอร์ Playlist ของแต่ละวัน`;
+    x =
+      'เลือกโฟลเดอร์ “Playlist รายวัน” ที่ข้างในมีโฟลเดอร์ Playlist_ปปปป-ดด-วว (เช่น G:\\My Drive\\Playlist รายวัน)';
+    b = plaBtn('plaset', IC.folder + 'เลือกโฟลเดอร์ใหม่');
+  } else if (A.st === 'ok' && A.upd && !last) {
+    c = ' wr';
+    t = `มีฉบับใหม่กว่าที่ใส่ไว้: ${esc(A.upd.join(', '))}`;
+    x = 'ส่งมาหลังจากระบบอ่านไปแล้ว (เช่น ฉบับแก้ไข) — กดอ่านใหม่เพื่อใช้ฉบับล่าสุด ใบเช็คที่ใส่ไว้ยังอยู่';
+    b = plaBtn('plare', IC.reset + 'อ่าน Playlist ใหม่');
+  } else return '';
+  return `<div class="plast${c}" role="status"><span class="plai">${IC.folder}</span><div class="plat"><b>${t}</b><span>${x}</span></div>${b ? `<div class="b5bt">${b}</div>` : ''}</div>`;
+}
+function plaOth() {
+  if (!FSA) return '';
+  const A = PLA,
+    nm = esc(A.name || '');
+  if (A.st === 'none' || A.st === 'boot')
+    return `<p class="plaoth">${IC.folder}<span>ให้ Playlist เข้ามาเองตอนเปิดระบบ</span><button class="linkb" data-a="plaset">เลือกโฟลเดอร์ Playlist รายวัน</button></p>`;
+  if (A.st === 'stop')
+    return `<p class="plaoth">${IC.folder}<span>ปิดการอ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b> ไว้</span><button class="linkb" data-a="plaon">เปิดอีกครั้ง</button></p>`;
+  return `<p class="plaoth">${IC.folder}<span>อ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b>${A.at ? ` (ล่าสุด ${new Date(A.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.)` : ''}</span><button class="linkb" data-a="plare">อ่านใหม่</button>·<button class="linkb" data-a="plaset">เปลี่ยนโฟลเดอร์</button>·<button class="linkb" data-a="plaoff">ไม่ต้องอ่านเอง</button></p>`;
+}
 let PLP =
   null; /* {w: หน้าต่างที่เปิด, t: เวลาที่ได้ข่าวล่าสุด, iv: ตัวจับเวลา, st: ขั้นที่หน้า INBOX บอกมา (load/ask/zip), lab: ข้อความบนปุ่ม, late: รอนานแล้ว (ปุ่มกดได้ = เปิดหน้านั้นขึ้นมา)} */
 /* 5.5.77: ปุ่มบอกว่าหน้า PLAYLIST INBOX ทำอะไรอยู่ (INBOX ส่งสถานะมา) • รอนานก็ไม่ปิดหน้านั้นทิ้ง — วันจันทร์ต้องเลือกวันและรวมไฟล์หลายวัน */
@@ -22177,6 +22460,102 @@ const ACT = {
   clrx: () => {
     PLX = [];
     FOCUSSEL = '[data-dz="pl"]';
+  },
+  /* 5.7.0: Playlist จากโฟลเดอร์ในเครื่อง */
+  plaset: async () => {
+    if (!FSA || BUSY || FILLING) return;
+    let d;
+    try {
+      d = await showDirectoryPicker({ id: 'pld', mode: 'read', ...fsAt(PLA.h) });
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      MQN = 'warn';
+      note = 'เลือกโฟลเดอร์ไม่ได้: ' + errN(e);
+      return;
+    }
+    const root = await plaRoot(d);
+    if (!root) {
+      MQN = 'warn';
+      note = `โฟลเดอร์ “${d.name}” ไม่มีโฟลเดอร์ Playlist_ปปปป-ดด-วว — เลือกโฟลเดอร์ “Playlist รายวัน” (เช่น G:\\My Drive\\Playlist รายวัน)`;
+      return;
+    }
+    await HDB.set('pld', root).catch(() => {});
+    store.set('ps_pla', '1');
+    PLA = { st: 'ok', h: root, name: root.name };
+    if (!PFS.length) {
+      await plaGo(root);
+      return;
+    }
+    MQN = 'done';
+    note = `จำโฟลเดอร์ “${root.name}” แล้ว — ครั้งต่อไปเปิดระบบ Playlist เข้ามาเอง`;
+  },
+  plaperm: async () => {
+    let h = PLA.h;
+    if (!h || BUSY || FILLING) return;
+    let r = 'prompt';
+    try {
+      r = await h.requestPermission({ mode: 'read' });
+    } catch (_) {}
+    if (r !== 'granted') {
+      let d;
+      try {
+        d = await showDirectoryPicker({ id: 'pld', mode: 'read', ...fsAt(h) });
+      } catch (e) {
+        if (e && e.name === 'AbortError') {
+          MQN = 'warn';
+          note = 'ยังไม่ได้อนุญาต — กด “อนุญาตและอ่าน Playlist” อีกครั้ง แล้วเลือกโฟลเดอร์เดิม';
+          return;
+        }
+        MQN = 'warn';
+        note = 'ขอสิทธิ์ไม่ได้: ' + errN(e);
+        return;
+      }
+      const root = await plaRoot(d);
+      if (!root) {
+        MQN = 'warn';
+        note = `โฟลเดอร์ “${d.name}” ไม่มีโฟลเดอร์ Playlist_ปปปป-ดด-วว — เลือกโฟลเดอร์ “Playlist รายวัน”`;
+        return;
+      }
+      h = root;
+      await HDB.set('pld', h).catch(() => {});
+    }
+    await plaGo(h);
+  },
+  plare: async () => {
+    if (BUSY || FILLING || !PLA.h) return;
+    if (PFS.length) {
+      if (
+        !confirm(
+          'อ่าน Playlist ใหม่จากโฟลเดอร์? (Playlist ที่ใส่ไว้และผลการเติมจะถูกล้าง ใบเช็คที่ใส่ไว้ยังอยู่)',
+        )
+      )
+        return;
+      DB = [];
+      PFS = [];
+      PLD = null;
+      PLM = {};
+      PLX = [];
+      PLI = [];
+      OP.base = '';
+      BASEERR = '';
+      last = null;
+      LIT = new Set();
+    }
+    if (!(await fsHas(PLA.h, 'read'))) {
+      PLA.st = 'need';
+      return ACT.plaperm();
+    }
+    await plaGo(PLA.h);
+  },
+  plaoff: () => {
+    store.set('ps_pla', '0');
+    PLA = { ...PLA, st: 'stop' };
+    note = 'ปิดการอ่าน Playlist เองแล้ว — เปิดอีกครั้งได้ที่ “อื่น ๆ เกี่ยวกับ Playlist”';
+  },
+  plaon: async () => {
+    store.set('ps_pla', '1');
+    PLA = { ...PLA, st: 'need' };
+    if (!PFS.length && PLA.h && (await fsHas(PLA.h, 'read'))) await plaGo(PLA.h);
   },
   wday: k => {
     WDAY = k ? +k : null;
@@ -25249,3 +25628,4 @@ window.addEventListener('beforeunload', e => {
   }
 });
 view();
+plaBoot(); /* 5.7.0 */
