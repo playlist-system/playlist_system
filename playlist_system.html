@@ -3974,6 +3974,13 @@ async function fillWb(f,on,metro,o){const rep=[],FOLD=[];const buf=f.buf.slice(0
    const av=avCols(ws);av.sort((x,y)=>x-y);
    if(!av.length&&HIDN.has(sn));else if(!scr)rep.push([sn,key,'ไม่พบจอนี้ใน Playlist',0]);else if(!av.length)rep.push([sn,key,'ข้าม (ไม่พบคอลัมน์ผลวิเคราะห์ในแถว 9)',0]); /* 5.5.7: ชีต Bangkok Jams ที่ซ่อนไว้เพราะไม่เหลือจอ ไม่เตือน */
    else{const base=jamList(scr,o);for(const cn of av.filter(c=>!av.includes(c-1))){const lc=n2col(cn-1),ph=[];
+     /* 5.7.8: รหัสจอที่หัวคอลัมน์เป็นของอีกแพค (เช่น ชีต Bangkok Jam 2 เขียน BKJ1_24) — ระบบเติมตามชื่อชีต แต่ชื่อจอในใบผิด → เตือนให้แก้ */
+     {const me=jm[1],fN=f=>'Bangkok Jam '+f,pr=t=>String(t).replace('_',' '),seen=new Set();
+      for(let c=cn;av.includes(c);c++){const C=n2col(c);for(let r=8;r<=14;r++){const v=cl((ws[C+r]||{}).v).trim(),m=v.match(/^BKJ\s*([12])?\s*[-_]\s*(\d{1,3})(?!\d)/i);if(!m)continue;const f=m[1]||'1';if(f===me||seen.has(v))break;seen.add(v);
+       const n=+m[2],ot=DB.find(x=>x.m==='Bangkok Jams'&&x.sub&&(f==='2')===/^BKJ2-/.test(x.c)),my=DB.find(x=>x.m==='Bangkok Jams'&&x.sub&&(me==='2')===/^BKJ2-/.test(x.c));
+       let loc='';for(let q=r+1;q<=r+5;q++){const t=cl((ws[C+q]||{}).v).trim();if(/[\u0E00-\u0E7F]/.test(t)&&t.length>loc.length)loc=t}
+       const L=nrm(loc),sug=my&&(Object.values(my.sub).find(t=>L&&L.length>=4&&nrm(t.split('_').slice(1).join('_')).includes(L))||my.sub[n]),oNm=ot&&ot.sub[n];
+       rep.push([sn,v,'ตรวจ: ชื่อจอไม่ตรงกับ Playlist — ชีตนี้เป็นแพค '+fN(me)+' แต่รหัสจอเขียนว่า '+v+' ซึ่งเป็นรหัสของ '+fN(f)+(oNm?' (ใน Playlist ของ '+fN(f)+' จอ '+n+' คือ '+pr(oNm)+')':'')+(sug?' • ใน Playlist ของ '+fN(me)+(sug===my.sub[n]&&!(L&&nrm(sug).includes(L))?' จอ '+n+' คือ ':' จอที่ชื่อสถานที่ตรงกันคือ ')+pr(sug):'')+' • แก้รหัสจอในใบเช็ค (แถว '+r+') และดูว่ารายการหนังในชีตเป็นของ '+fN(me),0]);break}}}
      for(let r=FIRST;r<FIRST+10;r++){const c=ws[lc+r];if(c&&typeof c.v==='string'&&c.v.startsWith('#'))ph.push(c.v)}
      const jc=jamColsOf(ws,lc),nums=new Set(jc.values()),so=nums.size?scr.rows.filter(r=>r.scrs&&!r.off&&!/^BJ\d*_\d+_/i.test(r.ad)&&!/weather/i.test(r.ad)):[],nm=r=>String(r.ad).trim().replace(/^BKJ[12]?_/i,'').replace(/\s*\((?:O\/A|ออน)[^)]*\)\s*$/i,''),sc=r=>' (จอ '+r.scrs.map(p2).join(' ')+')';
      const exR=so.filter(r=>!r.scrs.some(x=>nums.has(x))),ex=new Set(exR.map(r=>String(r.ad).trim())),ptR=so.filter(r=>r.scrs.some(x=>nums.has(x))&&[...nums].some(x=>!r.scrs.includes(x)));
@@ -5039,6 +5046,9 @@ function parseSig(wb,media,map,opt){media=media||'Signature Max';const out=[],ve
    ตอนเติม: ชีตที่ไม่มีจอนั้นเลย ไม่ใส่ • มีบางจอ ใส่ชื่อหนัง และใส่ 0 (พื้นเทา) ในช่องของจอที่ไม่ออน (สูตร % ของชีตนับ 0 เป็นตัวเลข จอนั้นจึงไม่ค้าง) */
 const BKJSC=/^BKJ\s*2?\s*-\s*(\d{1,3})(?![\d])/i;
 function bkjSome(L,wb){const dn=wb.SheetNames.find(n=>/รายการหนังรายวัน/.test(n)&&/BKJ\s*2/i.test(n));
+ /* 5.7.8: ชื่อจอย่อยของแพค (เช่น BKJ-24_ถนน… / BKJ2-24_แยก…) จากชีตใน Playlist — ใช้บอกชื่อที่ถูกเมื่อใบเช็คเขียนรหัสจอของอีกแพค */
+ {const sub={};for(const n of wb.SheetNames){const ws=wb.Sheets[n];if(!ws)continue;for(const a in ws){if(a[0]==='!')continue;const v=ws[a]&&ws[a].v;if(typeof v!=='string'||v.length>160)continue;const m=v.trim().match(/^BKJ\s*(2)?\s*-\s*(\d{1,3})_(.+)$/i);if(m){const f=m[1]?'2':'1';(sub[f]=sub[f]||{})[+m[2]]=v.trim()}}}
+  for(const s of L){const f=/^BKJ2-/.test(s.c)?'2':'1';if(sub[f])s.sub=sub[f]}}
  if(dn&&L.some(s=>/^BKJ2-/.test(s.c))){let D=[];try{D=parseSig(wb,'Bangkok Jams',n=>n===dn?'BKJ2-D':null)}catch(_){D=[]}const per=((D[0]||{}).rows||[]).filter(r=>BKJSC.test(String(r.ty||'').trim()));
   if(per.length)for(const s of L)if(/^BKJ2-/.test(s.c)){const full=new Set(s.rows.map(r=>String(r.ad||'').trim()));s.rows=stable([...s.rows,...per.filter(r=>!full.has(String(r.ad||'').trim())).map(r=>({...r}))])}}
  for(const s of L){const M=new Map();for(const r of s.rows){const a=String(r.ad||'').trim();if(!a)continue;const m=String(r.ty||'').trim().match(BKJSC);let x=M.get(a);if(!x)M.set(a,x={n:new Set(),full:false});if(m)x.n.add(+m[1]);else x.full=true}
@@ -5107,7 +5117,8 @@ function parseSplit(wb,media,I){const out=[],names={},iss=(lv,t)=>{if(!I.some(x=
   const z=await JSZip.loadAsync(buf),inf=async d=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());let cut=0;
   const HELP=new Set();try{const wx=await z.file('xl/workbook.xml').async('string'),rx=await z.file('xl/_rels/workbook.xml.rels').async('string'),T={}; /* 4.5.1: ชีตช่วยคำนวณ ระบบอ่านแค่หัวชีต */
    for(const m of rx.matchAll(/<Relationship\b[^>]*>/g)){const id=(m[0].match(/\bId="([^"]+)"/)||[])[1],t=(m[0].match(/\bTarget="([^"]+)"/)||[])[1];if(id&&t)T[id]=t.replace(/^\/?(xl\/)?/,'xl/')}
-   for(const m of wx.matchAll(/<sheet\b[^>]*>/g)){const nm=(m[0].match(/\bname="([^"]+)"/)||[])[1],id=(m[0].match(/\br:id="([^"]+)"/)||[])[1];if(nm&&id&&T[id]&&HELPSH.test(nm.replace(/&amp;/g,'&').trim()))HELP.add(T[id])}}catch(_){}
+   const bkw=/<sheet\b[^>]*\bname="BKJ(\s*ALL|\s*2\s*-)/i.test(wx); /* 5.7.8: ไฟล์ Bangkok Jam อ่านชีต pack ทั้งชีต (รายชื่อจอย่อย) */
+   for(const m of wx.matchAll(/<sheet\b[^>]*>/g)){const nm=(m[0].match(/\bname="([^"]+)"/)||[])[1],id=(m[0].match(/\br:id="([^"]+)"/)||[])[1];if(nm&&id&&T[id]&&HELPSH.test(nm.replace(/&amp;/g,'&').trim())&&!(bkw&&/^pack$/i.test(nm.trim())))HELP.add(T[id])}}catch(_){}
   for(const k of Object.keys(z.files)){if(!WSX.test(k))continue;const r=raw[k],x=r?td.decode(r[0]===8?await inf(r[1]):r[1]):await z.file(k).async('string'),y=x.replace(EMPTYC,'').replace(FORMC,'').replace(HELP.has(k)?ROWC:/$^/g,(m,a,b)=>+(a||b)<=12?m:'');cut+=x.length-y.length;z.file(k,y)}
   return cut>0?await z.generateAsync({type:'arraybuffer',compression:'STORE'}):buf}catch(e){return buf}}
 /* Playlist แบบแบ่งกลุ่ม (3.4): Rama9 Connect / Digital MRT / Gateway X — ชีต “รายการหนัง…” มีหลายกลุ่ม (Plan B, BMN, Content …) แต่ละกลุ่มมีหัวตาราง “รายชื่อหนังโฆษณา”
@@ -5273,7 +5284,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.7 (9 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.8 (9 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
