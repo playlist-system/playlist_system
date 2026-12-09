@@ -220,6 +220,7 @@
  *   เวอร์ชัน 5.7.5: แถบรอวันถัดไปทุกใบ • อ่าน Playlist เฉพาะแบบที่ใบเช็คใช้ • ชีตที่แถบวันที่เป็นตัวหนังสือไม่แก้ชีต
  *   เวอร์ชัน 5.7.6: อ่านแถบวันที่ที่พิมพ์เป็นตัวหนังสือได้
  *   เวอร์ชัน 5.7.7: วันออกจริงจาก Playlist ย้อนหลัง • แถวที่ทีมเขียน ออก ไว้แล้วไม่แตะ • ตัวอักษรตามใบ
+ *   เวอร์ชัน 5.7.8: เตือนเมื่อรหัสจอ Bangkok Jam เป็นของอีกแพค (ชื่อจอไม่ตรงกับ Playlist)
  * ======================================================================
  */
 
@@ -6623,6 +6624,65 @@ async function fillWb(f, on, metro, o) {
         for (const cn of av.filter(c => !av.includes(c - 1))) {
           const lc = n2col(cn - 1),
             ph = [];
+          /* 5.7.8: รหัสจอที่หัวคอลัมน์เป็นของอีกแพค (เช่น ชีต Bangkok Jam 2 เขียน BKJ1_24) — ระบบเติมตามชื่อชีต แต่ชื่อจอในใบผิด → เตือนให้แก้ */
+          {
+            const me = jm[1],
+              fN = f => 'Bangkok Jam ' + f,
+              pr = t => String(t).replace('_', ' '),
+              seen = new Set();
+            for (let c = cn; av.includes(c); c++) {
+              const C = n2col(c);
+              for (let r = 8; r <= 14; r++) {
+                const v = cl((ws[C + r] || {}).v).trim(),
+                  m = v.match(/^BKJ\s*([12])?\s*[-_]\s*(\d{1,3})(?!\d)/i);
+                if (!m) continue;
+                const f = m[1] || '1';
+                if (f === me || seen.has(v)) break;
+                seen.add(v);
+                const n = +m[2],
+                  ot = DB.find(x => x.m === 'Bangkok Jams' && x.sub && (f === '2') === /^BKJ2-/.test(x.c)),
+                  my = DB.find(x => x.m === 'Bangkok Jams' && x.sub && (me === '2') === /^BKJ2-/.test(x.c));
+                let loc = '';
+                for (let q = r + 1; q <= r + 5; q++) {
+                  const t = cl((ws[C + q] || {}).v).trim();
+                  if (/[\u0E00-\u0E7F]/.test(t) && t.length > loc.length) loc = t;
+                }
+                const L = nrm(loc),
+                  sug =
+                    my &&
+                    (Object.values(my.sub).find(
+                      t => L && L.length >= 4 && nrm(t.split('_').slice(1).join('_')).includes(L),
+                    ) ||
+                      my.sub[n]),
+                  oNm = ot && ot.sub[n];
+                rep.push([
+                  sn,
+                  v,
+                  'ตรวจ: ชื่อจอไม่ตรงกับ Playlist — ชีตนี้เป็นแพค ' +
+                    fN(me) +
+                    ' แต่รหัสจอเขียนว่า ' +
+                    v +
+                    ' ซึ่งเป็นรหัสของ ' +
+                    fN(f) +
+                    (oNm ? ' (ใน Playlist ของ ' + fN(f) + ' จอ ' + n + ' คือ ' + pr(oNm) + ')' : '') +
+                    (sug
+                      ? ' • ใน Playlist ของ ' +
+                        fN(me) +
+                        (sug === my.sub[n] && !(L && nrm(sug).includes(L))
+                          ? ' จอ ' + n + ' คือ '
+                          : ' จอที่ชื่อสถานที่ตรงกันคือ ') +
+                        pr(sug)
+                      : '') +
+                    ' • แก้รหัสจอในใบเช็ค (แถว ' +
+                    r +
+                    ') และดูว่ารายการหนังในชีตเป็นของ ' +
+                    fN(me),
+                  0,
+                ]);
+                break;
+              }
+            }
+          }
           for (let r = FIRST; r < FIRST + 10; r++) {
             const c = ws[lc + r];
             if (c && typeof c.v === 'string' && c.v.startsWith('#')) ph.push(c.v);
@@ -12773,6 +12833,28 @@ function parseSig(wb, media, map, opt) {
 const BKJSC = /^BKJ\s*2?\s*-\s*(\d{1,3})(?![\d])/i;
 function bkjSome(L, wb) {
   const dn = wb.SheetNames.find(n => /รายการหนังรายวัน/.test(n) && /BKJ\s*2/i.test(n));
+  /* 5.7.8: ชื่อจอย่อยของแพค (เช่น BKJ-24_ถนน… / BKJ2-24_แยก…) จากชีตใน Playlist — ใช้บอกชื่อที่ถูกเมื่อใบเช็คเขียนรหัสจอของอีกแพค */
+  {
+    const sub = {};
+    for (const n of wb.SheetNames) {
+      const ws = wb.Sheets[n];
+      if (!ws) continue;
+      for (const a in ws) {
+        if (a[0] === '!') continue;
+        const v = ws[a] && ws[a].v;
+        if (typeof v !== 'string' || v.length > 160) continue;
+        const m = v.trim().match(/^BKJ\s*(2)?\s*-\s*(\d{1,3})_(.+)$/i);
+        if (m) {
+          const f = m[1] ? '2' : '1';
+          (sub[f] = sub[f] || {})[+m[2]] = v.trim();
+        }
+      }
+    }
+    for (const s of L) {
+      const f = /^BKJ2-/.test(s.c) ? '2' : '1';
+      if (sub[f]) s.sub = sub[f];
+    }
+  }
   if (dn && L.some(s => /^BKJ2-/.test(s.c))) {
     let D = [];
     try {
@@ -13128,10 +13210,20 @@ async function slimXlsx(buf) {
           t = (m[0].match(/\bTarget="([^"]+)"/) || [])[1];
         if (id && t) T[id] = t.replace(/^\/?(xl\/)?/, 'xl/');
       }
+      const bkw = /<sheet\b[^>]*\bname="BKJ(\s*ALL|\s*2\s*-)/i.test(
+        wx,
+      ); /* 5.7.8: ไฟล์ Bangkok Jam อ่านชีต pack ทั้งชีต (รายชื่อจอย่อย) */
       for (const m of wx.matchAll(/<sheet\b[^>]*>/g)) {
         const nm = (m[0].match(/\bname="([^"]+)"/) || [])[1],
           id = (m[0].match(/\br:id="([^"]+)"/) || [])[1];
-        if (nm && id && T[id] && HELPSH.test(nm.replace(/&amp;/g, '&').trim())) HELP.add(T[id]);
+        if (
+          nm &&
+          id &&
+          T[id] &&
+          HELPSH.test(nm.replace(/&amp;/g, '&').trim()) &&
+          !(bkw && /^pack$/i.test(nm.trim()))
+        )
+          HELP.add(T[id]);
       }
     } catch (_) {}
     for (const k of Object.keys(z.files)) {
@@ -14261,7 +14353,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.7 (9 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.8 (9 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
