@@ -216,6 +216,7 @@
  *   เวอร์ชัน 5.7.1: Playlist ย้อนหลังตามวันที่ในใบเช็ค
  *   เวอร์ชัน 5.7.2: หนังที่เพิ่งได้ลงจอของทีมกลางรอบ ลงใต้วันที่เริ่มออน (ดู Playlist วันก่อน ๆ) • เลือกลงหนังที่ออนเฉพาะช่วงเวลา (จำนวนครั้ง 0)
  *   เวอร์ชัน 5.7.3: หนังออนเฉพาะช่วงเวลา ติ๊กในผลการเติมได้เลย + ปุ่มเติมใหม่ตอนนี้ • ติ๊กแยกแต่ละสื่อ
+ *   เวอร์ชัน 5.7.4: อ่านเลขจอ BKJ1_16 / METRO_11 ได้ • อ่าน Playlist ย้อนหลังไม่ข้ามวันที่มีแค่ไฟล์เก่า
  * ======================================================================
  */
 
@@ -832,6 +833,8 @@ const adDate = a => {
     return { sd: ok ? new Date(nd) : sd, ed, bd: { s: sd, e: ed, nd: ok ? nd : 0 } };
   };
 /* 5.5.31: ช่องชื่อหนังใน Playlist เป็นหมายเหตุ (เช่น “ให้ขึ้นสื่อทั้งหมดวันที่ 4 Nov’26 ทบสปอต”) — ภาษาไทย มีเว้นวรรค ไม่มี _ (ชื่อหนังจริงมี _ ทุกเรื่อง) → ไม่ใส่ บอกใน “ต้องแก้” */
+/* 5.7.4: เลขจอในหัวชีต BKJ / Metro — ใบทีมเขียนเลขอย่างเดียว (16) บางใบเขียน BKJ1_16 / BKJ2-24 / METRO_11 → อ่านเลขท้าย (เดิมอ่านไม่ออก หมายเหตุ “ขึ้นเฉพาะจอ …” / Metro ออนเฉพาะจอ เลยไม่มีผลกับใบนั้น) */
+const JNRE = /^(?:(?:BKJ|METRO)\s*\d?\s*[-_ ]\s*)?(\d{1,3})$/i;
 const RMK = v => {
   const t = String(v == null ? '' : v).trim();
   return !!t && !t.includes('_') && !/^#/.test(t) && /[\u0E00-\u0E7F]/.test(t) && /\s/.test(t);
@@ -1520,9 +1523,10 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
       if (!(x && /BANGKOK|BKJ|JAM|METRO/i.test(cl(x.v)))) continue;
       for (let c = c0 + 1; c < c0 + 60; c++) {
         const y = wsv[n2col(c) + r],
-          v = y ? cl(y.v) : '';
-        if (!/^\d{1,3}$/.test(v)) break;
-        s.add(+v);
+          v = y ? cl(y.v) : '',
+          m = v.match(JNRE);
+        if (!m) break;
+        s.add(+m[1]);
       }
       break;
     }
@@ -13624,9 +13628,10 @@ const jamNumsOf = (ws, lc) => {
     if (!(x && /BANGKOK|BKJ|JAM|METRO/i.test(cl(x.v)))) continue;
     for (let c = c0 + 1; c < c0 + 60; c++) {
       const y = ws[n2col(c) + r],
-        v = y ? cl(y.v) : '';
-      if (!/^\d{1,3}$/.test(v)) break;
-      s.add(+v);
+        v = y ? cl(y.v) : '',
+        m = v.match(JNRE);
+      if (!m) break;
+      s.add(+m[1]);
     }
     break;
   }
@@ -14120,7 +14125,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.3 (8 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.4 (9 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -19947,7 +19952,9 @@ async function lhLoad(Q) {
 async function plaGo(h, days, why) {
   h = h || PLA.h;
   if (!h || BUSY || FILLING) return;
-  const have = new Set(PFS.map(e => isoD(new Date(e.d))));
+  const have = new Set(
+    PFS.filter(plFull().F).map(e => isoD(new Date(e.d))),
+  ); /* 5.7.4: วันที่มี Playlist ครบวันแล้ว (เดิม: มีไฟล์ใดก็ได้ — ไฟล์ที่ไม่ได้ส่งทุกวัน เช่น LA PlanB_2026_12_03 ที่อยู่ทุกโฟลเดอร์ ทำให้ข้ามวันที่ 3 ทั้งวัน) */
   days = (days || plaDays()).filter(d => !have.has(d));
   if (!days.length) {
     if (why) {
@@ -20023,7 +20030,9 @@ async function plaAfter(n) {
     }
   const F = plaFrom();
   if (!F.ck) return;
-  const have = new Set(PFS.map(e => isoD(new Date(e.d)))),
+  const have = new Set(
+      PFS.filter(plFull().F).map(e => isoD(new Date(e.d))),
+    ) /* 5.7.4: วันที่มี Playlist ครบวันแล้ว (เดิม: มีไฟล์ใดก็ได้ — ไฟล์ที่ไม่ได้ส่งทุกวัน เช่น LA PlanB_2026_12_03 ที่อยู่ทุกโฟลเดอร์ ทำให้ข้ามวันที่ 3 ทั้งวัน) */,
     want = plaSpan(F.t, plaTd()).filter(d => !have.has(d) && !(PLA.dl || []).includes(d));
   if (!want.length) return;
   const why = `ใบเช็คเติมถึงวันที่ ${thdS(new Date(F.ck))}`;
