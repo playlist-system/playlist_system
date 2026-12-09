@@ -5407,7 +5407,7 @@ function readyOf(f){const nd=f.nd;if(!nd)return null;if(nd.bad)return{bad:nd.bad
  const items=[...M.values()].map(x=>({...x,sheets:[...x.sheets]})).sort((a,b)=>ord(a.k)-ord(b.k)),miss=items.filter(x=>!x.ok).length;
  return{items,miss,nf,warn,skip,empty:!items.length&&!nf.length&&!skip.length,ok:(items.length>0||skip.length>0)&&!miss&&!nf.length,sheets:nd.sheets}}
 function scanLater(){if(SCANNING||BUSY)return;const f=C.find(x=>!x.nd);if(!f)return;SCANNING=true;
- setTimeout(()=>{try{f.nd=sheetNeeds(f.buf,f.name)}catch(e){f.nd={bad:'ไฟล์เสียหรือเปิดไม่ได้'}}SCANNING=false;if(tab==='fl'||tab==='home')softView();else scanLater()},30)}
+ setTimeout(()=>{try{f.nd=sheetNeeds(f.buf,f.name)}catch(e){f.nd={bad:'ไฟล์เสียหรือเปิดไม่ได้'}}SCANNING=false;if(!C.some(x=>!x.nd))setTimeout(plaNeed,0);if(tab==='fl'||tab==='home')softView();else scanLater()},30)}
 
 /* ----- ชิ้นส่วนหน้าจอ ----- */
 const STEPS=[['dat','ใส่ Playlist'],['pl','ตรวจ / แก้ไข'],['fl','เติมใบเช็ครูป'],['res','ผลการเติม']];
@@ -6676,6 +6676,19 @@ async function plaScan(root,days){const files=[],kd=new Map(),fk=new Map(),got=[
   for(const[k,f]of by){kd.set(k+'|'+day,f.lastModified);fk.set(k+'|'+day,f);files.push(f)}if(by.size)got.push([day,by.size]);else miss.push(day)}
  return{files,kd,fk,got,miss}}
 const plaSig=f=>f.name+'|'+f.size;
+/* 5.7.5: อ่าน Playlist จากโฟลเดอร์เฉพาะแบบที่ใบเช็คใช้ — ระบบจำตอนกดเติม (ps_plause: แบบ → เวลาที่ใช้ล่าสุด นับแบบที่ใช้ภายใน 14 วัน)
+   ยังไม่เคยจำ / เลือก “อ่านทุกไฟล์เสมอ” (ps_plaall=1) → อ่านทุกไฟล์แบบเดิม • ไฟล์ที่ข้ามเก็บไว้ใน PLA.skm (แบบ|วัน → ไฟล์)
+   กด “อ่านไฟล์ที่ข้ามด้วย” หรือใบเช็คขาด Playlist แบบที่ต้องใช้ → อ่านไฟล์ที่ข้ามทั้งหมดเพิ่มให้ (plaNeed) */
+const PLUD=14;
+const plaUseMap=()=>{try{const o=JSON.parse(store.get('ps_plause')||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(_){return{}}};
+const plaUse=()=>{if(store.get('ps_plaall')==='1')return null;const o=plaUseMap(),t=Date.now()-PLUD*864e5,L=Object.keys(o).filter(k=>o[k]>=t);return L.length?new Set(L):null};
+const plaSkf=()=>[...((PLA.skm&&PLA.skm.values())||[])];
+const plaSkipT=fs=>{const K=fs.map(f=>plaKind(f.name)),n=K.filter(k=>/^NTW/.test(k)).length,o=[...new Set(K.filter(k=>!/^NTW/.test(k)))];return[...(n?[`NTW ${n} ไฟล์`]:[]),...o].join(', ')};
+function plaLearn(){const N=new Set();for(const f of C){const r=readyOf(f);if(r&&!r.bad&&r.items)for(const q of r.items)if(q.ok)N.add(q.k)}if(!N.size)return; /* ตอนกดเติม: แบบของไฟล์ที่มีจอที่ใบเช็คใช้ */
+ const o=plaUseMap(),now=Date.now();let n=0;for(const e of PFS){const k=plaKind(e.f);if(k&&(e.p||[]).some(x=>N.has(kindOfS(x)))){o[k]=now;n++}}if(!n)return;
+ for(const k of Object.keys(o))if(o[k]<now-60*864e5)delete o[k];store.set('ps_plause',JSON.stringify(o))}
+async function plaNeed(){if(BUSY||FILLING||last||!C.length)return;const L=plaSkf();if(!L.length)return;const R=C.map(readyOf);if(R.some(r=>!r)||!R.some(r=>r&&!r.bad&&!r.empty&&r.miss))return;
+ PLA.skm=new Map();await addAny('pl',L);MQN='done';note=`ใบเช็คต้องใช้ Playlist แบบที่ข้ามไว้ — อ่านเพิ่มให้แล้ว ${L.length} ไฟล์ (${plaSkipT(L)})`;view()}
 /* 5.7.2: Playlist วันก่อน ๆ ของรอบนี้ — ดูว่าหนังเริ่มออนจอของทีมวันไหน (layoutChk › lateDay) • ใช้ไฟล์ที่ใส่ไว้แล้ว (PFS) ก่อน วันที่ไม่มีอ่านจากโฟลเดอร์ Playlist รายวัน
    อ่านเฉพาะแบบของจอที่มีหนังแบบนี้ ไล่จากวันแรกของรอบ หยุดเมื่อรู้คำตอบครบ (หนังตกหล่นจริงมักรู้ตั้งแต่วันแรก)
    LHC: แบบ|วัน → จอที่อ่านได้ ([] = โฟลเดอร์ไม่มีไฟล์ของวันนั้น) • LHQ: หนังที่ยังไม่รู้คำตอบระหว่างเติมใบหนึ่ง (อ่านแล้วเติมใบนั้นใหม่) • LHG: อ่านโฟลเดอร์ได้ไหม (ไม่ได้ = ใช้เท่าที่ใส่ไว้) */
@@ -6698,14 +6711,17 @@ async function plaGo(h,days,why){h=h||PLA.h;if(!h||BUSY||FILLING)return;
  if(!days.length){if(why){MQN='done';note=`${why} — มี Playlist ของวันนั้นอยู่แล้ว`}return}
  const add=!!PFS.length;PLA={...PLA,h,name:h.name,st:'busy',upd:null,want:null,why:null};view();
  const root=await plaRoot(h);if(!root){PLA.st='bad';view();return}
- const S=await plaScan(root,days),seen=PLA.sig||new Set(),fs=S.files.filter(f=>{const g=plaSig(f);if(seen.has(g))return false;seen.add(g);return true}); /* ไฟล์เดียวกันหลายวัน (เช่น ฉบับล่าสุดของแบบที่ไม่ได้ส่งทุกวัน) ใส่ครั้งเดียว */
+ const S=await plaScan(root,days),seen=PLA.sig||new Set(),fs0=S.files.filter(f=>{const g=plaSig(f);if(seen.has(g))return false;seen.add(g);return true}); /* ไฟล์เดียวกันหลายวัน (เช่น ฉบับล่าสุดของแบบที่ไม่ได้ส่งทุกวัน) ใส่ครั้งเดียว */
+ const U=plaUse(),skm=PLA.skm||new Map();if(U)for(const[k,f]of S.fk){const kk=k.split('|')[0];if(!U.has(kk)&&!PFS.some(e=>plaKind(e.f)===kk))skm.set(k,f)} /* 5.7.5 */
+ const skS=new Set(skm.values()),fs=fs0.filter(f=>!skS.has(f)),nsk=fs0.length-fs.length;PLA.skm=skm;
  const kd=PLA.kd||new Map();for(const[k,t]of S.kd)kd.set(k,t);
  Object.assign(PLA,{dl:[...new Set([...(PLA.dl||[]),...days])].sort(),kd,sig:seen,miss:S.miss,at:Date.now()});
+ if(!fs.length&&nsk){PLA.st='ok';MQN='done';note=`${why?why+' — ':''}ข้าม ${nsk} ไฟล์ที่ใบเช็คไม่ได้ใช้`;view();return}
  if(!fs.length){if(add){PLA.st='ok';MQN='warn';note=`${why?why+' — ':''}โฟลเดอร์ “${PLA.name}” ไม่มี Playlist ของวันที่ ${S.miss.map(plaThd).join(', ')}`}else PLA.st='empty';view();return}
  PLA.st='ok';await addAny('pl',fs);
  const nd=S.got.length,last1=days[days.length-1],isT=last1===isoD(new Date(plaTd())),ms=S.miss.filter(d=>d!==last1||!nd||!isT);MQN='done';
  note=(why?why+' — ':'')+(nd>1?`อ่าน Playlist ${nd} วัน (${plaRng(S.got.map(x=>x[0]))}) ${add?'เพิ่มให้แล้ว':'แล้ว'} ${fs.length} ไฟล์ จากโฟลเดอร์ “${PLA.name}” — ระบบเรียงวันให้แล้ว กดเติมครั้งเดียวได้ทุกวัน`:`อ่าน Playlist วันที่ ${plaThd(S.got[0][0])} ${add?'เพิ่มให้แล้ว':'แล้ว'} ${fs.length} ไฟล์ จากโฟลเดอร์ “${PLA.name}”`)+
-  (ms.length?` • โฟลเดอร์ไม่มีไฟล์ของ ${ms.map(plaThd).join(', ')}`:'')+(isT&&S.miss.includes(last1)&&nd?` • ยังไม่มีไฟล์ของวันนี้ (${plaThd(last1)}) — มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง`:'');view()}
+  (ms.length?` • โฟลเดอร์ไม่มีไฟล์ของ ${ms.map(plaThd).join(', ')}`:'')+(isT&&S.miss.includes(last1)&&nd?` • ยังไม่มีไฟล์ของวันนี้ (${plaThd(last1)}) — มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง`:'')+(nsk?` • ข้าม ${nsk} ไฟล์ที่ใบเช็คไม่ได้ใช้`:'');view();if(C.length)setTimeout(plaNeed,0)}
 /* 5.7.1: ใส่ใบเช็คแล้ว → ดูว่าใบเติมถึงวันไหน ขาด Playlist วันไหน อ่านจากโฟลเดอร์มาเพิ่มให้ (ไม่ต้องพึ่งวันที่ที่จำไว้ในเครื่อง) */
 async function plaAfter(n){if(BUSY||FILLING){if((n|0)<60)setTimeout(()=>plaAfter((n|0)+1),250);return}if(!FSA||!PLA.h||['stop','none','boot','bad','busy'].includes(PLA.st)||last||!C.length)return;
  for(const f of C)if(f.ckt===undefined){f.ckt=ckThru(f);await new Promise(r=>setTimeout(r,0))}
@@ -6720,7 +6736,8 @@ async function plaBoot(){if(!FSA)return;let h=null;try{h=await HDB.get('pld')}ca
 async function plaPeek(){if(!FSA||BUSY||FILLING||document.hidden||Date.now()-PLAT<20000||!PLA.h||!['empty','ok'].includes(PLA.st))return;PLAT=Date.now();
  if(!(await fsHas(PLA.h,'read')))return;if(PLA.st==='empty'){if(!PFS.length&&!last)await plaGo(PLA.h);return}
  if(last||!PLA.dl)return;const root=await plaRoot(PLA.h);if(!root)return;const S=await plaScan(root,PLA.dl),add=[],upd=new Set();
- for(const[k,t]of S.kd){const o=PLA.kd.get(k);if(o===undefined){const f=S.fk.get(k);if(!PLA.sig.has(plaSig(f))){add.push(f);PLA.sig.add(plaSig(f))}PLA.kd.set(k,t)}else if(t>o)upd.add(k.split('|')[0])}
+ const U=plaUse();for(const[k,t]of S.kd){const o=PLA.kd.get(k),kk=k.split('|')[0];if(U&&!U.has(kk)&&!PFS.some(e=>plaKind(e.f)===kk)){const f=S.fk.get(k);if(f&&(o===undefined||t>o)){(PLA.skm||(PLA.skm=new Map())).set(k,f);PLA.sig.add(plaSig(f))}PLA.kd.set(k,t);continue} /* 5.7.5: แบบที่ข้าม เก็บฉบับล่าสุดไว้ ไม่ใส่ ไม่เตือน */
+  if(o===undefined){const f=S.fk.get(k);if(!PLA.sig.has(plaSig(f))){add.push(f);PLA.sig.add(plaSig(f))}PLA.kd.set(k,t)}else if(t>o)upd.add(k.split('|')[0])}
  if(add.length&&!BUSY&&!FILLING&&!last){await addAny('pl',add);MQN='done';note=`มี Playlist เข้ามาใหม่ ${add.length} ไฟล์ (${[...new Set(add.map(f=>plaKind(f.name)))].join(', ')}) — ใส่ให้แล้ว`}
  PLA.upd=upd.size?[...upd]:null;if(add.length||upd.size)view()}
 addEventListener('focus',()=>{plaPeek()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)plaPeek()});
@@ -6732,6 +6749,7 @@ function plaStrip(main){const A=PLA;if(main&&PFS.length&&!['ok','busy'].includes
  else if(A.st==='busy'){c=' busy';t=`กำลังอ่าน Playlist จากโฟลเดอร์ “${nm}” …`;x='อ่านไฟล์ในเครื่องนี้ ไม่ได้ส่งไปที่ไหน'}
  else if(A.st==='empty'){c=' wr';t=`โฟลเดอร์ “${nm}” ยังไม่มี Playlist ของวันที่ ${cur}`;x=`PLAYLIST INBOX ดึงจากอีเมลทุกชั่วโมง ไฟล์มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง หรือกดอ่านอีกครั้ง • ${plaFr('ต้องการวันก่อนหน้า: อ่านตั้งแต่')}`;b=plaBtn('plare',IC.reset+'อ่านอีกครั้ง')}
  else if(A.st==='bad'){c=' wr';t=`โฟลเดอร์ “${nm}” ไม่มีโฟลเดอร์ Playlist ของแต่ละวัน`;x='เลือกโฟลเดอร์ “Playlist รายวัน” ที่ข้างในมีโฟลเดอร์ Playlist_ปปปป-ดด-วว (เช่น G:\\My Drive\\Playlist รายวัน)';b=plaBtn('plaset',IC.folder+'เลือกโฟลเดอร์ใหม่')}
+ else if(A.st==='ok'&&plaSkf().length&&!last&&!A.upd){const L=plaSkf();t=`อ่าน Playlist วันที่ ${cur} แล้ว ${PFS.length} ไฟล์ — ข้าม ${L.length} ไฟล์ที่ใบเช็คไม่ได้ใช้`;x=`ข้าม: ${esc(plaSkipT(L))} • ใส่ใบเช็คที่ต้องใช้ไฟล์เหล่านี้ ระบบอ่านเพิ่มให้เอง`;b=plaBtn('plaall',IC.up+'อ่านไฟล์ที่ข้ามด้วย')} /* 5.7.5 */
  else if(A.st==='ok'&&A.upd&&!last){c=' wr';t=`มีฉบับใหม่กว่าที่ใส่ไว้: ${esc(A.upd.join(', '))}`;x='ส่งมาหลังจากระบบอ่านไปแล้ว (เช่น ฉบับแก้ไข) — กดอ่านใหม่เพื่อใช้ฉบับล่าสุด ใบเช็คที่ใส่ไว้ยังอยู่';b=plaBtn('plare',IC.reset+'อ่าน Playlist ใหม่')}
  else return'';
  return`<div class="plast${c}" role="status"><span class="plai">${IC.folder}</span><div class="plat"><b>${t}</b><span>${x}</span></div>${b?`<div class="b5bt">${b}</div>`:''}</div>`}
@@ -6739,7 +6757,7 @@ const plaFr=lab=>{const td=plaTd(),y=isoD(new Date(td-864e5));return`<label clas
 function plaOth(){if(!FSA)return'';const A=PLA,nm=esc(A.name||'');
  if(A.st==='none'||A.st==='boot')return`<p class="plaoth">${IC.folder}<span>ให้ Playlist เข้ามาเองตอนเปิดระบบ</span><button class="linkb" data-a="plaset">เลือกโฟลเดอร์ Playlist รายวัน</button></p>`;
  if(A.st==='stop')return`<p class="plaoth">${IC.folder}<span>ปิดการอ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b> ไว้</span><button class="linkb" data-a="plaon">เปิดอีกครั้ง</button></p>`;
- return`<p class="plaoth">${IC.folder}<span>อ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b>${A.at?` (ล่าสุด ${new Date(A.at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.)`:''}</span><button class="linkb" data-a="plare">อ่านใหม่</button>·<button class="linkb" data-a="plaset">เปลี่ยนโฟลเดอร์</button>·<button class="linkb" data-a="plaoff">ไม่ต้องอ่านเอง</button></p><p class="plaoth">${IC.cal||IC.folder}<span>${plaFr('อ่าน Playlist ย้อนหลังตั้งแต่วันที่')}</span></p>`}
+ return`<p class="plaoth">${IC.folder}<span>อ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b>${A.at?` (ล่าสุด ${new Date(A.at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})} น.)`:''}</span><button class="linkb" data-a="plare">อ่านใหม่</button>·<button class="linkb" data-a="plaset">เปลี่ยนโฟลเดอร์</button>·<button class="linkb" data-a="plaoff">ไม่ต้องอ่านเอง</button></p>${store.get('ps_plaall')==='1'?`<p class="plaoth">${IC.folder}<span>อ่านทุกไฟล์ในโฟลเดอร์</span><button class="linkb" data-a="plause">อ่านเฉพาะแบบที่ใบเช็คใช้</button></p>`:plaUse()?`<p class="plaoth">${IC.folder}<span>อ่านเฉพาะ Playlist แบบที่ใบเช็คใช้ (${plaUse().size} แบบ — ระบบจำจากการกดเติม)</span><button class="linkb" data-a="plaallon">อ่านทุกไฟล์เสมอ</button></p>`:''}<p class="plaoth">${IC.cal||IC.folder}<span>${plaFr('อ่าน Playlist ย้อนหลังตั้งแต่วันที่')}</span></p>`}
 let PLP=null; /* {w: หน้าต่างที่เปิด, t: เวลาที่ได้ข่าวล่าสุด, iv: ตัวจับเวลา, st: ขั้นที่หน้า INBOX บอกมา (load/ask/zip), lab: ข้อความบนปุ่ม, late: รอนานแล้ว (ปุ่มกดได้ = เปิดหน้านั้นขึ้นมา)} */
 /* 5.5.77: ปุ่มบอกว่าหน้า PLAYLIST INBOX ทำอะไรอยู่ (INBOX ส่งสถานะมา) • รอนานก็ไม่ปิดหน้านั้นทิ้ง — วันจันทร์ต้องเลือกวันและรวมไฟล์หลายวัน */
 const plpLab=t=>{if(!PLP)return;PLP.lab=t;document.querySelectorAll('[data-a="plpull"] .plpl').forEach(e=>e.textContent=t)};
@@ -7246,11 +7264,14 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
   await plaGo(h,PLA.want||undefined,PLA.why||undefined)},
  plare:async()=>{if(BUSY||FILLING||!PLA.h)return;if(PFS.length){if(!confirm('อ่าน Playlist ใหม่จากโฟลเดอร์? (Playlist ที่ใส่ไว้และผลการเติมจะถูกล้าง ใบเช็คที่ใส่ไว้ยังอยู่)'))return;
    DB=[];PFS=[];PLD=null;PLM={};PLX=[];PLI=[];OP.base='';BASEERR='';last=null;LIT=new Set()}
-  Object.assign(PLA,{sig:null,kd:null,dl:null,upd:null});LHC=new Map(); /* อ่านใหม่ทั้งหมด ไม่ข้ามไฟล์ที่เคยใส่ */
+  Object.assign(PLA,{sig:null,kd:null,dl:null,upd:null});LHC=new Map();PLA.skm=null; /* อ่านใหม่ทั้งหมด ไม่ข้ามไฟล์ที่เคยใส่ */
   if(!(await fsHas(PLA.h,'read'))){PLA.st='need';return ACT.plaperm()}await plaGo(PLA.h)},
  plafrom:async()=>{if(BUSY||FILLING||!PLA.h)return;const v=($('#pla_from')||{}).value,t=v?Date.parse(v+'T00:00:00Z'):NaN,td=plaTd();
   if(isNaN(t)||t>td||td-t>31*864e5){MQN='warn';note='เลือกวันที่ย้อนหลังไม่เกิน 31 วัน';return}const days=plaSpan(t,td),why=`อ่านย้อนหลังตั้งแต่วันที่ ${thdS(new Date(t))}`;
   if(!(await fsHas(PLA.h,'read'))){PLA={...PLA,st:'need',want:days,why};return ACT.plaperm()}await plaGo(PLA.h,days,why)},
+ plaall:async()=>{if(BUSY||FILLING)return;const L=plaSkf();PLA.skm=new Map();if(!L.length)return;await addAny('pl',L);MQN='done';note=`อ่านไฟล์ที่ข้ามไว้เพิ่มแล้ว ${L.length} ไฟล์`}, /* 5.7.5 */
+ plaallon:async()=>{store.set('ps_plaall','1');await ACT.plaall();note=note||'ต่อไปอ่านทุกไฟล์ในโฟลเดอร์'},
+ plause:()=>{store.set('ps_plaall','0');note='ต่อไปอ่านเฉพาะ Playlist แบบที่ใบเช็คใช้ (ระบบจำจากการกดเติม)'},
  plaoff:()=>{store.set('ps_pla','0');PLA={...PLA,st:'stop'};note='ปิดการอ่าน Playlist เองแล้ว — เปิดอีกครั้งได้ที่ “อื่น ๆ เกี่ยวกับ Playlist”'},
  plaon:async()=>{store.set('ps_pla','1');PLA={...PLA,st:'need'};if(!PFS.length&&PLA.h&&await fsHas(PLA.h,'read'))await plaGo(PLA.h)},
  wday:k=>{WDAY=k?+k:null},flv:k=>{FLV=k||'k';FOCUSSEL=`.fseg [data-k="${FLV}"]`}, /* 5.5.59 */
@@ -7582,7 +7603,7 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  /* เติมใบเช็ค: เหมือนเวอร์ชัน 1.0 แต่ล็อกหน้าจอระหว่างเติม และไฟล์ที่เปิดไม่ได้ไม่ทำให้ไฟล์อื่นล้ม */
  fill:async()=>{if(FILLING||BUSY)return;if(!DB.length){note='ยังไม่ได้ใส่ Playlist ของวันนี้ — ใส่ไฟล์ที่ขั้นที่ 1 ก่อน';return}const MD=plDays();if(BASEERR&&!MD){note='แก้วันที่ทำงานให้ถูกต้องก่อน';return}
   const o={...OP,W:workDate()};if(!MD&&o.hand&&!o.W){note='ไม่พบวันที่ Playlist — ใส่วันที่ทำงานเอง เช่น 2-Oct-26';return}
-  const list=[...C];if(!list.length)return;{const ps=PLI.filter(x=>x.lv==='stop'&&!x.ack);if(ps.length&&!confirm(`ด่านตรวจ Playlist พบ ${ps.length} เรื่องที่ระบบอาจอ่านผิด:\n\n${ps.slice(0,6).map(x=>'• '+x.f+': '+x.t).join('\n')}${ps.length>6?'\n…':''}\n\nเติมต่อเลยไหม? (กด Cancel เพื่อกลับไปตรวจ)`))return}if(last&&!last.saved&&!FQ&&!confirm('ผลการเติมครั้งก่อนยังไม่ได้บันทึกหรือดาวน์โหลด ถ้าเติมใหม่ ผลเดิมจะหายไป ต้องการเติมใหม่เลยไหม?'))return;FILLING=true;TB0=new Set(TBIN);
+  const list=[...C];if(!list.length)return;{const ps=PLI.filter(x=>x.lv==='stop'&&!x.ack);if(ps.length&&!confirm(`ด่านตรวจ Playlist พบ ${ps.length} เรื่องที่ระบบอาจอ่านผิด:\n\n${ps.slice(0,6).map(x=>'• '+x.f+': '+x.t).join('\n')}${ps.length>6?'\n…':''}\n\nเติมต่อเลยไหม? (กด Cancel เพื่อกลับไปตรวจ)`))return}if(last&&!last.saved&&!FQ&&!confirm('ผลการเติมครั้งก่อนยังไม่ได้บันทึกหรือดาวน์โหลด ถ้าเติมใหม่ ผลเดิมจะหายไป ต้องการเติมใหม่เลยไหม?'))return;FILLING=true;TB0=new Set(TBIN);try{plaLearn()}catch(_){}
   try{AMV0=null;SHX0=null;OHX=[];for(let i=0;i<list.length;i++){const f=list[i];let z=null;try{z=await oldHdrFix(f.buf)}catch(_){z=null}if(z&&z.fixed.length){list[i]={...f,buf:z.buf,nd:null,oh:z.fixed};OHX.push([f.name,z.fixed])}} /* 5.5.28: ใบแบบเก่า */
    {const AM=await autoMv(list);if(AM.names.length)list.splice(0,list.length,...AM.list);AMV0=AM} /* 5.5.21 */
    SHX0=await shutRun(list); /* 5.5.71 */
