@@ -2023,6 +2023,8 @@ function layoutChk(sh,jobs,o,ST,W,wsv){
  const isBar=r=>{if(barD(r))return true;const st=sh.getS(b0.lc,r);return st!=null&&DKBo.test(ST.fillOf(st))};
  const bars=[];let last=hr;
  for(let r=hr;r<=hr+SCAN;r++){if(isBar(r)){bars.push([r,barD(r)]);last=r;continue}if(B.some(b=>vOf(b.lc,r)||/^ออก(วันที่)?\s*\d/.test(vOf(b.nc,r))))last=r}
+ {const TX=/^\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}$/,tx=[];for(let r=hr;r<=last+3;r++)for(const b of B){const c=[b.nc,b.lc].find(c=>c&&numAt(c,r)==null&&TX.test(vOf(c,r)));if(c){tx.push([c+r,vOf(c,r)]);break}}
+  if(tx.length)return{skip:`แถบวันที่ในชีตนี้พิมพ์เป็นตัวหนังสือ ${tx.length} แถบ (เช่น “${tx[0][1]}” ที่ช่อง ${tx[0][0]}) ระบบอ่านเป็นวันที่ไม่ได้ — ไม่ได้แก้ชีตนี้ เพื่อไม่ให้รายการทั้งชีตเพี้ยน • แก้: พิมพ์วันที่ในแถบเหล่านี้ใหม่ให้ Excel รู้ว่าเป็นวันที่ (ตัวเลขชิดขวาในช่อง) แล้วเติมอีกครั้ง`}} /* 5.7.5 */
  let THRU=null; /* 5.5.80: ชีตนี้เติมถึงวันไหนแล้ว (ใช้กันวันออกย้อนไปก่อนวันที่เติมไว้) */
  {let th=null;for(let i=0;i<bars.length;i++){const[r0,d]=bars[i];if(!d)continue;const r1=i+1<bars.length?bars[i+1][0]:last+1;let has=false;for(let r=r0+1;r<r1&&!has;r++)if(B.some(b=>vOf(b.lc,r)))has=true;if(has&&(!th||+d>+th))th=d}
   {const Wd=bars.length&&bars[0][1]?bars[0][1]:new Date(dd);for(let r=hr;r<=last;r++)for(const b of B){const m=vOf(b.nc,r).match(/^ออก(?:วันที่)?\s*(\d{1,2})(?:\s*\/\s*(\d{1,2})\s*\/\s*(\d{2,4}))?/);if(!m)continue;const x=m[2]?new Date(Date.UTC(yy(m[3]),+m[2]-1,+m[1])):new Date(Date.UTC(Wd.getUTCFullYear(),Wd.getUTCMonth(),+m[1]));if(!isNaN(+x)&&(!th||+x>+th))th=x}} /* “ออกวันที่” ที่ลงไว้แล้ว = เติมถึงวันนั้นแล้ว (ออก 19 แบบไม่มีเดือน = เดือนของแถบแรกในชีต) */
@@ -6687,8 +6689,11 @@ const plaSkipT=fs=>{const K=fs.map(f=>plaKind(f.name)),n=K.filter(k=>/^NTW/.test
 function plaLearn(){const N=new Set();for(const f of C){const r=readyOf(f);if(r&&!r.bad&&r.items)for(const q of r.items)if(q.ok)N.add(q.k)}if(!N.size)return; /* ตอนกดเติม: แบบของไฟล์ที่มีจอที่ใบเช็คใช้ */
  const o=plaUseMap(),now=Date.now();let n=0;for(const e of PFS){const k=plaKind(e.f);if(k&&(e.p||[]).some(x=>N.has(kindOfS(x)))){o[k]=now;n++}}if(!n)return;
  for(const k of Object.keys(o))if(o[k]<now-60*864e5)delete o[k];store.set('ps_plause',JSON.stringify(o))}
-async function plaNeed(){if(BUSY||FILLING||last||!C.length)return;const L=plaSkf();if(!L.length)return;const R=C.map(readyOf);if(R.some(r=>!r)||!R.some(r=>r&&!r.bad&&!r.empty&&r.miss))return;
- PLA.skm=new Map();await addAny('pl',L);MQN='done';note=`ใบเช็คต้องใช้ Playlist แบบที่ข้ามไว้ — อ่านเพิ่มให้แล้ว ${L.length} ไฟล์ (${plaSkipT(L)})`;view()}
+const plaK2L=k=>String(k||'').replace(/^แยกจอ /,'').replace(/^NTW .*/,'NTW').replace(/^Parc Paragon$/,'Parc Paragon / Interchange').toLowerCase(); /* แบบไฟล์ (PLK) → ชื่อแบบในใบเช็ค (KINDS) */
+async function plaNeed(){if(BUSY||FILLING||last||!C.length)return;const L0=plaSkf();if(!L0.length)return;const R=C.map(readyOf);if(R.some(r=>!r))return;
+ const M=new Set();for(const r of R)if(r&&!r.bad&&r.items)for(const q of r.items)if(!q.ok)M.add(String(q.k).toLowerCase());if(!M.size)return;
+ const L=L0.filter(f=>M.has(plaK2L(plaKind(f.name))));if(!L.length)return; /* ขาดแบบที่โฟลเดอร์ไม่มีเลย → ไม่อ่านไฟล์อื่น */
+ for(const[k,f]of[...PLA.skm])if(L.includes(f))PLA.skm.delete(k);await addAny('pl',L);MQN='done';note=`ใบเช็คต้องใช้ Playlist แบบที่ข้ามไว้ — อ่านเพิ่มให้แล้ว ${L.length} ไฟล์ (${plaSkipT(L)})`;view()}
 /* 5.7.2: Playlist วันก่อน ๆ ของรอบนี้ — ดูว่าหนังเริ่มออนจอของทีมวันไหน (layoutChk › lateDay) • ใช้ไฟล์ที่ใส่ไว้แล้ว (PFS) ก่อน วันที่ไม่มีอ่านจากโฟลเดอร์ Playlist รายวัน
    อ่านเฉพาะแบบของจอที่มีหนังแบบนี้ ไล่จากวันแรกของรอบ หยุดเมื่อรู้คำตอบครบ (หนังตกหล่นจริงมักรู้ตั้งแต่วันแรก)
    LHC: แบบ|วัน → จอที่อ่านได้ ([] = โฟลเดอร์ไม่มีไฟล์ของวันนั้น) • LHQ: หนังที่ยังไม่รู้คำตอบระหว่างเติมใบหนึ่ง (อ่านแล้วเติมใบนั้นใหม่) • LHG: อ่านโฟลเดอร์ได้ไหม (ไม่ได้ = ใช้เท่าที่ใส่ไว้) */
