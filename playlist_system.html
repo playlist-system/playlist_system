@@ -3136,15 +3136,8 @@ const arrangeWb = (() => {
     }
     for (const mv of moves) if (newName[mv.to]) (mv.to = newName[mv.to]), (mv.created = true);
     for (const k in newName) (plan[newName[k]] = plan[k]), delete plan[k];
-    /* เรียงตามเลขจอ — 5.7.7: เฉพาะชีตที่มีจอย้ายเข้ามา / ชีตที่สร้างใหม่ • จอเดิมคงลำดับเดิม จอที่ย้ายเข้ามาแทรกก่อนจอแรกที่เลขมากกว่า (เดิมเรียงใหม่ทุกชีตที่ยังไม่เรียง คอลัมน์จอสลับทั้งที่ไม่มีจอย้าย) */
-    for (const sn in plan) if (opt.sort) {
-      if (!info[sn]) { plan[sn].sort((a, b) => cmpN(a.code, b.code)); continue; }
-      const inc = plan[sn].filter(x => x.from !== sn).sort((a, b) => cmpN(a.code, b.code));
-      if (!inc.length) continue;
-      const out = plan[sn].filter(x => x.from === sn);
-      for (const e of inc) { const i = out.findIndex(x => cmpN(x.code, e.code) > 0); if (i >= 0) out.splice(i, 0, e); else out.push(e); }
-      plan[sn] = out;
-    }
+    /* เรียงตามเลขจอ */
+    for (const sn in plan) if (opt.sort) plan[sn].sort((a, b) => cmpN(a.code, b.code));
     /* ชีตที่ต้องแก้ */
     const touched = new Set();
     for (const sn in plan) {
@@ -5774,7 +5767,7 @@ function vFl(){const ms=['ทั้งหมด',...new Set(DB.filter(s=>/^(40|8
  <div class="opt"><label class="cb"><input type="checkbox" id="o_dd" aria-describedby="d_dd"> ตัดชื่อซ้ำในจอเดียวกัน</label><small id="d_dd">หนังชื่อเดียวกันที่อยู่ใน Playlist 2 แถวในจอเดียว (เช่น ออน 2 ช่วงเวลา) ลงใบเช็คแถวเดียว ถ้าไม่ติ๊กจะลง 2 แถวซ้ำกัน <b>แนะนำ: ติ๊ก</b></small></div>
  <div class="opt"><label class="fld"><span>วันที่ 16 เป็นต้นไป</span><select id="o_r2" aria-describedby="d_r2" ${OP.hand?'':'disabled'}><option value="cont">ทำต่อในรายการเดิม</option><option value="new">เริ่มรายการใหม่ใต้แถบ 16</option></select></label><small id="d_r2"><b>ทำต่อในรายการเดิม</b> = แบบที่ทีมทำ: หนังเดิมอยู่ที่เดิม หนังที่ต่อสัญญา / ขึ้นใหม่วันที่ 16 ลงแถวใหม่ใต้แถบ 16 และแถวเดิมใส่ “ออกวันที่ 16” พอหนังถอดจริง ใส่วันถอดทั้งสองแถว <b>เริ่มรายการใหม่</b> = แบบเวอร์ชัน 2.3: ลงหนังที่ออนอยู่ทั้งหมดใหม่ใต้แถบ 16 ต่อท้ายรอบ 1–15 <b>แนะนำ: ทำต่อในรายการเดิม</b></small></div>
  <div class="opt"><label class="cb"><input type="checkbox" id="o_arrmk" aria-describedby="d_arrmk" ${OP.arr?'':'disabled'}> สร้างชีตใหม่ถ้าไม่มีชีตของแพคนั้น</label><small id="d_arrmk">จอย้ายแพค ย้ายชีตให้: ถ้าไฟล์ไม่มีชีตของแพคใหม่ (เช่น ไม่มีชีต CITY) ระบบสร้างชีตให้จากหน้าตาของชีตเดิม ถ้าไม่ติ๊ก จอนั้นอยู่ที่เดิมและขึ้นในรายการ “ไม่ได้ย้าย” <b>แนะนำ: ติ๊ก</b></small></div>
- <div class="opt"><label class="cb"><input type="checkbox" id="o_arrsort" aria-describedby="d_arrsort" ${OP.arr?'':'disabled'}> เรียงจอในชีตตามเลขจอ</label><small id="d_arrsort">จอย้ายแพค ย้ายชีตให้: จอที่ย้ายเข้ามาวางตามลำดับเลขจอ (จอเดิมในชีตอยู่ที่เดิม ชีตที่ไม่มีจอย้ายเข้าไม่ถูกเรียงใหม่) ถ้าไม่ติ๊ก จอที่ย้ายเข้ามาต่อท้ายทางขวา <b>แนะนำ: ติ๊ก</b></small></div>
+ <div class="opt"><label class="cb"><input type="checkbox" id="o_arrsort" aria-describedby="d_arrsort" ${OP.arr?'':'disabled'}> เรียงจอในชีตตามเลขจอ</label><small id="d_arrsort">จอย้ายแพค ย้ายชีตให้: จอที่ย้ายเข้ามาวางตามลำดับเลขจอ (ชีตที่จอยังไม่เรียงจะถูกเรียงให้ด้วย) ถ้าไม่ติ๊ก จอที่ย้ายเข้ามาต่อท้ายทางขวา <b>แนะนำ: ติ๊ก</b></small></div>
  <div class="opt"><label class="cb"><input type="checkbox" id="o_off" aria-describedby="d_off"> รวมรายการปลดต่อท้าย</label><small id="d_off">เขียนรายชื่อหนังที่ปลด/ถอดแล้วต่อท้ายตาราง ใช้ตรวจว่าเรื่องไหนถอดไปแล้ว อย่าใช้กับไฟล์ที่จะส่งงาน <b>แนะนำ: ไม่ติ๊ก</b></small></div>
  </div></div>
  <div class="b5dwf"><button class="btn secondary" data-a="optreset" ${optChanged().length?'':'disabled'}>คืนค่าแนะนำทั้งหมด</button><button class="btn primary" data-a="b5set">เสร็จ</button></div></aside></div>`;
