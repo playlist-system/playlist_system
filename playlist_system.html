@@ -1960,6 +1960,8 @@ function autoBase(){const c=new Map();for(const s of DB)for(const r of s.rows)if
 const adDate=a=>{const m=String(a).match(/(?:^|[^A-Za-z\d])(\d{1,2})[-_ ]?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[-_ ]?(\d{2}|\d{4})(?![A-Za-z\d])/i);return m&&+m[1]>=1&&+m[1]<=31?Date.UTC(yy(m[3]),MON[m[2].toLowerCase()],+m[1]):0},
  sdOf=r=>{const sd=parseD(r.s),ed=parseD(r.e);if(!sd||!ed||+sd<=+ed)return{sd,ed};const nd=adDate(r.ad),ok=nd&&nd<=+ed;return{sd:ok?new Date(nd):sd,ed,bd:{s:sd,e:ed,nd:ok?nd:0}}};
 /* 5.5.31: ช่องชื่อหนังใน Playlist เป็นหมายเหตุ (เช่น “ให้ขึ้นสื่อทั้งหมดวันที่ 4 Nov’26 ทบสปอต”) — ภาษาไทย มีเว้นวรรค ไม่มี _ (ชื่อหนังจริงมี _ ทุกเรื่อง) → ไม่ใส่ บอกใน “ต้องแก้” */
+/* 5.7.4: เลขจอในหัวชีต BKJ / Metro — ใบทีมเขียนเลขอย่างเดียว (16) บางใบเขียน BKJ1_16 / BKJ2-24 / METRO_11 → อ่านเลขท้าย (เดิมอ่านไม่ออก หมายเหตุ “ขึ้นเฉพาะจอ …” / Metro ออนเฉพาะจอ เลยไม่มีผลกับใบนั้น) */
+const JNRE=/^(?:(?:BKJ|METRO)\s*\d?\s*[-_ ]\s*)?(\d{1,3})$/i;
 const RMK=v=>{const t=String(v==null?'':v).trim();return!!t&&!t.includes('_')&&!/^#/.test(t)&&/[\u0E00-\u0E7F]/.test(t)&&/\s/.test(t)};
 function chkRows(scr,o,kind){let L=scr.rows.filter(r=>o.off||!r.off);if(o.newOnly)L=L.filter(isNew);const stl=!!(o.W&&scr.pd&&+scr.pd<+o.W&&KINDS.some(K=>K.v&&K.has(scr))); /* 4.4 */
  const RM=new Set(); /* 5.5.34: แถวหมายเหตุที่ระบบตัดออกจริง (แถวที่กฎอื่นตัดอยู่แล้ว เช่น “เวลารวม 00:30:00” จำนวนครั้ง 0 ไม่นับ) */
@@ -2045,7 +2047,7 @@ function layoutChk(sh,jobs,o,ST,W,wsv){
  /* เก็บวันที่ถ่าย/ตัวเลขที่ใส่ไว้ในช่องหลังชื่อหนัง (ทุกจอของบล็อก) — ย้ายตามชื่อหนังเฉพาะในเดือนเดียวกัน ขึ้นเดือนใหม่ล้างทุกช่อง */
  let moved=0,dropped=0,cleared=0,kept=0,merged=0,gone=0,today=0,nost=0,renew=0,back=0,fdrop=0,lateA=0,lateB=0;
  /* BKJ: หมายเหตุ “ขึ้นเฉพาะ BKJ2-24,…” / “ยกเว้นจอ BKJ-12,…” / “ไม่ออน BKJ2-35” เทียบกับเลขจอที่หัวคอลัมน์ของใบเช็ค */
- const jamNums=b=>{const s=new Set(),c0=col2n(b.lc);for(let r=8;r<=14;r++){const x=wsv&&wsv[b.lc+r];if(!(x&&/BANGKOK|BKJ|JAM|METRO/i.test(cl(x.v))))continue;for(let c=c0+1;c<c0+60;c++){const y=wsv[n2col(c)+r],v=y?cl(y.v):'';if(!/^\d{1,3}$/.test(v))break;s.add(+v)}break}return s};
+ const jamNums=b=>{const s=new Set(),c0=col2n(b.lc);for(let r=8;r<=14;r++){const x=wsv&&wsv[b.lc+r];if(!(x&&/BANGKOK|BKJ|JAM|METRO/i.test(cl(x.v))))continue;for(let c=c0+1;c<c0+60;c++){const y=wsv[n2col(c)+r],v=y?cl(y.v):'',m=v.match(JNRE);if(!m)break;s.add(+m[1])}break}return s};
  const nameSkip=(ad,nums)=>{const m=String(ad||'').match(/Screen\s*(\d+(?:\s*(?:and|&|,|_)\s*\d+)*)/i);if(!m||!nums||!nums.size)return false;const s=new Set(m[1].split(/\D+/).filter(Boolean).map(Number));return![...nums].some(x=>s.has(x))};
  const locSkip=(loc,nums)=>{if(!loc||!nums||!nums.size)return false;const inc=new Set(),exc=new Set();for(const m of String(loc).matchAll(/(!)?LEDMETRO_?(\d+)/gi))(m[1]?exc:inc).add(+m[2]);return(inc.size>0&&![...nums].some(x=>inc.has(x)))||(exc.size>0&&[...nums].every(x=>exc.has(x)))};
  const jamSkip=(note,nums)=>{if(!nums||!nums.size)return false;const n=String(note||''),L=(t)=>{const s=new Set();for(const m of t.matchAll(/BKJ\s*\d?\s*-\s*(\d{1,3})/gi))s.add(+m[1]);return s};let m=n.match(/(?:ขึ้น|ออน)เ?ฉพาะ(.*)/);if(m){const s=L(m[1]);return s.size>0&&![...nums].some(x=>s.has(x))}m=n.match(/(?:ยกเว้น(?:จอ)?|ไม่ออน(?:จอ)?)(.*)/);if(m){const s=L(m[1].split(/ชดเชย/)[0]);return s.size>0&&[...nums].every(x=>s.has(x))}return false};
@@ -5201,7 +5203,7 @@ const jamColsOf=(ws,lc)=>{const m=new Map(),c0=col2n(lc);if(!ws)return m; /* 5.5
  for(let r=8;r<=14;r++){const x=ws[lc+r];if(!(x&&/BANGKOK|BKJ|JAM/i.test(cl(x.v))))continue;for(let c=c0+1;c<c0+60;c++){const y=ws[n2col(c)+r],v=y?cl(y.v):'';if(!/^\d{1,3}$/.test(v))break;m.set(n2col(c),+v)}break}return m};
 const jamNumsOf=(ws,lc)=>{const s=new Set(),c0=col2n(lc);if(!ws)return s;
  for(let r=8;r<=14;r++){const x=ws[lc+r];if(!(x&&/BANGKOK|BKJ|JAM|METRO/i.test(cl(x.v))))continue;
-  for(let c=c0+1;c<c0+60;c++){const y=ws[n2col(c)+r],v=y?cl(y.v):'';if(!/^\d{1,3}$/.test(v))break;s.add(+v)}break}return s};
+  for(let c=c0+1;c<c0+60;c++){const y=ws[n2col(c)+r],v=y?cl(y.v):'',m=v.match(JNRE);if(!m)break;s.add(+m[1])}break}return s};
 function noteQ(scr,kind,nums){const out=new Map(),al=SIGAL[scr.c];
  for(const r of scr.rows||[]){if(r.off||!r.ad||r.ad===scr.c||JUNK.test(String(r.ad).trim())||FASTN.test(r.ad)||MTP.test(String(r.ad).trim())||(kind==='jam'&&(/^BJ\d*_\d+_/i.test(r.ad)||/weather/i.test(r.ad))))continue;const n0=String(r.note||''),n=NORMN(n0);if(!n.trim())continue;let hit=false;
   if(kind==='jam'){if(nums&&nums.size){const L=new Set([...n.matchAll(/BKJ\s*\d?\s*-\s*(\d{1,3})/gi)].map(m=>+m[1]));
@@ -5257,7 +5259,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.3 (8 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.4 (9 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
@@ -6692,7 +6694,7 @@ async function lhLoad(Q){if(!Q||!Q.T.length||!(await lhCan()))return false;const
    LHC.set(k+'|'+day,p);n++}}
  return n>0}
 async function plaGo(h,days,why){h=h||PLA.h;if(!h||BUSY||FILLING)return;
- const have=new Set(PFS.map(e=>isoD(new Date(e.d))));days=(days||plaDays()).filter(d=>!have.has(d));
+ const have=new Set(PFS.filter(plFull().F).map(e=>isoD(new Date(e.d)))) /* 5.7.4: วันที่มี Playlist ครบวันแล้ว (เดิม: มีไฟล์ใดก็ได้ — ไฟล์ที่ไม่ได้ส่งทุกวัน เช่น LA PlanB_2026_12_03 ที่อยู่ทุกโฟลเดอร์ ทำให้ข้ามวันที่ 3 ทั้งวัน) */;days=(days||plaDays()).filter(d=>!have.has(d));
  if(!days.length){if(why){MQN='done';note=`${why} — มี Playlist ของวันนั้นอยู่แล้ว`}return}
  const add=!!PFS.length;PLA={...PLA,h,name:h.name,st:'busy',upd:null,want:null,why:null};view();
  const root=await plaRoot(h);if(!root){PLA.st='bad';view();return}
@@ -6707,7 +6709,7 @@ async function plaGo(h,days,why){h=h||PLA.h;if(!h||BUSY||FILLING)return;
 /* 5.7.1: ใส่ใบเช็คแล้ว → ดูว่าใบเติมถึงวันไหน ขาด Playlist วันไหน อ่านจากโฟลเดอร์มาเพิ่มให้ (ไม่ต้องพึ่งวันที่ที่จำไว้ในเครื่อง) */
 async function plaAfter(n){if(BUSY||FILLING){if((n|0)<60)setTimeout(()=>plaAfter((n|0)+1),250);return}if(!FSA||!PLA.h||['stop','none','boot','bad','busy'].includes(PLA.st)||last||!C.length)return;
  for(const f of C)if(f.ckt===undefined){f.ckt=ckThru(f);await new Promise(r=>setTimeout(r,0))}
- const F=plaFrom();if(!F.ck)return;const have=new Set(PFS.map(e=>isoD(new Date(e.d)))),want=plaSpan(F.t,plaTd()).filter(d=>!have.has(d)&&!(PLA.dl||[]).includes(d));if(!want.length)return;
+ const F=plaFrom();if(!F.ck)return;const have=new Set(PFS.filter(plFull().F).map(e=>isoD(new Date(e.d)))) /* 5.7.4: วันที่มี Playlist ครบวันแล้ว (เดิม: มีไฟล์ใดก็ได้ — ไฟล์ที่ไม่ได้ส่งทุกวัน เช่น LA PlanB_2026_12_03 ที่อยู่ทุกโฟลเดอร์ ทำให้ข้ามวันที่ 3 ทั้งวัน) */,want=plaSpan(F.t,plaTd()).filter(d=>!have.has(d)&&!(PLA.dl||[]).includes(d));if(!want.length)return;
  const why=`ใบเช็คเติมถึงวันที่ ${thdS(new Date(F.ck))}`;
  if(await fsHas(PLA.h,'read'))await plaGo(PLA.h,want,why);else{PLA={...PLA,st:'need',want,why};view()}}
 async function plaBoot(){if(!FSA)return;let h=null;try{h=await HDB.get('pld')}catch(_){}
