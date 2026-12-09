@@ -217,6 +217,7 @@
  *   เวอร์ชัน 5.7.2: หนังที่เพิ่งได้ลงจอของทีมกลางรอบ ลงใต้วันที่เริ่มออน (ดู Playlist วันก่อน ๆ) • เลือกลงหนังที่ออนเฉพาะช่วงเวลา (จำนวนครั้ง 0)
  *   เวอร์ชัน 5.7.3: หนังออนเฉพาะช่วงเวลา ติ๊กในผลการเติมได้เลย + ปุ่มเติมใหม่ตอนนี้ • ติ๊กแยกแต่ละสื่อ
  *   เวอร์ชัน 5.7.4: อ่านเลขจอ BKJ1_16 / METRO_11 ได้ • อ่าน Playlist ย้อนหลังไม่ข้ามวันที่มีแค่ไฟล์เก่า
+ *   เวอร์ชัน 5.7.5: แถบรอวันถัดไปทุกใบ • อ่าน Playlist เฉพาะแบบที่ใบเช็คใช้ • ชีตที่แถบวันที่เป็นตัวหนังสือไม่แก้ชีต
  * ======================================================================
  */
 
@@ -1388,6 +1389,22 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     }
     if (B.some(b => vOf(b.lc, r) || /^ออก(วันที่)?\s*\d/.test(vOf(b.nc, r)))) last = r;
   }
+  {
+    const TX = /^\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}$/,
+      tx = [];
+    for (let r = hr; r <= last + 3; r++)
+      for (const b of B) {
+        const c = [b.nc, b.lc].find(c => c && numAt(c, r) == null && TX.test(vOf(c, r)));
+        if (c) {
+          tx.push([c + r, vOf(c, r)]);
+          break;
+        }
+      }
+    if (tx.length)
+      return {
+        skip: `แถบวันที่พิมพ์เป็นตัวหนังสือ ระบบอ่านเป็นวันที่ไม่ได้ — ไม่ได้แก้ชีตนี้ เพื่อไม่ให้รายการทั้งชีตเพี้ยน • แก้: พิมพ์วันที่ในแถบเหล่านี้ใหม่ให้ Excel รู้ว่าเป็นวันที่ (ตัวเลขชิดขวาในช่อง) แล้วเติมอีกครั้ง → ${tx.length} แถบ เช่น ช่อง ${tx[0][0]} “${tx[0][1]}”`,
+      };
+  } /* 5.7.5 */
   let THRU = null; /* 5.5.80: ชีตนี้เติมถึงวันไหนแล้ว (ใช้กันวันออกย้อนไปก่อนวันที่เติมไว้) */
   {
     let th = null;
@@ -1425,10 +1442,7 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
         back: 1,
       };
   } /* 4.7: กันเติมย้อนหลัง */
-  const TRAIL =
-    !bars.length ||
-    bars[bars.length - 1][0] >=
-      last; /* แถบสุดท้ายของชีตไม่มีหนังข้างใต้ (ใส่แถบวันถัดไปรอไว้) หรือยังไม่มีแถบเลย → ใส่แถบรอแบบเดิม; แถบสุดท้ายมีหนังแล้ว → คนทำใบนี้ไม่ใส่แถบรอ */
+  const TRAIL = true; /* 5.7.5: ปิดท้ายด้วยแถบวันถัดไป (แถบรอ) ทุกชีตทุกแบบ ตามที่เจ้าของระบบเลือก — 3.6–5.7.4: ใส่เฉพาะชีตที่มีแถบรออยู่แล้ว (แถบสุดท้ายมีหนัง = ไม่ใส่) */
   let BV = 0,
     BF = 0;
   for (const [r] of bars)
@@ -14125,7 +14139,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.4 (9 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.5 (9 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -14727,6 +14741,7 @@ function scanLater() {
       f.nd = { bad: 'ไฟล์เสียหรือเปิดไม่ได้' };
     }
     SCANNING = false;
+    if (!C.some(x => !x.nd)) setTimeout(plaNeed, 0);
     if (tab === 'fl' || tab === 'home') softView();
     else scanLater();
   }, 30);
@@ -19880,6 +19895,77 @@ async function plaScan(root, days) {
   return { files, kd, fk, got, miss };
 }
 const plaSig = f => f.name + '|' + f.size;
+/* 5.7.5: อ่าน Playlist จากโฟลเดอร์เฉพาะแบบที่ใบเช็คใช้ — ระบบจำตอนกดเติม (ps_plause: แบบ → เวลาที่ใช้ล่าสุด นับแบบที่ใช้ภายใน 14 วัน)
+   ยังไม่เคยจำ / เลือก “อ่านทุกไฟล์เสมอ” (ps_plaall=1) → อ่านทุกไฟล์แบบเดิม • ไฟล์ที่ข้ามเก็บไว้ใน PLA.skm (แบบ|วัน → ไฟล์)
+   กด “อ่านไฟล์ที่ข้ามด้วย” หรือใบเช็คขาด Playlist แบบที่ต้องใช้ → อ่านไฟล์ที่ข้ามทั้งหมดเพิ่มให้ (plaNeed) */
+const PLUD = 14;
+const plaUseMap = () => {
+  try {
+    const o = JSON.parse(store.get('ps_plause') || '{}');
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+  } catch (_) {
+    return {};
+  }
+};
+const plaUse = () => {
+  if (store.get('ps_plaall') === '1') return null;
+  const o = plaUseMap(),
+    t = Date.now() - PLUD * 864e5,
+    L = Object.keys(o).filter(k => o[k] >= t);
+  return L.length ? new Set(L) : null;
+};
+const plaSkf = () => [...((PLA.skm && PLA.skm.values()) || [])];
+const plaSkipT = fs => {
+  const K = fs.map(f => plaKind(f.name)),
+    n = K.filter(k => /^NTW/.test(k)).length,
+    o = [...new Set(K.filter(k => !/^NTW/.test(k)))];
+  return [...(n ? [`NTW ${n} ไฟล์`] : []), ...o].join(', ');
+};
+function plaLearn() {
+  const N = new Set();
+  for (const f of C) {
+    const r = readyOf(f);
+    if (r && !r.bad && r.items) for (const q of r.items) if (q.ok) N.add(q.k);
+  }
+  if (!N.size) return; /* ตอนกดเติม: แบบของไฟล์ที่มีจอที่ใบเช็คใช้ */
+  const o = plaUseMap(),
+    now = Date.now();
+  let n = 0;
+  for (const e of PFS) {
+    const k = plaKind(e.f);
+    if (k && (e.p || []).some(x => N.has(kindOfS(x)))) {
+      o[k] = now;
+      n++;
+    }
+  }
+  if (!n) return;
+  for (const k of Object.keys(o)) if (o[k] < now - 60 * 864e5) delete o[k];
+  store.set('ps_plause', JSON.stringify(o));
+}
+const plaK2L = k =>
+  String(k || '')
+    .replace(/^แยกจอ /, '')
+    .replace(/^NTW .*/, 'NTW')
+    .replace(/^Parc Paragon$/, 'Parc Paragon / Interchange')
+    .toLowerCase(); /* แบบไฟล์ (PLK) → ชื่อแบบในใบเช็ค (KINDS) */
+async function plaNeed() {
+  if (BUSY || FILLING || last || !C.length) return;
+  const L0 = plaSkf();
+  if (!L0.length) return;
+  const R = C.map(readyOf);
+  if (R.some(r => !r)) return;
+  const M = new Set();
+  for (const r of R)
+    if (r && !r.bad && r.items) for (const q of r.items) if (!q.ok) M.add(String(q.k).toLowerCase());
+  if (!M.size) return;
+  const L = L0.filter(f => M.has(plaK2L(plaKind(f.name))));
+  if (!L.length) return; /* ขาดแบบที่โฟลเดอร์ไม่มีเลย → ไม่อ่านไฟล์อื่น */
+  for (const [k, f] of [...PLA.skm]) if (L.includes(f)) PLA.skm.delete(k);
+  await addAny('pl', L);
+  MQN = 'done';
+  note = `ใบเช็คต้องใช้ Playlist แบบที่ข้ามไว้ — อ่านเพิ่มให้แล้ว ${L.length} ไฟล์ (${plaSkipT(L)})`;
+  view();
+}
 /* 5.7.2: Playlist วันก่อน ๆ ของรอบนี้ — ดูว่าหนังเริ่มออนจอของทีมวันไหน (layoutChk › lateDay) • ใช้ไฟล์ที่ใส่ไว้แล้ว (PFS) ก่อน วันที่ไม่มีอ่านจากโฟลเดอร์ Playlist รายวัน
    อ่านเฉพาะแบบของจอที่มีหนังแบบนี้ ไล่จากวันแรกของรอบ หยุดเมื่อรู้คำตอบครบ (หนังตกหล่นจริงมักรู้ตั้งแต่วันแรก)
    LHC: แบบ|วัน → จอที่อ่านได้ ([] = โฟลเดอร์ไม่มีไฟล์ของวันนั้น) • LHQ: หนังที่ยังไม่รู้คำตอบระหว่างเติมใบหนึ่ง (อ่านแล้วเติมใบนั้นใหม่) • LHG: อ่านโฟลเดอร์ได้ไหม (ไม่ได้ = ใช้เท่าที่ใส่ไว้) */
@@ -19974,12 +20060,23 @@ async function plaGo(h, days, why) {
   }
   const S = await plaScan(root, days),
     seen = PLA.sig || new Set(),
-    fs = S.files.filter(f => {
+    fs0 = S.files.filter(f => {
       const g = plaSig(f);
       if (seen.has(g)) return false;
       seen.add(g);
       return true;
     }); /* ไฟล์เดียวกันหลายวัน (เช่น ฉบับล่าสุดของแบบที่ไม่ได้ส่งทุกวัน) ใส่ครั้งเดียว */
+  const U = plaUse(),
+    skm = PLA.skm || new Map();
+  if (U)
+    for (const [k, f] of S.fk) {
+      const kk = k.split('|')[0];
+      if (!U.has(kk) && !PFS.some(e => plaKind(e.f) === kk)) skm.set(k, f);
+    } /* 5.7.5 */
+  const skS = new Set(skm.values()),
+    fs = fs0.filter(f => !skS.has(f)),
+    nsk = fs0.length - fs.length;
+  PLA.skm = skm;
   const kd = PLA.kd || new Map();
   for (const [k, t] of S.kd) kd.set(k, t);
   Object.assign(PLA, {
@@ -19989,6 +20086,13 @@ async function plaGo(h, days, why) {
     miss: S.miss,
     at: Date.now(),
   });
+  if (!fs.length && nsk) {
+    PLA.st = 'ok';
+    MQN = 'done';
+    note = `${why ? why + ' — ' : ''}ข้าม ${nsk} ไฟล์ที่ใบเช็คไม่ได้ใช้`;
+    view();
+    return;
+  }
   if (!fs.length) {
     if (add) {
       PLA.st = 'ok';
@@ -20013,8 +20117,10 @@ async function plaGo(h, days, why) {
     (ms.length ? ` • โฟลเดอร์ไม่มีไฟล์ของ ${ms.map(plaThd).join(', ')}` : '') +
     (isT && S.miss.includes(last1) && nd
       ? ` • ยังไม่มีไฟล์ของวันนี้ (${plaThd(last1)}) — มาแล้วกลับมาที่หน้านี้ ระบบอ่านให้เอง`
-      : '');
+      : '') +
+    (nsk ? ` • ข้าม ${nsk} ไฟล์ที่ใบเช็คไม่ได้ใช้` : '');
   view();
+  if (C.length) setTimeout(plaNeed, 0);
 }
 /* 5.7.1: ใส่ใบเช็คแล้ว → ดูว่าใบเติมถึงวันไหน ขาด Playlist วันไหน อ่านจากโฟลเดอร์มาเพิ่มให้ (ไม่ต้องพึ่งวันที่ที่จำไว้ในเครื่อง) */
 async function plaAfter(n) {
@@ -20091,8 +20197,19 @@ async function plaPeek() {
   const S = await plaScan(root, PLA.dl),
     add = [],
     upd = new Set();
+  const U = plaUse();
   for (const [k, t] of S.kd) {
-    const o = PLA.kd.get(k);
+    const o = PLA.kd.get(k),
+      kk = k.split('|')[0];
+    if (U && !U.has(kk) && !PFS.some(e => plaKind(e.f) === kk)) {
+      const f = S.fk.get(k);
+      if (f && (o === undefined || t > o)) {
+        (PLA.skm || (PLA.skm = new Map())).set(k, f);
+        PLA.sig.add(plaSig(f));
+      }
+      PLA.kd.set(k, t);
+      continue;
+    } /* 5.7.5: แบบที่ข้าม เก็บฉบับล่าสุดไว้ ไม่ใส่ ไม่เตือน */
     if (o === undefined) {
       const f = S.fk.get(k);
       if (!PLA.sig.has(plaSig(f))) {
@@ -20154,7 +20271,12 @@ function plaStrip(main) {
     x =
       'เลือกโฟลเดอร์ “Playlist รายวัน” ที่ข้างในมีโฟลเดอร์ Playlist_ปปปป-ดด-วว (เช่น G:\\My Drive\\Playlist รายวัน)';
     b = plaBtn('plaset', IC.folder + 'เลือกโฟลเดอร์ใหม่');
-  } else if (A.st === 'ok' && A.upd && !last) {
+  } else if (A.st === 'ok' && plaSkf().length && !last && !A.upd) {
+    const L = plaSkf();
+    t = `อ่าน Playlist วันที่ ${cur} แล้ว ${PFS.length} ไฟล์ — ข้าม ${L.length} ไฟล์ที่ใบเช็คไม่ได้ใช้`;
+    x = `ข้าม: ${esc(plaSkipT(L))} • ใส่ใบเช็คที่ต้องใช้ไฟล์เหล่านี้ ระบบอ่านเพิ่มให้เอง`;
+    b = plaBtn('plaall', IC.up + 'อ่านไฟล์ที่ข้ามด้วย');
+  } /* 5.7.5 */ else if (A.st === 'ok' && A.upd && !last) {
     c = ' wr';
     t = `มีฉบับใหม่กว่าที่ใส่ไว้: ${esc(A.upd.join(', '))}`;
     x = 'ส่งมาหลังจากระบบอ่านไปแล้ว (เช่น ฉบับแก้ไข) — กดอ่านใหม่เพื่อใช้ฉบับล่าสุด ใบเช็คที่ใส่ไว้ยังอยู่';
@@ -20175,7 +20297,7 @@ function plaOth() {
     return `<p class="plaoth">${IC.folder}<span>ให้ Playlist เข้ามาเองตอนเปิดระบบ</span><button class="linkb" data-a="plaset">เลือกโฟลเดอร์ Playlist รายวัน</button></p>`;
   if (A.st === 'stop')
     return `<p class="plaoth">${IC.folder}<span>ปิดการอ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b> ไว้</span><button class="linkb" data-a="plaon">เปิดอีกครั้ง</button></p>`;
-  return `<p class="plaoth">${IC.folder}<span>อ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b>${A.at ? ` (ล่าสุด ${new Date(A.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.)` : ''}</span><button class="linkb" data-a="plare">อ่านใหม่</button>·<button class="linkb" data-a="plaset">เปลี่ยนโฟลเดอร์</button>·<button class="linkb" data-a="plaoff">ไม่ต้องอ่านเอง</button></p><p class="plaoth">${IC.cal || IC.folder}<span>${plaFr('อ่าน Playlist ย้อนหลังตั้งแต่วันที่')}</span></p>`;
+  return `<p class="plaoth">${IC.folder}<span>อ่าน Playlist เองจากโฟลเดอร์ <b>${nm}</b>${A.at ? ` (ล่าสุด ${new Date(A.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.)` : ''}</span><button class="linkb" data-a="plare">อ่านใหม่</button>·<button class="linkb" data-a="plaset">เปลี่ยนโฟลเดอร์</button>·<button class="linkb" data-a="plaoff">ไม่ต้องอ่านเอง</button></p>${store.get('ps_plaall') === '1' ? `<p class="plaoth">${IC.folder}<span>อ่านทุกไฟล์ในโฟลเดอร์</span><button class="linkb" data-a="plause">อ่านเฉพาะแบบที่ใบเช็คใช้</button></p>` : plaUse() ? `<p class="plaoth">${IC.folder}<span>อ่านเฉพาะ Playlist แบบที่ใบเช็คใช้ (${plaUse().size} แบบ — ระบบจำจากการกดเติม)</span><button class="linkb" data-a="plaallon">อ่านทุกไฟล์เสมอ</button></p>` : ''}<p class="plaoth">${IC.cal || IC.folder}<span>${plaFr('อ่าน Playlist ย้อนหลังตั้งแต่วันที่')}</span></p>`;
 }
 let PLP =
   null; /* {w: หน้าต่างที่เปิด, t: เวลาที่ได้ข่าวล่าสุด, iv: ตัวจับเวลา, st: ขั้นที่หน้า INBOX บอกมา (load/ask/zip), lab: ข้อความบนปุ่ม, late: รอนานแล้ว (ปุ่มกดได้ = เปิดหน้านั้นขึ้นมา)} */
@@ -22983,7 +23105,8 @@ const ACT = {
       LIT = new Set();
     }
     Object.assign(PLA, { sig: null, kd: null, dl: null, upd: null });
-    LHC = new Map(); /* อ่านใหม่ทั้งหมด ไม่ข้ามไฟล์ที่เคยใส่ */
+    LHC = new Map();
+    PLA.skm = null; /* อ่านใหม่ทั้งหมด ไม่ข้ามไฟล์ที่เคยใส่ */
     if (!(await fsHas(PLA.h, 'read'))) {
       PLA.st = 'need';
       return ACT.plaperm();
@@ -23007,6 +23130,24 @@ const ACT = {
       return ACT.plaperm();
     }
     await plaGo(PLA.h, days, why);
+  },
+  plaall: async () => {
+    if (BUSY || FILLING) return;
+    const L = plaSkf();
+    PLA.skm = new Map();
+    if (!L.length) return;
+    await addAny('pl', L);
+    MQN = 'done';
+    note = `อ่านไฟล์ที่ข้ามไว้เพิ่มแล้ว ${L.length} ไฟล์`;
+  } /* 5.7.5 */,
+  plaallon: async () => {
+    store.set('ps_plaall', '1');
+    await ACT.plaall();
+    note = note || 'ต่อไปอ่านทุกไฟล์ในโฟลเดอร์';
+  },
+  plause: () => {
+    store.set('ps_plaall', '0');
+    note = 'ต่อไปอ่านเฉพาะ Playlist แบบที่ใบเช็คใช้ (ระบบจำจากการกดเติม)';
   },
   plaoff: () => {
     store.set('ps_pla', '0');
@@ -25669,6 +25810,9 @@ const ACT = {
       return;
     FILLING = true;
     TB0 = new Set(TBIN);
+    try {
+      plaLearn();
+    } catch (_) {}
     try {
       AMV0 = null;
       SHX0 = null;
