@@ -219,6 +219,7 @@
  *   เวอร์ชัน 5.7.4: อ่านเลขจอ BKJ1_16 / METRO_11 ได้ • อ่าน Playlist ย้อนหลังไม่ข้ามวันที่มีแค่ไฟล์เก่า
  *   เวอร์ชัน 5.7.5: แถบรอวันถัดไปทุกใบ • อ่าน Playlist เฉพาะแบบที่ใบเช็คใช้ • ชีตที่แถบวันที่เป็นตัวหนังสือไม่แก้ชีต
  *   เวอร์ชัน 5.7.6: อ่านแถบวันที่ที่พิมพ์เป็นตัวหนังสือได้
+ *   เวอร์ชัน 5.7.7: วันออกจริงจาก Playlist ย้อนหลัง • แถวที่ทีมเขียน ออก ไว้แล้วไม่แตะ • ตัวอักษรตามใบ • จอไม่สลับคอลัมน์
  * ======================================================================
  */
 
@@ -1046,7 +1047,14 @@ function mkStyles(doc) {
       }
       return (cache[k] = addU(xfs, xf));
     } /* 4.8 */,
-    fcOf(st) {
+    fnOf(st) {
+      const xf = g('cellXfs').children[+st || 0];
+      if (!xf) return '';
+      const fo = g('fonts').children[+xf.getAttribute('fontId') || 0],
+        n = fo && fo.getElementsByTagNameNS(NS, 'name')[0];
+      return n ? n.getAttribute('val') || '' : '';
+    },
+    /* 5.7.7 */ fcOf(st) {
       const xf = g('cellXfs').children[+st || 0];
       if (!xf) return '';
       const fo = g('fonts').children[+xf.getAttribute('fontId') || 0],
@@ -1405,6 +1413,23 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     const st = sh.getS(b0.lc, r);
     return st != null && DKBo.test(ST.fillOf(st));
   };
+  const FONT = (() => {
+    const n = new Map();
+    for (const b of B)
+      for (let r = hr + 1; r <= hr + SCAN; r++)
+        if (vOf(b.lc, r)) {
+          const f = ST.fnOf(sh.getS(b.lc, r));
+          if (f) n.set(f, (n.get(f) || 0) + 1);
+        }
+    let k = 'Calibri',
+      m = 0;
+    for (const [f, c] of n)
+      if (c > m) {
+        m = c;
+        k = f;
+      }
+    return k;
+  })(); /* 5.7.7: ตัวอักษรที่ชื่อหนังในชีตนี้ใช้มากที่สุด (ชีตยังไม่มีหนัง = Calibri) */
   const TXF = [];
   if (wsv)
     for (let r = hr; r <= hr + SCAN; r++)
@@ -1667,6 +1692,32 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     }
     return r.c ? r.v : 0;
   };
+  /* 5.7.7: หนังที่หายจาก Playlist ของจอนี้ (ไม่อยู่ทั้งรายการออนและรายการปลด) → ไล่ Playlist วันก่อน ๆ ย้อนจากวันของไฟล์ หาวันสุดท้ายที่ยังออนจอนี้
+    ออกวันที่ = วันแรกหลังจากนั้นที่มีไฟล์ของจอนี้และไม่มีหนัง (ไฟล์รายวัน = วันถัดไป) • ไม่เจอเลย / ไม่มี Playlist วันก่อน ๆ = วันของไฟล์ (แบบเดิม) */
+  const outEval = (b, nm, jn, lo, ref) => {
+    const s = b.scr,
+      K = s.pf ? plaKind(s.pf) : '',
+      hm = new Map(lhDays(s.m + '|' + s.c, lo, ref));
+    let ab = ref;
+    for (let t = ref - 864e5; t >= lo; t -= 864e5) {
+      if (LHG && K && !lhKnown(K, t)) return { v: 0, c: false };
+      const x = hm.get(t);
+      if (!x) continue;
+      if (lhOn(b, { nm }, jn, x, t)) return { v: ab, c: true };
+      ab = t;
+    }
+    return { v: 0, c: true };
+  };
+  const outDay = (b, nm, jn, lo, ref) => {
+    if (!b.scr) return 0;
+    const r = outEval(b, nm, jn, lo, ref);
+    if (!r.c && LHQ) {
+      LHQ.T.push({ K: plaKind(b.scr.pf), bk: 1, done: () => outEval(b, nm, jn, lo, ref).c });
+      LHQ.ba = Math.min(LHQ.ba ?? Infinity, lo);
+      LHQ.bb = Math.max(LHQ.bb ?? 0, ref);
+    }
+    return r.c ? r.v : 0;
+  };
   for (const b of B) {
     b.cnt = new Map();
     b.hist = [];
@@ -1707,8 +1758,13 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
         continue;
       } /* แถว #FAST_ADS ที่มีอยู่ในใบเช็ค → ลบออก */
       if (hist) {
-        const m = vOf(b.nc, r).match(/^ออก(?:วันที่)?\s*(\d{1,2})/);
-        b.hist.push({ nm, g, ned: m ? exitOf(+m[1], P) : 0, raw: m ? vOf(b.nc, r) : '' });
+        const t0 = vOf(b.nc, r),
+          m = t0.match(/^ออก(?:วันที่)?\s*(\d{1,2})/),
+          ms = m ? [...t0.matchAll(/ออก(?:วันที่)?\s*(\d{1,2})/g)] : [],
+          m2 = ms.length ? ms[ms.length - 1] : m;
+        /* 5.7.7: “ออก2; ออก23” = ถอดแล้วกลับมาแล้วถอดอีก → ใช้วันที่เขียนท้ายสุด (เดิมใช้วันแรก) */ b.hist.push(
+          { nm, g, ned: m2 ? exitOf(+m2[1], P) : 0, raw: m ? t0 : '', rs: m ? sh.getS(b.nc, r) : null },
+        );
       }
     }
   }
@@ -1842,7 +1898,17 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
           +THRU,
           (b.scr.pd || dd) - 864e5,
         ); /* 5.5.80: ใบเช็คเติมถึงวัน THRU แล้วหนังเรื่องนี้ยังไม่มี “ออก” = ยังฉายอยู่ถึงวันนั้น → วันหมดสัญญาในรายการปลดที่เก่ากว่านั้นใช้ไม่ได้ (เช่น หมด 15 แต่ออนจริงถึง 21) → ใช้วันของ Playlist ที่ถอด (แบบเดียวกับบรรทัดบน) และไม่ก่อนวันที่เติมไว้ */
-      ent.push({ nm: h.nm, hash: h.nm.startsWith('#'), g: h.g, ed: x, raw: h.raw, h: true, m: false });
+      ent.push({
+        nm: h.nm,
+        hash: h.nm.startsWith('#'),
+        g: h.g,
+        ed: x,
+        raw: h.raw,
+        rs: h.rs,
+        ned0: h.ned,
+        h: true,
+        m: false,
+      });
     }
     /* หนังที่ยังไม่เคยลงในชีต: เริ่มก่อน/ในวันแรกของรอบ → ลงใต้แถบ “วันนี้” (ถ้าชีตมีรายการของรอบนี้อยู่แล้ว) ไม่เอาไปรวมกับวันแรก */
     const hb = b.hist.length > 0,
@@ -2025,12 +2091,19 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
           JUNK.test(e.nm)
         )
           continue;
-        const ed = Math.max(e.g, ref - 864e5),
+        const od = outDay(b, e.nm, jn, Math.max(e.g, ref - 31 * 864e5), ref),
+          ed = Math.max(e.g, (od || ref) - 864e5),
           nd = +addD(new Date(ed), 1);
         if (!(nd > +P && nd <= H)) continue;
         e.ed = ed;
         e.m = true;
-        (b.axL || (b.axL = [])).push(e.nm + ' (ออกวันที่ ' + new Date(nd).getUTCDate() + ')');
+        (b.axL || (b.axL = [])).push(
+          e.nm +
+            ' (ออกวันที่ ' +
+            new Date(nd).getUTCDate() +
+            (od && od < ref ? ' — Playlist วันที่ ' + new Date(od - 864e5).getUTCDate() + ' ยังมี' : '') +
+            ')',
+        );
       }
     }
     b.ent =
@@ -2116,7 +2189,12 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     if (noNotes || !r.ed || !isFinite(r.ed) || (b.scr && b.scr.noExit)) return;
     /* 4.7: ใบเช็คที่ทีมไม่เขียน “ออก” (Central Network ชีตละห้าง) */ const nd = +addD(new Date(r.ed), 1);
     if (nd > +P && nd <= H) {
-      {
+      if (r.raw && r.ned0 && r.ed === r.ned0) {
+        sh.setText(b.nc, row, r.raw);
+        sh.setS(b.nc, row, r.rs != null ? r.rs : ST.derive(b.bn, 'red', { color: 'FFFF0000', right: true }));
+        return;
+      }
+      /* 5.7.7: แถวที่ทีมเขียน “ออก” ไว้แล้ว (วันเดียวกัน) คงข้อความและแบบเดิม — ระบบเขียน “ออกวันที่ N” เฉพาะที่ใส่ใหม่ */ {
         const dn = new Date(nd).getUTCDate();
         sh.setText(b.nc, row, 'ออกวันที่ ' + dn);
       }
@@ -2390,11 +2468,11 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
         }
         /* 5.5.68: ช่องว่างใต้แถบสุดท้ายที่เวอร์ชันก่อนทำเส้นหาย → คืนแบบของคอลัมน์ */ c.setAttribute(
           's',
-          ST.derive(st || 0, 'calibri', { fontName: 'Calibri' }),
+          ST.derive(st || 0, 'fn:' + FONT, { fontName: FONT }),
         );
       }
     }
-  } /* 5.5.18: ฟอนต์ Calibri ทุกใบตอนเติม */
+  } /* 5.5.18: ฟอนต์เดียวกันทั้งรายการตอนเติม • 5.7.7: ใช้ตัวอักษรของใบ (เดิม Calibri ทุกใบ) */
   for (const b of B) for (const q of b.cnt.values()) for (const t of q) dropped += t.filter(Boolean).length;
   return {
     hr,
@@ -5396,8 +5474,23 @@ const arrangeWb = (() => {
     }
     for (const mv of moves) if (newName[mv.to]) ((mv.to = newName[mv.to]), (mv.created = true));
     for (const k in newName) ((plan[newName[k]] = plan[k]), delete plan[k]);
-    /* เรียงตามเลขจอ */
-    for (const sn in plan) if (opt.sort) plan[sn].sort((a, b) => cmpN(a.code, b.code));
+    /* เรียงตามเลขจอ — 5.7.7: เฉพาะชีตที่มีจอย้ายเข้ามา / ชีตที่สร้างใหม่ • จอเดิมคงลำดับเดิม จอที่ย้ายเข้ามาแทรกก่อนจอแรกที่เลขมากกว่า (เดิมเรียงใหม่ทุกชีตที่ยังไม่เรียง คอลัมน์จอสลับทั้งที่ไม่มีจอย้าย) */
+    for (const sn in plan)
+      if (opt.sort) {
+        if (!info[sn]) {
+          plan[sn].sort((a, b) => cmpN(a.code, b.code));
+          continue;
+        }
+        const inc = plan[sn].filter(x => x.from !== sn).sort((a, b) => cmpN(a.code, b.code));
+        if (!inc.length) continue;
+        const out = plan[sn].filter(x => x.from === sn);
+        for (const e of inc) {
+          const i = out.findIndex(x => cmpN(x.code, e.code) > 0);
+          if (i >= 0) out.splice(i, 0, e);
+          else out.push(e);
+        }
+        plan[sn] = out;
+      }
     /* ชีตที่ต้องแก้ */
     const touched = new Set();
     for (const sn in plan) {
@@ -6862,7 +6955,7 @@ async function fillWb(f, on, metro, o) {
           rep.push([
             sn,
             c,
-            'ตรวจ: ใส่ “ออกวันที่” ให้เอง — หนังไม่มีใน Playlist ของจอนี้แล้ว (ไม่อยู่ทั้งรายการออนและรายการปลด) ใช้วันที่เติม ถ้ารู้วันออกจริงแก้ได้ ถ้ายังออนอยู่ลบออก → ' +
+            'ตรวจ: ใส่ “ออกวันที่” ให้เอง — หนังไม่มีใน Playlist ของจอนี้แล้ว (ไม่อยู่ทั้งรายการออนและรายการปลด) ใช้วันแรกที่หนังหายจาก Playlist (ดูจาก Playlist วันก่อน ๆ ในโฟลเดอร์ ไม่มีให้ดูใช้วันที่เติม) ถ้ารู้วันออกจริงแก้ได้ ถ้ายังออนอยู่ลบออก → ' +
               l.join(', '),
             0,
           ]); /* 5.5.61 */
@@ -14183,7 +14276,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.6 (9 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.7 (9 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -16031,7 +16124,7 @@ function vFl() {
  <div class="opt"><label class="cb"><input type="checkbox" id="o_dd" aria-describedby="d_dd"> ตัดชื่อซ้ำในจอเดียวกัน</label><small id="d_dd">หนังชื่อเดียวกันที่อยู่ใน Playlist 2 แถวในจอเดียว (เช่น ออน 2 ช่วงเวลา) ลงใบเช็คแถวเดียว ถ้าไม่ติ๊กจะลง 2 แถวซ้ำกัน <b>แนะนำ: ติ๊ก</b></small></div>
  <div class="opt"><label class="fld"><span>วันที่ 16 เป็นต้นไป</span><select id="o_r2" aria-describedby="d_r2" ${OP.hand ? '' : 'disabled'}><option value="cont">ทำต่อในรายการเดิม</option><option value="new">เริ่มรายการใหม่ใต้แถบ 16</option></select></label><small id="d_r2"><b>ทำต่อในรายการเดิม</b> = แบบที่ทีมทำ: หนังเดิมอยู่ที่เดิม หนังที่ต่อสัญญา / ขึ้นใหม่วันที่ 16 ลงแถวใหม่ใต้แถบ 16 และแถวเดิมใส่ “ออกวันที่ 16” พอหนังถอดจริง ใส่วันถอดทั้งสองแถว <b>เริ่มรายการใหม่</b> = แบบเวอร์ชัน 2.3: ลงหนังที่ออนอยู่ทั้งหมดใหม่ใต้แถบ 16 ต่อท้ายรอบ 1–15 <b>แนะนำ: ทำต่อในรายการเดิม</b></small></div>
  <div class="opt"><label class="cb"><input type="checkbox" id="o_arrmk" aria-describedby="d_arrmk" ${OP.arr ? '' : 'disabled'}> สร้างชีตใหม่ถ้าไม่มีชีตของแพคนั้น</label><small id="d_arrmk">จอย้ายแพค ย้ายชีตให้: ถ้าไฟล์ไม่มีชีตของแพคใหม่ (เช่น ไม่มีชีต CITY) ระบบสร้างชีตให้จากหน้าตาของชีตเดิม ถ้าไม่ติ๊ก จอนั้นอยู่ที่เดิมและขึ้นในรายการ “ไม่ได้ย้าย” <b>แนะนำ: ติ๊ก</b></small></div>
- <div class="opt"><label class="cb"><input type="checkbox" id="o_arrsort" aria-describedby="d_arrsort" ${OP.arr ? '' : 'disabled'}> เรียงจอในชีตตามเลขจอ</label><small id="d_arrsort">จอย้ายแพค ย้ายชีตให้: จอที่ย้ายเข้ามาวางตามลำดับเลขจอ (ชีตที่จอยังไม่เรียงจะถูกเรียงให้ด้วย) ถ้าไม่ติ๊ก จอที่ย้ายเข้ามาต่อท้ายทางขวา <b>แนะนำ: ติ๊ก</b></small></div>
+ <div class="opt"><label class="cb"><input type="checkbox" id="o_arrsort" aria-describedby="d_arrsort" ${OP.arr ? '' : 'disabled'}> เรียงจอในชีตตามเลขจอ</label><small id="d_arrsort">จอย้ายแพค ย้ายชีตให้: จอที่ย้ายเข้ามาวางตามลำดับเลขจอ (จอเดิมในชีตอยู่ที่เดิม ชีตที่ไม่มีจอย้ายเข้าไม่ถูกเรียงใหม่) ถ้าไม่ติ๊ก จอที่ย้ายเข้ามาต่อท้ายทางขวา <b>แนะนำ: ติ๊ก</b></small></div>
  <div class="opt"><label class="cb"><input type="checkbox" id="o_off" aria-describedby="d_off"> รวมรายการปลดต่อท้าย</label><small id="d_off">เขียนรายชื่อหนังที่ปลด/ถอดแล้วต่อท้ายตาราง ใช้ตรวจว่าเรื่องไหนถอดไปแล้ว อย่าใช้กับไฟล์ที่จะส่งงาน <b>แนะนำ: ไม่ติ๊ก</b></small></div>
  </div></div>
  <div class="b5dwf"><button class="btn secondary" data-a="optreset" ${optChanged().length ? '' : 'disabled'}>คืนค่าแนะนำทั้งหมด</button><button class="btn primary" data-a="b5set">เสร็จ</button></div></aside></div>`;
@@ -20052,32 +20145,40 @@ async function lhLoad(Q) {
   const root = await plaRoot(PLA.h);
   if (!root) return false;
   let n = 0;
-  for (let t = Q.a; t < Q.b; t += 864e5) {
-    const W = Q.T.filter(x => !x.done());
-    if (!W.length) break;
-    const K = [...new Set(W.map(x => x.K))].filter(k => k && !lhKnown(k, t));
-    if (!K.length) continue;
-    const day = lhIso(t),
-      S = await plaScan(root, [day]);
-    for (const k of K) {
-      const f = S.fk.get(k + '|' + day);
-      let p = [];
-      if (f)
-        try {
-          const buf = await f.arrayBuffer();
-          p =
-            parsePlaylist(
-              /Metro.*LED/i.test(f.name) ? { name: f.name, buf } : { name: f.name, buf: await slimXlsx(buf) },
-            ) || [];
-          for (const x of p) {
-            x.pf = f.name;
-            x.pd = t;
+  for (const bk of [0, 1]) {
+    const T = Q.T.filter(x => !!x.bk === !!bk),
+      a = bk ? Q.ba : Q.a,
+      z = bk ? Q.bb : Q.b;
+    if (!T.length || !(a < z)) continue; /* 5.7.7: bk = หาวันสุดท้ายที่หนังยังอยู่ ไล่ย้อนจากวันล่าสุด */
+    for (let t = bk ? z - 864e5 : a; bk ? t >= a : t < z; t += bk ? -864e5 : 864e5) {
+      const W = T.filter(x => !x.done());
+      if (!W.length) break;
+      const K = [...new Set(W.map(x => x.K))].filter(k => k && !lhKnown(k, t));
+      if (!K.length) continue;
+      const day = lhIso(t),
+        S = await plaScan(root, [day]);
+      for (const k of K) {
+        const f = S.fk.get(k + '|' + day);
+        let p = [];
+        if (f)
+          try {
+            const buf = await f.arrayBuffer();
+            p =
+              parsePlaylist(
+                /Metro.*LED/i.test(f.name)
+                  ? { name: f.name, buf }
+                  : { name: f.name, buf: await slimXlsx(buf) },
+              ) || [];
+            for (const x of p) {
+              x.pf = f.name;
+              x.pd = t;
+            }
+          } catch (_) {
+            p = [];
           }
-        } catch (_) {
-          p = [];
-        }
-      LHC.set(k + '|' + day, p);
-      n++;
+        LHC.set(k + '|' + day, p);
+        n++;
+      }
     }
   }
   return n > 0;
