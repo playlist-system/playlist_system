@@ -218,6 +218,7 @@
  *   เวอร์ชัน 5.7.3: หนังออนเฉพาะช่วงเวลา ติ๊กในผลการเติมได้เลย + ปุ่มเติมใหม่ตอนนี้ • ติ๊กแยกแต่ละสื่อ
  *   เวอร์ชัน 5.7.4: อ่านเลขจอ BKJ1_16 / METRO_11 ได้ • อ่าน Playlist ย้อนหลังไม่ข้ามวันที่มีแค่ไฟล์เก่า
  *   เวอร์ชัน 5.7.5: แถบรอวันถัดไปทุกใบ • อ่าน Playlist เฉพาะแบบที่ใบเช็คใช้ • ชีตที่แถบวันที่เป็นตัวหนังสือไม่แก้ชีต
+ *   เวอร์ชัน 5.7.6: อ่านแถบวันที่ที่พิมพ์เป็นตัวหนังสือได้
  * ======================================================================
  */
 
@@ -1152,6 +1153,22 @@ const s2d = v => new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5);
 /* สถานะที่แปลว่าเป็นไฟล์เดิมต่อเนื่อง (ขึ้นใหม่ไฟล์เดิม / ต่อสัญญา / อัปเดตเอกสาร) → ไม่ใส่ออกวันที่ ไม่เพิ่มแถวซ้ำ */
 const CONT = /ไฟล์เดิม|ต่อสัญญา|อัปเดต/,
   NEWST = /ขึ้นใหม่/;
+const TXD = /^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{2,4})$/;
+function txDate(v, ref) {
+  const m = String(v == null ? '' : v)
+    .trim()
+    .match(TXD);
+  if (!m) return null;
+  let y = +m[3];
+  if (y < 100) {
+    const ry = ref != null ? new Date(ref).getUTCFullYear() : null;
+    y = ry != null && Math.abs(2000 + y - ry) > 1 ? 1957 + y : 2000 + y;
+  } else if (y > 2400) y -= 543;
+  /* ปี 2 หลัก: 26 = 2026 หรือ 69 = พ.ศ. 2569 */ const d = new Date(Date.UTC(y, +m[2] - 1, +m[1]));
+  if (d.getUTCDate() !== +m[1] || d.getUTCMonth() !== +m[2] - 1) return null;
+  if (ref != null && Math.abs(+d - ref) > 62 * 864e5) return null;
+  return d;
+} /* 5.7.6: แถบวันที่ที่พิมพ์เป็นตัวหนังสือ (วัน/เดือน/ปี ค.ศ. หรือ พ.ศ.) — อ่านเป็นวันที่ เฉพาะที่ห่างวันที่เติมไม่เกิน 62 วัน */
 function layoutChk(sh, jobs, o, ST, W, wsv) {
   const PAL = o.pal || null,
     NAVYo = PAL ? 'FF' + PAL.m : NAVY,
@@ -1169,6 +1186,15 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     hr = sh.numRow(pv(j[1]), 14, 40);
     if (hr) break;
   }
+  if (!hr && wsv)
+    for (const j of jobs) {
+      const c = pv(j[1]);
+      for (let r = 14; r <= 40 && !hr; r++) {
+        const x = wsv[c + r];
+        if (x && typeof x.v === 'string' && txDate(x.v, +W)) hr = r;
+      }
+      if (hr) break;
+    } /* 5.7.6: หัววันที่ที่พิมพ์เป็นตัวหนังสือ */
   if (!hr) {
     let cs = 0;
     {
@@ -1379,6 +1405,18 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     const st = sh.getS(b0.lc, r);
     return st != null && DKBo.test(ST.fillOf(st));
   };
+  const TXF = [];
+  if (wsv)
+    for (let r = hr; r <= hr + SCAN; r++)
+      for (const b of B) {
+        const x = b.nc && wsv[b.nc + r];
+        if (!x || typeof x.v !== 'string') continue;
+        const d = txDate(x.v, dd);
+        if (d) {
+          wsv[b.nc + r] = { t: 'n', v: serial(d), w: x.v };
+          TXF.push(b.nc + r);
+        }
+      } /* 5.7.6 */
   const bars = [];
   let last = hr;
   for (let r = hr; r <= hr + SCAN; r++) {
@@ -1390,7 +1428,7 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     if (B.some(b => vOf(b.lc, r) || /^ออก(วันที่)?\s*\d/.test(vOf(b.nc, r)))) last = r;
   }
   {
-    const TX = /^\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}$/,
+    const TX = TXD,
       tx = [];
     for (let r = hr; r <= last + 3; r++)
       for (const b of B) {
@@ -1402,7 +1440,7 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
       }
     if (tx.length)
       return {
-        skip: `แถบวันที่พิมพ์เป็นตัวหนังสือ ระบบอ่านเป็นวันที่ไม่ได้ — ไม่ได้แก้ชีตนี้ เพื่อไม่ให้รายการทั้งชีตเพี้ยน • แก้: พิมพ์วันที่ในแถบเหล่านี้ใหม่ให้ Excel รู้ว่าเป็นวันที่ (ตัวเลขชิดขวาในช่อง) แล้วเติมอีกครั้ง → ${tx.length} แถบ เช่น ช่อง ${tx[0][0]} “${tx[0][1]}”`,
+        skip: `แถบวันที่พิมพ์เป็นตัวหนังสือที่อ่านเป็นวันที่ไม่ได้ (วันที่ผิด หรือห่างวันที่เติมเกิน 2 เดือน) — ไม่ได้แก้ชีตนี้ เพื่อไม่ให้รายการทั้งชีตเพี้ยน • แก้: พิมพ์วันที่ในแถบเหล่านี้ใหม่ให้ Excel รู้ว่าเป็นวันที่ (ตัวเลขชิดขวาในช่อง) แล้วเติมอีกครั้ง → ${tx.length} แถบ เช่น ช่อง ${tx[0][0]} “${tx[0][1]}”`,
       };
   } /* 5.7.5 */
   let THRU = null; /* 5.5.80: ชีตนี้เติมถึงวันไหนแล้ว (ใช้กันวันออกย้อนไปก่อนวันที่เติมไว้) */
@@ -2367,6 +2405,7 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     two,
     contm: CONTM,
     trail: TRAIL,
+    txf: TXF.length,
     bval: BVAL,
     fold: B.map(b => ({ lc: b.lc, items: (b.ent || []).map(e => [e.nm, e.g]) })),
     fdrop,
@@ -6728,6 +6767,11 @@ async function fillWb(f, on, metro, o) {
               : '') +
             (L.dates ? ' • แยกวันเริ่ม ' + L.dates + ' กลุ่ม' : '') +
             (L.trail ? '' : ' • ไม่ใส่แถบวันถัดไปท้ายตาราง (ตามแบบของชีตนี้)') +
+            (L.txf
+              ? ' • แถบวันที่ที่พิมพ์เป็นตัวหนังสือ ' +
+                L.txf +
+                ' ช่อง อ่านเป็นวันที่ให้แล้ว (แถบที่เขียนใหม่เป็นวันที่ของ Excel)'
+              : '') +
             (L.bval ? ' • วันที่ในแถบของจอที่ 2 เป็นต้นไปใส่เป็นตัวเลข (ตามแบบของชีตนี้)' : '') +
             (L.merged ? ' • ไฟล์เดิม/ต่อสัญญา ' + L.merged + ' แถว ใช้แถวเดิม ไม่ใส่ออกวันที่' : '') +
             (L.kept ? ' • เก็บหนังที่ลงไว้แล้วแต่ไม่มีใน Playlist วันนี้ ' + L.kept + ' แถว' : '') +
@@ -14139,7 +14183,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.5 (9 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.6 (9 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -19802,8 +19846,11 @@ function ckThru(f) {
       if (x && typeof x.v === 'number' && x.v > 20000 && x.v < 80000) {
         const d = +s2d(x.v);
         if (d >= td - 62 * 864e5 && d <= td + 3 * 864e5) bars.push([r, d]);
+      } else if (x && typeof x.v === 'string') {
+        const t = txDate(x.v, td);
+        if (t && +t <= td + 3 * 864e5) bars.push([r, +t]);
       }
-    }
+    } /* 5.7.6: แถบตัวหนังสือ */
     let th = 0;
     for (let i = 0; i < bars.length; i++) {
       const [r0, d] = bars[i],
