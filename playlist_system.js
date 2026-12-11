@@ -222,6 +222,7 @@
  *   เวอร์ชัน 5.7.7: วันออกจริงจาก Playlist ย้อนหลัง • แถวที่ทีมเขียน ออก ไว้แล้วไม่แตะ • ตัวอักษรตามใบ
  *   เวอร์ชัน 5.7.8: เตือนเมื่อรหัสจอ Bangkok Jam เป็นของอีกแพค (ชื่อจอไม่ตรงกับ Playlist)
  *   เวอร์ชัน 5.7.9: คำเตือนไม่พบจอตอนเติมหลายวัน บอกเฉพาะไฟล์ของจอนั้น
+ *   เวอร์ชัน 5.8.0: จอเปลี่ยนแพค — หนังแพคใหม่ลงใต้วันที่เปลี่ยน + หมายเหตุในแถบวันที่
  * ======================================================================
  */
 
@@ -1727,9 +1728,13 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     for (let r = S + 1; r <= last; r++) {
       if (isBar(r)) {
         const d = barD(r);
-        if (d) g = Math.max(+d, +P);
+        if (d) {
+          g = Math.max(+d, +P);
+          const t = vOf(b.pc, r);
+          if (/^เปลี่ยนแพค/.test(t)) (b.bnote || (b.bnote = new Map())).set(+d, t);
+        }
         continue;
-      }
+      } /* 5.8.0: หมายเหตุจอเปลี่ยนแพคในแถบวันที่ */
       let nm = vOf(b.lc, r);
       if (!nm || /^ออก(วันที่)?\s*\d/.test(nm)) continue;
       if (b.scr && b.scr.m === 'Rama9 Connect') nm = bmnCut(nm); /* 5.5.12 */
@@ -1914,12 +1919,65 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     }
     /* หนังที่ยังไม่เคยลงในชีต: เริ่มก่อน/ในวันแรกของรอบ → ลงใต้แถบ “วันนี้” (ถ้าชีตมีรายการของรอบนี้อยู่แล้ว) ไม่เอาไปรวมกับวันแรก */
     const hb = b.hist.length > 0,
-      gate =
-        hb &&
-        dd > +P &&
-        b.all.some(
-          r => r.st,
-        ); /* ตั้งแต่วันที่ 2 ของรอบ: หนังที่ยังไม่มีในใบเช็ค เพิ่มเฉพาะสถานะ “ขึ้นใหม่…” (หรือเริ่มวันนี้/ล่วงหน้า) */
+      gate = hb && dd > +P && b.all.some(r => r.st);
+    /* 5.8.0: จอเปลี่ยนแพค (เช่น จอ Spare ที่ Playlist เปลี่ยนจากหนังแพค 80 Blue เป็น 40 Red) — แพคของจอแต่ละวัน = แพคที่หนังในจอนี้มีมากสุด (ช่อง Type: PBTV40Red / PBTV80Blue / CITY TV …; ไม่นับ PBTV240 / Content)
+     เทียบ Playlist วันก่อน ๆ ของรอบนี้กับวันนี้ → วันที่เปลี่ยน (sw) • หนังแพคใหม่ที่ยังไม่มีในใบเช็คลงใต้แถบวันนั้น (ไม่ลงตามวันที่ในชื่อ) • ไม่มี Playlist วันก่อน ๆ = ไม่รู้ (แบบเดิม) */
+    let sw = 0,
+      swA = '',
+      swB = '',
+      swH = [];
+    if (b.scr && b.kind !== 'jam' && b.kind !== 'metro') {
+      const pk = x => {
+        const n = new Map();
+        for (const r of x.rows || []) {
+          if (r.off || !r.ad) continue;
+          const t = tyPack(r.ty);
+          if (t) n.set(t, (n.get(t) || 0) + 1);
+        }
+        let best = '',
+          bn = 0;
+        for (const [k, v] of n)
+          if (v > bn) {
+            bn = v;
+            best = k;
+          }
+        return best;
+      };
+      const cur = pk(b.scr);
+      swH = lhDays(b.scr.m + '|' + b.scr.c, +P, dd);
+      let prev = '',
+        pt = 0;
+      if (cur && swH.length) {
+        for (const [t, x] of swH) {
+          const q = pk(x);
+          if (!q) continue;
+          if (prev && q !== prev) {
+            sw = t;
+            swA = prev;
+            swB = q;
+          }
+          prev = q;
+          pt = t;
+        }
+        if (prev && prev !== cur) {
+          sw = dd;
+          swA = prev;
+          swB = cur;
+        }
+      }
+      if (sw && THRU && sw <= +THRU) sw = 0;
+      if (sw) b.swN = [sw, swA, swB];
+    }
+    const swOff = p => {
+      let x = null,
+        t0 = 0;
+      for (const [t, y] of swH)
+        if (t < sw) {
+          x = y;
+          t0 = t;
+        }
+      return !x || !lhOn(b, p, jn, x, t0);
+    }; /* วันก่อนเปลี่ยนแพค หนังเรื่องนี้ยังไม่ออนจอนี้ */ /* ตั้งแต่วันที่ 2 ของรอบ: หนังที่ยังไม่มีในใบเช็ค เพิ่มเฉพาะสถานะ “ขึ้นใหม่…” (หรือเริ่มวันนี้/ล่วงหน้า) */
     for (const p of pl) {
       if (p.hash && !ent.some(e => e.nm === p.nm) && ent.some(e => e.h && e.nm === p.nm.slice(1))) {
         p.nm = p.nm.slice(1);
@@ -2042,17 +2100,22 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
         const nd = adDate(String(p.nm).replace(/^#/, '')),
           byN = !!(nd && nd >= p.g && nd <= dd);
         tz = byN ? (CONTM && dd >= +P2 && nd < +P2 ? +P2 : nd) : dd;
-        lateA++;
-        (b.lateAL || (b.lateAL = [])).push(
-          p.nm +
-            ' (เริ่มสัญญา ' +
-            thdS(new Date(p.g)) +
-            ' → ลงใต้ ' +
-            thdS(new Date(tz)) +
-            (byN ? ' ตามวันที่ในชื่อ' : ' วันที่เติม') +
-            ')',
-        );
-      } /* 5.5.89: ชีตเติมวันเริ่มสัญญาไปแล้วแต่ตอนนั้นยังไม่มีหนังเรื่องนี้ = เพิ่งมีใน Playlist (ทีม Playlist ลืมใส่ / ใส่ทีหลัง / สถานะไม่ได้เขียน “ขึ้นใหม่”) → ลงใต้แถบวันที่ในชื่อหนัง (…_24Nov26_… ตามที่ทีมตกลง) ถ้าวันนั้นอยู่ระหว่างวันเริ่มสัญญากับวันที่เติม (ครึ่งเดือนหลัง: วันที่ 1–15 → แถบ 16 แบบหมายเหตุออนแอร์ระหว่างวัน) • ชื่อไม่มีวันที่ / วันที่ในชื่ออยู่นอกช่วง → แถบวันที่เติม • ไม่ย้อนไปแถบวันเริ่มสัญญา • งาน Freeze Screen (จำนวนครั้ง 0 ติ๊กเลือกได้ในขั้นที่ 3) ลงตามวันเริ่มเหมือนเดิม — ไม่มีในใบเช็คเพราะเอาติ๊กออกไว้ ไม่ใช่เพราะเพิ่งมีใน Playlist */ else if (
+        if (sw && sw > tz && sw <= dd && swOff(p)) {
+          tz = sw;
+          (b.swL || (b.swL = [])).push(p.nm);
+        } else {
+          lateA++;
+          (b.lateAL || (b.lateAL = [])).push(
+            p.nm +
+              ' (เริ่มสัญญา ' +
+              thdS(new Date(p.g)) +
+              ' → ลงใต้ ' +
+              thdS(new Date(tz)) +
+              (byN ? ' ตามวันที่ในชื่อ' : ' วันที่เติม') +
+              ')',
+          );
+        }
+      } /* 5.8.0: จอเปลี่ยนแพค → ลงใต้วันที่เปลี่ยน */ /* 5.5.89: ชีตเติมวันเริ่มสัญญาไปแล้วแต่ตอนนั้นยังไม่มีหนังเรื่องนี้ = เพิ่งมีใน Playlist (ทีม Playlist ลืมใส่ / ใส่ทีหลัง / สถานะไม่ได้เขียน “ขึ้นใหม่”) → ลงใต้แถบวันที่ในชื่อหนัง (…_24Nov26_… ตามที่ทีมตกลง) ถ้าวันนั้นอยู่ระหว่างวันเริ่มสัญญากับวันที่เติม (ครึ่งเดือนหลัง: วันที่ 1–15 → แถบ 16 แบบหมายเหตุออนแอร์ระหว่างวัน) • ชื่อไม่มีวันที่ / วันที่ในชื่ออยู่นอกช่วง → แถบวันที่เติม • ไม่ย้อนไปแถบวันเริ่มสัญญา • งาน Freeze Screen (จำนวนครั้ง 0 ติ๊กเลือกได้ในขั้นที่ 3) ลงตามวันเริ่มเหมือนเดิม — ไม่มีในใบเช็คเพราะเอาติ๊กออกไว้ ไม่ใช่เพราะเพิ่งมีใน Playlist */ else if (
         tg !== p.g
       )
         today++;
@@ -2407,6 +2470,16 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     });
   };
   hdr(S, P);
+  const bnote = (row, k) => {
+    for (const b of B) {
+      const t =
+        b.swN && b.swN[0] === k ? 'เปลี่ยนแพค ' + b.swN[1] + ' → ' + b.swN[2] : b.bnote && b.bnote.get(k);
+      if (!t) continue;
+      const st = sh.getS(b.pc, row);
+      sh.setText(b.pc, row, t);
+      sh.setS(b.pc, row, ST.derive(st != null ? st : 0, 'swn', { color: 'FFFFD966' }));
+    }
+  }; /* 5.8.0: หมายเหตุ “เปลี่ยนแพค 80 Blue → 40 Red” ในแถบวันที่ (ช่องวันที่ถ่าย — สูตรนับรูปนับเฉพาะตัวเลข) */
   const pad = (b, a, z) => {
     for (let row = a; row <= z; row++) {
       sh.setS(b.lc, row, ST.derive(b.bl, 'pad' + PADC, { fill: PADC, border: true }));
@@ -2428,6 +2501,7 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
   for (const k of dates) {
     const n = Math.max(...B.map(b => (b.grp.get(k) || []).length));
     hdr(cur, new Date(k));
+    bnote(cur, k);
     for (const b of B) {
       const g = b.grp.get(k) || [];
       g.forEach((r, i) => put(b, r, cur + 1 + i));
@@ -2540,6 +2614,7 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     lateAL: B.map(b => [b.scr.c, [...new Set(b.lateAL || [])]]).filter(x => x[1].length),
     lateB,
     lateBL: B.map(b => [b.scr.c, [...new Set(b.lateBL || [])]]).filter(x => x[1].length),
+    swNL: B.filter(b => b.swN).map(b => [b.scr.c, b.swN]),
     mergedL: B.map(b => [b.scr.c, [...new Set(b.mergedL || [])]]).filter(x => x[1].length),
     axL: B.map(b => [b.scr.c, [...new Set(b.axL || [])]]).filter(x => x[1].length),
     moved,
@@ -6977,6 +7052,27 @@ async function fillWb(f, on, metro, o) {
               l.join(', '),
             0,
           ]); /* 5.5.89 */
+        for (const [c, [d, a, z]] of L.swNL || []) {
+          const n = new Date(d).getUTCDate();
+          rep.push([
+            sn,
+            c,
+            'ตรวจ: จอเปลี่ยนแพค — วันที่ ' +
+              thdS(new Date(d)) +
+              ' Playlist ให้จอนี้ออนหนังแพค ' +
+              z +
+              ' (เดิม ' +
+              a +
+              ') หนังแพคเดิมได้ “ออกวันที่ ' +
+              n +
+              '” หนังแพคใหม่ที่ยังไม่มีในใบเช็คลงใต้แถบวันที่ ' +
+              n +
+              ' • เขียนหมายเหตุ “เปลี่ยนแพค” ไว้ในแถบวันที่ ' +
+              n +
+              ' ของจอนี้แล้ว',
+            0,
+          ]);
+        } /* 5.8.0 */
         for (const [c, l] of L.lateBL || [])
           rep.push([
             sn,
@@ -14354,7 +14450,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.7.9 (11 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.0 (11 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -14709,6 +14805,17 @@ const kindOn = k => {
   const K = KINDS.find(x => x.k === k);
   return !!K && DB.some(K.has);
 };
+const tyPack = t => {
+  t = String(t || '')
+    .toUpperCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+  const m = t.match(/^PBTV\s*(40|80)\s*(RED|BLUE)\b/);
+  if (m) return m[1] + ' ' + (m[2] === 'RED' ? 'Red' : 'Blue');
+  if (/^(CITY TV|THE CITY)/.test(t)) return 'CITY TV';
+  if (/^PBTV\s*BKK\s*SPARE|^SPARE\b/.test(t)) return 'Spare';
+  return '';
+}; /* 5.8.0 */
 const kindOfS = s => (KINDS.find(K => K.has(s)) || {}).k || s.m;
 function kState(K, wd, db = DB) {
   const L = db.filter(K.has);
@@ -16313,6 +16420,7 @@ function vRes0() {
       : `<section class="b5pn b5okp"><h2>ไม่มีเรื่องต้องตรวจ</h2><p>เปิดใบเช็คใน Excel ดูความถูกต้องอีกครั้งก่อนส่งงาน</p></section>`;
   /* แจ้งให้ทราบ: บอกเป็นประโยคว่าระบบทำอะไร เพราะอะไร แล้วตามด้วยจอ (5.5.98) */
   const NL = [
+    [/^จอเปลี่ยนแพค/, 'จอเปลี่ยนแพค', null],
     [
       /^จอใหม่ รอรายการหนัง/,
       'จอใหม่ ยังไม่มีหนัง',
@@ -16367,7 +16475,7 @@ function vRes0() {
   ];
   const nOf = w => {
     const k = NL.findIndex(([re]) => re.test(w));
-    if (k >= 0) return [k, NL[k][1], NL[k][2], NL[k][3]];
+    if (k >= 0) return [k, NL[k][1], NL[k][2] == null ? w.replace(/^[^—]*—\s*/, '') : NL[k][2], NL[k][3]];
     const h = w.split(' — ')[0];
     return [NL.length, h, w.slice(h.length).replace(/^\s*—\s*/, '')];
   };
@@ -16556,7 +16664,7 @@ const isWarn = x =>
 /* 4.9: ควรตรวจ แบ่ง 2 กลุ่ม — แจ้งให้ทราบ = ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น • ต้องแก้ = ที่เหลือ (เติมไม่ได้ ใช้รายการอื่นแทน จอขาด ชีตที่ข้าม ฯลฯ) */
 const isNote = x =>
     isWarn(x) &&
-    /^ตรวจ: (จอใหม่ รอรายการหนัง|มาช้า|เพิ่งได้ลงจอของทีม|กันตกหล่น|ยังไม่ใส่ เพราะวันเริ่ม|ไม่ใส่ตามหมายเหตุ|ไม่ใส่เพราะจำนวนครั้ง|ไม่ใส่ หนังออนเฉพาะช่วงเวลา|แก้สูตรคะแนน)/.test(
+    /^ตรวจ: (จอเปลี่ยนแพค|จอใหม่ รอรายการหนัง|มาช้า|เพิ่งได้ลงจอของทีม|กันตกหล่น|ยังไม่ใส่ เพราะวันเริ่ม|ไม่ใส่ตามหมายเหตุ|ไม่ใส่เพราะจำนวนครั้ง|ไม่ใส่ หนังออนเฉพาะช่วงเวลา|แก้สูตรคะแนน)/.test(
       x[2],
     ),
   isMust = x => isWarn(x) && !isNote(x);
