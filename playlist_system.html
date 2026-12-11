@@ -7246,7 +7246,10 @@ async function fillDays(G,list){const T0=performance.now(),out=new JSZip(),keep=
  const res=list.map(f=>{const x=fin.get(f.name);if(!x)return null;const seen=new Set(x.rep.map(key)),rep=[...x.rep],A=[];
   for(let k=x.k-1;k>=0;k--){const r=D[k].R.find(y=>y.name===f.name);if(!r)continue;if(r.arr)A.unshift(r.arr);const t=thdS(new Date(D[k].d));
    const lt=dayLate(G,G[k]),hint=lt.length?` — วันที่ ${t} ไม่มีไฟล์ ${lt.map(([q,d])=>`${q} (ที่ใส่เป็นของ ${thdS(new Date(d))})`).join(', ')} จอนี้อาจอยู่ในไฟล์นั้น ใส่ไฟล์ของวันที่ ${t} แล้วเติมใหม่`:''; /* 5.5.58 */
-   for(const y of r.rep){if(!isWarn(y)||isFilled(y)||seen.has(key(y)))continue;seen.add(key(y));rep.push([`${y[0]} (${t})`,y[1],hint&&/^ไม่พบจอนี้ใน Playlist/.test(y[2])?y[2]+hint:y[2],y[3]])}} /* วันก่อน ๆ: เฉพาะเรื่องที่ควรตรวจซึ่งวันหลังไม่มี */
+   const dn=new Date(D[k].d).getUTCDate(),pv=thdS(new Date(D[k].d-864e5)); /* 5.7.9: จอที่วันหลังมี แต่วันนี้ไม่มีไฟล์ของจอนั้น → บอกเฉพาะไฟล์ของจอนั้น (เดิมรวมไฟล์ที่ไม่ได้ส่งทุกวันมาบอกทุกจอ เช่น จอ Bangkok Jam ขึ้นว่าอาจอยู่ในไฟล์ Central Network) */
+   const later=(sn,c)=>{for(let j=k+1;j<G.length;j++){const db=G[j].db;let s=db.find(x=>x.c===c)||null;if(!s){const kp=DB;DB=db;try{s=namedScreen(String(c||''),'',sn)}catch(_){s=null}finally{DB=kp}}if(s&&!G[k].db.some(x=>x.m===s.m&&x.c===s.c))return{s,d:G[j].d}}return null};
+   const hOf=y=>{if(!/^ไม่พบจอนี้ใน Playlist/.test(y[2]))return'';const q=later(y[0],y[1]);if(!q)return hint;const nm=kindOfS(q.s);return` — วันที่ ${t} ไม่มีไฟล์ ${nm} (มีของวันที่ ${thdS(new Date(q.d))}) • ถ้าวันที่ ${dn} ไม่ได้ส่ง ใส่ไฟล์ ${nm} ฉบับก่อนวันที่ ${dn} (เช่น ของวันที่ ${pv}) แล้วเติมใหม่`};
+   for(const y of r.rep){if(!isWarn(y)||isFilled(y)||seen.has(key(y)))continue;seen.add(key(y));rep.push([`${y[0]} (${t})`,y[1],y[2]+hOf(y),y[3]])}} /* วันก่อน ๆ: เฉพาะเรื่องที่ควรตรวจซึ่งวันหลังไม่มี */
   if(x.fail!=null)rep.push(['ทั้งไฟล์','ไม่ได้เติม',`ตรวจ: เติมได้ถึงวันที่ ${thd(new Date(D[x.k].d))} เท่านั้น วันที่ ${thd(new Date(D[x.fail].d))} เติมไม่ได้ ไฟล์นี้ยังไม่มีวันนั้นเป็นต้นไป`,0]);
   if(x.blob&&x.arr)A.push(x.arr);
   return{name:f.name,rep,blob:x.blob,fold:x.fold||[],arr:x.blob?arrMerge(A):null,thru:D[x.k].d}}).filter(Boolean);
