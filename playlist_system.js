@@ -224,6 +224,7 @@
  *   เวอร์ชัน 5.7.9: คำเตือนไม่พบจอตอนเติมหลายวัน บอกเฉพาะไฟล์ของจอนั้น
  *   เวอร์ชัน 5.8.0: จอเปลี่ยนแพค — หนังแพคใหม่ลงใต้วันที่เปลี่ยน + หมายเหตุในแถบวันที่
  *   เวอร์ชัน 5.8.1: Bangkok Jam — หมายเหตุ “ขึ้นเฉพาะจอ …” ในแถวทั้งแพค ใช้เป็นจอที่ออน
+ *   เวอร์ชัน 5.8.2: สร้างโฟลเดอร์แยกรูปข้ามจอที่ช่องเป็น 0 ในบล็อก Bangkok Jam
  * ======================================================================
  */
 
@@ -3336,8 +3337,13 @@ function pzPlan(W, res, rs, upto, X) {
             films: RS.map(() => new Set()),
             src: new Set(),
             mods: mods || PMOD,
-          };
-        fs.forEach((L, i) => L.forEach(f => e.films[i].add(f)));
+          },
+          off = zrOff(b, key); /* 5.8.2: จอที่ใบเช็คใส่ 0 ไม่สร้างโฟลเดอร์หนังเรื่องนั้น */
+        fs.forEach((L, i) =>
+          L.forEach(f => {
+            if (!off.has(f.toLowerCase())) e.films[i].add(f);
+          }),
+        );
         e.src.add(r.name + ' • ' + b.sn);
         T.set(k, e);
       }
@@ -3532,7 +3538,15 @@ async function picPlan(root, W, res, rs, upto) {
             src: new Set(),
           };
         if (!e.ab) e.ab = bkjAB(b); /* 5.5.27 */
-        fs.forEach((L, i) => L.forEach(f => e.films[i].add(f)));
+        const off = zrOff(
+          b,
+          k,
+        ); /* 5.8.2: จอที่ใบเช็คใส่ 0 (ไม่ออนหนังเรื่องนั้น) ไม่สร้างโฟลเดอร์หนังเรื่องนั้น */
+        fs.forEach((L, i) =>
+          L.forEach(f => {
+            if (!off.has(f.toLowerCase())) e.films[i].add(f);
+          }),
+        );
         e.src.add(r.name + ' • ' + b.sn);
         T.set(key, e);
       }
@@ -3902,9 +3916,42 @@ async function chkFold(f) {
             .map(i => [durTail(i[0]), ...(none && !x.blank ? [null, ...i.slice(2)] : i.slice(1))]),
           /* 5.5.31 • 5.5.33 */ blank: x.blank || none ? 1 : 0,
           ...picId(x.ws, x.sn, b.lc),
+          zr: chkZero(x.ws, b),
         });
   return { fold, mx: R.mx };
 }
+/* 5.8.2: หนังที่ใบเช็คใส่ 0 ในช่องของจอ (BKJ / Metro ออนบางจอ) → {ชื่อหนัง (ตัวเล็ก): [เลขจอ]} • ชื่อซ้ำหลายแถว นับเฉพาะจอที่เป็น 0 ทุกแถว */
+function chkZero(ws, b) {
+  const o = {},
+    M = new Map();
+  if (!b || !b.cs || !b.cn) return o;
+  for (const i of b.items || []) {
+    const nm = String(durTail(i[0]) || '')
+        .trim()
+        .toLowerCase(),
+      r = i[2];
+    if (!nm || r == null) continue;
+    const z = new Set();
+    b.cs.forEach((c, k) => {
+      const n = b.cn[k],
+        v = ws[n2col(c) + r];
+      if (n != null && v && v.v === 0) z.add(n);
+    });
+    const q = M.get(nm);
+    M.set(nm, q ? new Set([...q].filter(x => z.has(x))) : z);
+  }
+  for (const [k, z] of M) if (z.size) o[k] = [...z];
+  return o;
+}
+const zrOff = (b, key) => {
+  const z = b && b.zr,
+    o = new Set();
+  if (!z || !key) return o;
+  const n = key.jam ? +String(key.jam).split('_')[1] : key.metro != null ? +key.metro : null;
+  if (n == null || isNaN(n)) return o;
+  for (const k in z) if (z[k].includes(n)) o.add(k);
+  return o;
+};
 async function chkRead(f, o) {
   const sheets = [];
   let mx = 0;
@@ -14488,7 +14535,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.1 (14 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.2 (14 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:

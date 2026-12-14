@@ -2390,8 +2390,8 @@ function pzPlan(W,res,rs,upto,X){ /* 5.5.1: X = {S, shut, dir} จากโฟ�
      const ab=bkjAB(b);if(ab&&z.g&&!RS.some(R=>z.rounds.has(rndK(y,m,R.h))))g[g.length-1]=abTag(g[g.length-1],ab); /* 5.5.27: รอบนี้ยังไม่มีโฟลเดอร์ → กลุ่ม (R) / (B) ตามใบเช็ค ไม่ใช่ตามรอบก่อน */
      path=g;ns='fd'}}
     else if(X.shut.some(q=>sameK(q,key))){closed.push({f:r.name,sn:b.sn,id});continue}}
-   const k=(pack+'/'+path.join('/')).toLowerCase(),e=T.get(k)||{id,pack,path,ns,films:RS.map(()=>new Set()),src:new Set(),mods:mods||PMOD};
-   fs.forEach((L,i)=>L.forEach(f=>e.films[i].add(f)));e.src.add(r.name+' • '+b.sn);T.set(k,e)}}
+   const k=(pack+'/'+path.join('/')).toLowerCase(),e=T.get(k)||{id,pack,path,ns,films:RS.map(()=>new Set()),src:new Set(),mods:mods||PMOD},off=zrOff(b,key); /* 5.8.2: จอที่ใบเช็คใส่ 0 ไม่สร้างโฟลเดอร์หนังเรื่องนั้น */
+   fs.forEach((L,i)=>L.forEach(f=>{if(!off.has(f.toLowerCase()))e.films[i].add(f)}));e.src.add(r.name+' • '+b.sn);T.set(k,e)}}
  const list=[];
  for(const e of T.values())RS.forEach((R,i)=>{if(!R.cur&&!e.films[i].size)return; /* รอบ 1–15 ที่จอนี้ไม่มีหนัง ไม่ทำ (แบบเดียวกับตอนสร้างลงโฟลเดอร์) */
   const sub=[...(e.mods||PMOD),...[...e.films[i]].sort((a,b)=>a.localeCompare(b,'th'))].map(fsafe).filter(Boolean);
@@ -2443,7 +2443,8 @@ async function picPlan(root, W, res, rs, upto) {
         const key = JSON.stringify(s.k) + '|' + (PKM[b.media] ? b.media : ''),
           e = T.get(key) || { s, media: PKM[b.media] ? b.media : '', films: RS.map(() => new Set()), src: new Set() };
         if (!e.ab) e.ab = bkjAB(b); /* 5.5.27 */
-        fs.forEach((L, i) => L.forEach(f => e.films[i].add(f)));
+        const off = zrOff(b, k); /* 5.8.2: จอที่ใบเช็คใส่ 0 (ไม่ออนหนังเรื่องนั้น) ไม่สร้างโฟลเดอร์หนังเรื่องนั้น */
+        fs.forEach((L, i) => L.forEach(f => { if (!off.has(f.toLowerCase())) e.films[i].add(f); }));
         e.src.add(r.name + ' • ' + b.sn);
         T.set(key, e);
       }
@@ -2621,8 +2622,14 @@ async function picMake(P) {
    หัววันที่ = ตัวเลขแรกในคอลัมน์หน้าชื่อหนัง แถว 14–40 • แถบวันที่ = แถวที่คอลัมน์หน้าชื่อหนังเป็นวันที่ (สูตร =C25 อ่านจากช่องต้นทาง) • หนังใต้แถบ = เริ่มวันนั้น ----- */
 async function chkFold(f){const R=await chkRead(f,{blank:1}),fold=[]; /* 5.5.29: ชีตใบเปล่า (ยังไม่มีรายการหนัง) → จอก็สร้างโฟลเดอร์ได้ (พร้อม #Fast Ads / #Module และแถว # ของจอ) */
  const none=R.sheets.some(x=>x.blocks.length)&&R.sheets.every(x=>x.blank||x.blocks.every(b=>!b.items.some(i=>!i[4]))); /* 5.5.66: ทั้งไฟล์ไม่มีหนังเลย แต่มีแถบวันที่แล้ว (ใบเปล่าแบบเก่า) → ถือเป็นใบเปล่า อ่านจอได้ */
- for(const x of R.sheets)for(const b of x.blocks)if(b.items.some(i=>!i[4])||x.blank||none)fold.push({sn:x.sn,lc:b.lc,items:b.items.filter(i=>!RMK(i[0])).map(i=>[durTail(i[0]),...(none&&!x.blank?[null,...i.slice(2)]:i.slice(1))]), /* 5.5.31 • 5.5.33 */blank:x.blank||none?1:0,...picId(x.ws,x.sn,b.lc)});
+ for(const x of R.sheets)for(const b of x.blocks)if(b.items.some(i=>!i[4])||x.blank||none)fold.push({sn:x.sn,lc:b.lc,items:b.items.filter(i=>!RMK(i[0])).map(i=>[durTail(i[0]),...(none&&!x.blank?[null,...i.slice(2)]:i.slice(1))]), /* 5.5.31 • 5.5.33 */blank:x.blank||none?1:0,...picId(x.ws,x.sn,b.lc),zr:chkZero(x.ws,b)});
  return{fold,mx:R.mx}}
+/* 5.8.2: หนังที่ใบเช็คใส่ 0 ในช่องของจอ (BKJ / Metro ออนบางจอ) → {ชื่อหนัง (ตัวเล็ก): [เลขจอ]} • ชื่อซ้ำหลายแถว นับเฉพาะจอที่เป็น 0 ทุกแถว */
+function chkZero(ws,b){const o={},M=new Map();if(!b||!b.cs||!b.cn)return o;
+ for(const i of b.items||[]){const nm=String(durTail(i[0])||'').trim().toLowerCase(),r=i[2];if(!nm||r==null)continue;const z=new Set();
+  b.cs.forEach((c,k)=>{const n=b.cn[k],v=ws[n2col(c)+r];if(n!=null&&v&&v.v===0)z.add(n)});const q=M.get(nm);M.set(nm,q?new Set([...q].filter(x=>z.has(x))):z)}
+ for(const[k,z]of M)if(z.size)o[k]=[...z];return o}
+const zrOff=(b,key)=>{const z=b&&b.zr,o=new Set();if(!z||!key)return o;const n=key.jam?+String(key.jam).split('_')[1]:key.metro!=null?+key.metro:null;if(n==null||isNaN(n))return o;for(const k in z)if(z[k].includes(n))o.add(k);return o};
 async function chkRead(f,o){const sheets=[];let mx=0;
  const wb=XLSX.read(f.buf,{type:'array'}),zip=await JSZip.loadAsync(f.buf.slice(0));
  const wx=new DOMParser().parseFromString(await zip.file('xl/workbook.xml').async('string'),'application/xml'),rels=new DOMParser().parseFromString(await zip.file('xl/_rels/workbook.xml.rels').async('string'),'application/xml');
@@ -5300,7 +5307,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.1 (14 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.2 (14 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
