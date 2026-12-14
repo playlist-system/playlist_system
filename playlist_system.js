@@ -223,6 +223,7 @@
  *   เวอร์ชัน 5.7.8: เตือนเมื่อรหัสจอ Bangkok Jam เป็นของอีกแพค (ชื่อจอไม่ตรงกับ Playlist)
  *   เวอร์ชัน 5.7.9: คำเตือนไม่พบจอตอนเติมหลายวัน บอกเฉพาะไฟล์ของจอนั้น
  *   เวอร์ชัน 5.8.0: จอเปลี่ยนแพค — หนังแพคใหม่ลงใต้วันที่เปลี่ยน + หมายเหตุในแถบวันที่
+ *   เวอร์ชัน 5.8.1: Bangkok Jam — หมายเหตุ “ขึ้นเฉพาะจอ …” ในแถวทั้งแพค ใช้เป็นจอที่ออน
  * ======================================================================
  */
 
@@ -12970,8 +12971,10 @@ function bkjSome(L, wb) {
           ]);
         }
   }
+  /* 5.8.1: แถวทั้งแพค (Type FULL) ที่หมายเหตุเขียน “ขึ้นเฉพาะจอ BKJ2-04, BKJ2-05 …” / “ยกเว้นจอ …” = ออนเฉพาะจอเหล่านั้น เหมือนแถวรายจอ */
   for (const s of L) {
-    const M = new Map();
+    const pk = /^BKJ2-/.test(s.c) ? '2' : '1',
+      M = new Map();
     for (const r of s.rows) {
       const a = String(r.ad || '').trim();
       if (!a) continue;
@@ -12980,7 +12983,12 @@ function bkjSome(L, wb) {
         .match(BKJSC);
       let x = M.get(a);
       if (!x) M.set(a, (x = { n: new Set(), full: false }));
-      if (m) x.n.add(+m[1]);
+      if (m) {
+        x.n.add(+m[1]);
+        continue;
+      }
+      const ns = bkjNoteScr(r.note, pk, s.sub);
+      if (ns) ns.forEach(n => x.n.add(n));
       else x.full = true;
     }
     const seen = new Set();
@@ -12995,6 +13003,36 @@ function bkjSome(L, wb) {
       return true;
     });
   }
+}
+/* 5.8.1: เลขจอจากหมายเหตุ (เฉพาะแพคเดียวกัน: BKJ- = แพค 1, BKJ2- = แพค 2) • ยกเว้นจอ ต้องรู้รายชื่อจอทั้งแพค (s.sub) */
+function bkjNoteScr(t, pk, sub) {
+  t = String(t || '');
+  const pick = seg => {
+    const o = new Set(),
+      re = /BKJ\s*(2)?\s*-\s*(\d{1,3})(?!\d)/gi;
+    let k;
+    seg = String(seg || '').split(/\/|\n/)[0];
+    while ((k = re.exec(seg))) if ((k[1] ? '2' : '1') === pk) o.add(+k[2]);
+    return o;
+  };
+  let m = t.match(/เฉพ[^\s\d]{0,4}?\s*จอ([\s\S]*)/);
+  if (m) {
+    const o = pick(m[1]);
+    if (o.size) return o;
+  }
+  m = t.match(/ยกเว้น\s*จอ([\s\S]*)/);
+  if (m && sub) {
+    const x = pick(m[1]);
+    if (x.size) {
+      const o = new Set(
+        Object.keys(sub)
+          .map(Number)
+          .filter(n => !x.has(n)),
+      );
+      if (o.size) return o;
+    }
+  }
+  return null;
 }
 const bkjCode = sn => {
   if (/^BKJ\s*1?\s*ALL$/i.test(sn)) return 'BKJ1 ALL';
@@ -14450,7 +14488,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.0 (11 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.1 (14 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
