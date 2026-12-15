@@ -226,6 +226,7 @@
  *   เวอร์ชัน 5.8.1: Bangkok Jam — หมายเหตุ “ขึ้นเฉพาะจอ …” ในแถวทั้งแพค ใช้เป็นจอที่ออน
  *   เวอร์ชัน 5.8.2: สร้างโฟลเดอร์แยกรูปข้ามจอที่ช่องเป็น 0 ในบล็อก Bangkok Jam
  *   เวอร์ชัน 5.8.3: อ่าน Playlist จากโฟลเดอร์ไดรฟ์ทีม (ปี › เดือน › วัน)
+ *   เวอร์ชัน 5.8.4: จอย้ายไปไฟล์แพคอื่นนับเป็นเปลี่ยนแพค
  * ======================================================================
  */
 
@@ -1714,6 +1715,21 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
     }
     return { v: 0, c: true };
   };
+  /* 5.8.4: จอที่ระบบย้ายไปชีตแพคอื่นก่อนเติม (Playlist วันนี้ให้อยู่ไฟล์แพคอื่น) — วันล่าสุดก่อนวันนี้ในรอบที่มีไฟล์แพคเดิม จอนี้อยู่ในไฟล์นั้น = เปลี่ยนแพควันนี้ (แบบ 5.8.0)
+     ไม่อยู่ = ใบจัดจอไว้ผิดชีตมาก่อน ไม่ใช่เปลี่ยนแพค • ยังไม่ได้อ่านจากโฟลเดอร์ → ขออ่าน (LHQ ย้อนจากวันล่าสุด) • อ่านโฟลเดอร์ไม่ได้ / ไม่มีไฟล์วันก่อน ๆ = ไม่รู้ (แบบเดิม) */
+  const mvOn = (c, m) => {
+    const K = 'แยกจอ ' + m,
+      key = m + '|' + c;
+    for (let t = dd - 864e5; t >= +P; t -= 864e5) {
+      if (!lhKnown(K, t)) {
+        if (LHG) return { c: false };
+        continue;
+      }
+      if (lhDays(key, t, t + 864e5).length) return { c: true, on: true };
+      if (lhPfs(K, t) || (LHC.get(K + '|' + lhIso(t)) || []).length) return { c: true, on: false };
+    }
+    return { c: true, on: false };
+  };
   const outDay = (b, nm, jn, lo, ref) => {
     if (!b.scr) return 0;
     const r = outEval(b, nm, jn, lo, ref);
@@ -1968,6 +1984,22 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
           swB = cur;
         }
       }
+      if (!sw && hb && dd > +P && o.pkMv) {
+        const v = o.pkMv.get(String(b.scr.c).replace(/[\s-]/g, '').toUpperCase());
+        if (v) {
+          const e = mvOn(b.scr.c, v[2]);
+          if (e.c && e.on) {
+            sw = dd;
+            swA = v[0];
+            swB = v[1];
+            b.swMv = 1;
+          } else if (!e.c && LHQ) {
+            LHQ.T.push({ K: 'แยกจอ ' + v[2], bk: 1, done: () => mvOn(b.scr.c, v[2]).c });
+            LHQ.ba = Math.min(LHQ.ba ?? Infinity, +P);
+            LHQ.bb = Math.max(LHQ.bb ?? 0, dd);
+          }
+        }
+      }
       if (sw && THRU && sw <= +THRU) sw = 0;
       if (sw) b.swN = [sw, swA, swB];
     }
@@ -2065,7 +2097,12 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
         continue;
       } /* ครึ่งเดือนเดียวกัน: หนังที่ออกไปแล้วกลับมาขึ้นอีก ใช้แถวเดิม (แบบที่ทีมทำ — ใบเช็คมือ ก.ย. ไม่มีหนังซ้ำ 2 แถวในครึ่งเดือนเดียวกัน) */
       if (gate && !NEWST.test(p.st) && p.g === +P) {
-        const la = lateDay(b, p, jn);
+        if (b.swMv && sw && sw <= dd) {
+          ent.push({ nm: p.nm, hash: p.hash, g: sw, ed: p.ed, m: true });
+          (b.swL || (b.swL = [])).push(p.nm);
+          continue;
+        }
+        /* 5.8.4 */ const la = lateDay(b, p, jn);
         if (la > 0) {
           const tz = CONTM && dd >= +P2 && la < +P2 ? +P2 : la;
           lateB++;
@@ -14536,7 +14573,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.3 (15 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.4 (15 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -14891,6 +14928,13 @@ const kindOn = k => {
   const K = KINDS.find(x => x.k === k);
   return !!K && DB.some(K.has);
 };
+const pkLb = m =>
+  m === 'CITY'
+    ? 'CITY TV'
+    : String(m || '').replace(
+        /^(\d+)(Blue|Red)$/,
+        '$1 $2',
+      ); /* 5.8.4: ชื่อแพค (40Red / CITY / Spare) → แบบที่เขียนในหมายเหตุ “เปลี่ยนแพค” */
 const tyPack = t => {
   t = String(t || '')
     .toUpperCase()
@@ -22991,6 +23035,17 @@ async function fillRun(list, o, L, out, bt) {
         } catch (e) {
           A = { err: 1, moves: [], notes: [], relabeled: [], sorted: [], ana: 0 };
         } /* จอย้ายแพค ย้ายชีตให้ (4.1) ก่อนเติม • 5.5.50: r10 = ชีตที่รหัสจออยู่แถว 10 ก็จัดด้วย (เดิมข้ามเงียบ ๆ จอ Spare ที่ Playlist ย้ายไป CITY / 40 Red จึงค้างชีต Spare) */
+      fo.pkMv =
+        A && !A.err && A.moves && A.moves.length
+          ? new Map(
+              A.moves
+                .filter(m => m.from && m.m)
+                .map(m => [
+                  String(m.code).replace(/[\s-]/g, '').toUpperCase(),
+                  [pkLb(mediaOf(m.from)), pkLb(m.m), mediaOf(m.from)],
+                ]),
+            )
+          : null; /* 5.8.4 */
       LHQ = { T: [], a: Infinity, b: 0 };
       try {
         r = await fillWb(g, on, metro, fo);
@@ -23027,6 +23082,7 @@ async function fillRun(list, o, L, out, bt) {
         r = null; /* ชีตที่รับจอต้องจัดแถวได้ตอนเติม ไม่อย่างนั้นไม่ย้าย */
       if (!r && g !== f) {
         A = { err: 1, moves: [], notes: [], relabeled: [], sorted: [], ana: 0 };
+        fo.pkMv = null;
         try {
           r = await fillWb(f, on, metro, fo);
         } catch (e) {
