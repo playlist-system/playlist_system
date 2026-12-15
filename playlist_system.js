@@ -225,6 +225,7 @@
  *   เวอร์ชัน 5.8.0: จอเปลี่ยนแพค — หนังแพคใหม่ลงใต้วันที่เปลี่ยน + หมายเหตุในแถบวันที่
  *   เวอร์ชัน 5.8.1: Bangkok Jam — หมายเหตุ “ขึ้นเฉพาะจอ …” ในแถวทั้งแพค ใช้เป็นจอที่ออน
  *   เวอร์ชัน 5.8.2: สร้างโฟลเดอร์แยกรูปข้ามจอที่ช่องเป็น 0 ในบล็อก Bangkok Jam
+ *   เวอร์ชัน 5.8.3: อ่าน Playlist จากโฟลเดอร์ไดรฟ์ทีม (ปี › เดือน › วัน)
  * ======================================================================
  */
 
@@ -14535,7 +14536,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.2 (14 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.3 (15 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -20264,6 +20265,59 @@ async function plaRoot(d) {
     const x = await d.getDirectoryHandle('Playlist รายวัน');
     if (await has(x)) return x;
   } catch (_) {}
+  if (await plaXk(d)) return d;
+  for (const n of ['# Playlist รายวัน', 'Playlist รายวัน']) {
+    try {
+      const x = await d.getDirectoryHandle(n);
+      if (await plaXk(x)) return x;
+    } catch (_) {}
+  } /* 5.8.3: ไดรฟ์ทีม */
+  return null;
+}
+/* 5.8.3: โฟลเดอร์ Playlist แบบไดรฟ์ทีม (X:\### Team Report ห้ามลบ\# Playlist รายวัน) — ปี (2026) › เดือน (12 Dec 2026) › วัน (15)
+   เลือกโฟลเดอร์ “# Playlist รายวัน” โฟลเดอร์ที่อยู่เหนือขึ้นไป หรือโฟลเดอร์ปีก็ได้ • แบบ Google Drive (Playlist_ปปปป-ดด-วว) ใช้ได้เหมือนเดิม */
+const PLXY = /^\d{4}$/,
+  PLXM = /^(\d{1,2})\s+\S+\s+(\d{4})$/;
+async function plaXk(x) {
+  const sub = async (h, re) => {
+    const L = [];
+    try {
+      for await (const [n, c] of h.entries()) if (c.kind === 'directory' && re.test(n)) L.push(c);
+    } catch (_) {}
+    return L;
+  };
+  if ((await sub(x, PLXM)).length) return 'y';
+  for (const y of await sub(x, PLXY)) if ((await sub(y, PLXM)).length) return 'x';
+  return '';
+}
+async function plaDay(root, day) {
+  try {
+    return await root.getDirectoryHandle('Playlist_' + day);
+  } catch (_) {}
+  const [y, m, dd] = day.split('-');
+  let yh = null;
+  if (root.name === y) yh = root;
+  else
+    try {
+      yh = await root.getDirectoryHandle(y);
+    } catch (_) {}
+  if (!yh) return null;
+  let mh = null;
+  try {
+    for await (const [n, c] of yh.entries()) {
+      const k = c.kind === 'directory' && n.match(PLXM);
+      if (k && +k[1] === +m && k[2] === y) {
+        mh = c;
+        break;
+      }
+    }
+  } catch (_) {}
+  if (!mh) return null;
+  for (const n of [dd, String(+dd)]) {
+    try {
+      return await mh.getDirectoryHandle(n);
+    } catch (_) {}
+  }
   return null;
 }
 async function plaScan(root, days) {
@@ -20273,10 +20327,7 @@ async function plaScan(root, days) {
     got = [],
     miss = [];
   for (const day of days) {
-    let dir = null;
-    try {
-      dir = await root.getDirectoryHandle('Playlist_' + day);
-    } catch (_) {}
+    const dir = await plaDay(root, day);
     if (!dir) {
       miss.push(day);
       continue;
@@ -20665,7 +20716,7 @@ function plaStrip(main) {
   if (A.st === 'none' && !main) {
     t = 'ให้ Playlist เข้ามาเองตอนเปิดระบบ';
     x =
-      'เลือกโฟลเดอร์ “Playlist รายวัน” ของ Google Drive ในเครื่องครั้งเดียว (เช่น G:\\My Drive\\Playlist รายวัน) ครั้งต่อไปเปิดระบบแล้ว ระบบอ่าน Playlist ของวันที่ยังไม่ได้เติมให้เอง';
+      'เลือกโฟลเดอร์ Playlist รายวันครั้งเดียว — ไดรฟ์ทีม (เช่น X:\\### Team Report ห้ามลบ\\# Playlist รายวัน) หรือ Google Drive ในเครื่อง (เช่น G:\\My Drive\\Playlist รายวัน) ครั้งต่อไปเปิดระบบแล้ว ระบบอ่าน Playlist ของวันที่ยังไม่ได้เติมให้เอง';
     b = plaBtn('plaset', IC.folder + 'เลือกโฟลเดอร์ Playlist รายวัน', 'primary');
   } else if (A.st === 'need' && A.want) {
     t = `${esc(A.why || '')} — ต้องใช้ Playlist วันที่ ${plaRng(A.want)}`;
@@ -20688,7 +20739,7 @@ function plaStrip(main) {
     c = ' wr';
     t = `โฟลเดอร์ “${nm}” ไม่มีโฟลเดอร์ Playlist ของแต่ละวัน`;
     x =
-      'เลือกโฟลเดอร์ “Playlist รายวัน” ที่ข้างในมีโฟลเดอร์ Playlist_ปปปป-ดด-วว (เช่น G:\\My Drive\\Playlist รายวัน)';
+      'เลือกโฟลเดอร์ Playlist รายวัน — ไดรฟ์ทีม (เช่น X:\\### Team Report ห้ามลบ\\# Playlist รายวัน ที่ข้างในเป็นปี › เดือน › วัน) หรือ Google Drive (เช่น G:\\My Drive\\Playlist รายวัน ที่ข้างในมีโฟลเดอร์ Playlist_ปปปป-ดด-วว)';
     b = plaBtn('plaset', IC.folder + 'เลือกโฟลเดอร์ใหม่');
   } else if (A.st === 'ok' && plaSkf().length && !last && !A.upd) {
     const L = plaSkf();
@@ -23483,7 +23534,7 @@ const ACT = {
     const root = await plaRoot(d);
     if (!root) {
       MQN = 'warn';
-      note = `โฟลเดอร์ “${d.name}” ไม่มีโฟลเดอร์ Playlist_ปปปป-ดด-วว — เลือกโฟลเดอร์ “Playlist รายวัน” (เช่น G:\\My Drive\\Playlist รายวัน)`;
+      note = `โฟลเดอร์ “${d.name}” ไม่มีโฟลเดอร์ Playlist ของแต่ละวัน — เลือกโฟลเดอร์ Playlist รายวัน (เช่น X:\\### Team Report ห้ามลบ\\# Playlist รายวัน หรือ G:\\My Drive\\Playlist รายวัน)`;
       return;
     }
     await HDB.set('pld', root).catch(() => {});
@@ -23520,7 +23571,7 @@ const ACT = {
       const root = await plaRoot(d);
       if (!root) {
         MQN = 'warn';
-        note = `โฟลเดอร์ “${d.name}” ไม่มีโฟลเดอร์ Playlist_ปปปป-ดด-วว — เลือกโฟลเดอร์ “Playlist รายวัน”`;
+        note = `โฟลเดอร์ “${d.name}” ไม่มีโฟลเดอร์ Playlist ของแต่ละวัน — เลือกโฟลเดอร์ Playlist รายวัน (เช่น X:\\### Team Report ห้ามลบ\\# Playlist รายวัน หรือ G:\\My Drive\\Playlist รายวัน)`;
         return;
       }
       h = root;
