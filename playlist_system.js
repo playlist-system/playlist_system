@@ -227,6 +227,7 @@
  *   เวอร์ชัน 5.8.2: สร้างโฟลเดอร์แยกรูปข้ามจอที่ช่องเป็น 0 ในบล็อก Bangkok Jam
  *   เวอร์ชัน 5.8.3: อ่าน Playlist จากโฟลเดอร์ไดรฟ์ทีม (ปี › เดือน › วัน)
  *   เวอร์ชัน 5.8.4: จอย้ายไปไฟล์แพคอื่นนับเป็นเปลี่ยนแพค
+ *   เวอร์ชัน 5.8.5: แถบวันที่ที่ไม่มีสีพื้นใช้สีน้ำเงินเข้ม
  * ======================================================================
  */
 
@@ -907,6 +908,14 @@ function mkStyles(doc) {
       const fg = fl && fl.getElementsByTagNameNS(NS, 'fgColor')[0];
       return fg ? (fg.getAttribute('rgb') || '').toUpperCase() : '';
     },
+    noFill(st) {
+      const xf = g('cellXfs').children[+st || 0];
+      if (!xf) return true;
+      const fl = g('fills').children[+xf.getAttribute('fillId') || 0],
+        pf = fl && fl.getElementsByTagNameNS(NS, 'patternFill')[0],
+        t = pf && pf.getAttribute('patternType');
+      return !t || t === 'none';
+    } /* 5.8.5: ไม่มีสีพื้นเลย (สีธีมนับว่ามีสี) */,
     hasBorder(st) {
       const xf = g('cellXfs').children[+st || 0];
       if (!xf) return false;
@@ -2456,7 +2465,14 @@ function layoutChk(sh, jobs, o, ST, W, wsv) {
       return !o.col2 && L && R2[L] != null ? R2[L] : fx(st, C2, 'c2');
     }
     if (o.col1) return fx(st, o.col1, 'c1');
-    return ISGo.test(ST.fillOf(st)) ? ST.derive(st, PAL ? 'nvy' + PAL.m : 'nvy', { fill: NAVYo }) : st;
+    const f0 = ST.fillOf(st);
+    if (ST.noFill(st) || /^(FF)?FFFFFF$/i.test(f0))
+      return ST.derive(st, 'nvyW' + NAVYo, { fill: NAVYo, color: 'FFFFFFFF' });
+    /* 5.8.5: แถบวันที่แถวแรกในใบไม่มีสีพื้น (ใบเปล่าบางแบบ) → แถบทุกแถวไม่มีสีตาม → ใช้สีน้ำเงินเข้ม ตัวอักษรขาว */ return ISGo.test(
+      f0,
+    )
+      ? ST.derive(st, PAL ? 'nvy' + PAL.m : 'nvy', { fill: NAVYo })
+      : st;
   };
   const HXA = [...HX, ...B.flatMap(b => b.pcs.slice(1).map((L, i) => [L, b.hss[i + 1]]))].sort(
     (x, y) => col2n(x[0]) - col2n(y[0]),
@@ -14573,7 +14589,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.4 (15 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.5 (17 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
