@@ -1809,6 +1809,36 @@ button.b5emp{width:100%;cursor:pointer;font:inherit;color:var(--tx2)}
 .b5lead{margin:0 0 4px;color:var(--tx2);font-size:15px;line-height:1.55}
 @media (max-width:560px){.b5head h1>svg{width:38px;height:38px;padding:7px}.b5plg{grid-template-columns:1fr;justify-items:center}.b5plg .b5ln{width:100%}.b5gow{padding:0 22px}}
 .b5x{margin-top:14px;border:1px solid var(--ln);border-radius:16px;padding:12px 14px;display:grid;gap:10px;background:var(--sf2)}.b5xh{font-size:14px;font-weight:600}.b5xi{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.b5xi>svg{width:22px;height:22px;flex:none;stroke:var(--ac);fill:none;stroke-width:1.8}.b5xi>span{flex:1;min-width:200px;display:grid}.b5xi small{color:var(--mu);font-size:13px;overflow-wrap:anywhere}.b5xr{display:block;margin-top:2px}.b5xm{font-size:13px;color:var(--mu);overflow-wrap:anywhere;max-height:140px;overflow:auto}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+/* ===== 5.8.6: หน้าตา 3D — ชิ้นงานมีความหนาและเงา • หน้าเริ่มงาน: วงแพค น้องโฟกัส โลโก้ ลายวงจร เอียงตามเมาส์ / เงาแผงและการ์ดขยับตาม (--mx / --my ตั้งจากสคริปต์ 5.8.6 ท้ายไฟล์) • แผงที่มีตัวหนังสือไม่เอียงจริง เพราะตัวหนังสือจะเบลอ ===== */
+:root{--mx:0;--my:0;--d3:1;--d3e:#CFE0F6;--d3e2:#9CC3F0;--d3sh:rgba(0,32,96,.18);--d3ic:#1452AE;--d3dn:#1560B8}
+[data-theme=dark]{--d3e:#0B1F3D;--d3e2:#1E4A85;--d3sh:rgba(0,0,0,.5);--d3ic:#0B3A7A;--d3dn:#0D4A94}
+.hdr .brand{transform:perspective(520px) rotateY(-12deg);transform-origin:0 50%}
+.b5hb{box-shadow:0 3px 0 var(--d3e);transition:transform .12s,box-shadow .12s}
+.b5hb:hover{box-shadow:0 0 0 3px var(--cyg),0 3px 0 var(--d3e)}
+.b5hb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--d3e)}
+.b5head h1>svg{box-shadow:0 0 0 3px rgba(140,211,255,.45),0 5px 0 var(--d3ic),0 14px 20px -6px rgba(30,99,214,.45)}
+[data-theme=light] .b5head h1{text-shadow:0 2px 0 #fff,0 5px 12px rgba(0,32,96,.14)}
+.b5no{box-shadow:inset 0 0 0 4px var(--sf),inset 0 0 0 5px var(--ln),0 6px 0 var(--d3e),0 14px 18px -6px var(--d3sh)}
+.b5rt li.done .b5no{box-shadow:0 0 0 4px rgba(140,211,255,.35),0 6px 0 var(--d3dn),0 14px 18px -6px var(--d3sh),0 0 18px -2px var(--cyg)}
+.b5rt li.on .b5no{box-shadow:inset 0 0 0 4px var(--sf),inset 0 0 0 5px var(--cy),0 6px 0 var(--d3e2),0 14px 18px -6px var(--d3sh),0 0 22px 0 var(--cyg)}
+.b5here{box-shadow:0 3px 0 var(--d3p,#00143F),0 0 14px -3px var(--cyg)}
+.b5asm{transform:perspective(500px) rotateY(calc(-10deg + var(--mx)*34deg)) rotateX(calc(var(--my)*-18deg));transition:transform .2s ease-out}
+.b5asb p{box-shadow:0 0 0 4px rgba(46,155,234,.08),0 5px 0 var(--d3e),calc(var(--mx)*-14px) calc(16px - var(--my)*6px) 24px -12px var(--d3sh),0 0 22px -6px var(--cyg)}
+.b5start{box-shadow:0 12px 0 -3px var(--d3e),0 13px 0 -2px var(--d3e2),calc(var(--mx)*-30px) calc(42px - var(--my)*14px) 60px -24px var(--d3sh),inset 0 0 48px -28px var(--cyg)}
+.b5start .b5gz{transform-style:preserve-3d;transform:perspective(650px) rotateX(calc(var(--d3)*12deg - var(--my)*16deg)) rotateY(calc(var(--d3)*-14deg + var(--mx)*24deg));transition:transform .2s ease-out}
+.b5start .b5gz:after{translate:0 0 -26px}
+.b5start .b5gz svg{transform:translateZ(0)}
+.b5start .b5gc{transform:translateZ(48px)}
+[data-theme=light] .b5start .btn.primary,[data-theme=light] .b5fp .btn.primary{box-shadow:0 0 0 3px rgba(140,211,255,.6),0 5px 0 #04143A,0 14px 24px -10px rgba(11,37,89,.8)!important}
+[data-theme=dark] .b5start .btn.primary,[data-theme=dark] .b5fp .btn.primary{box-shadow:0 0 0 3px rgba(63,208,255,.25),0 5px 0 #020A1A,0 0 24px -4px var(--cyg)!important}
+.b5start .btn.secondary,.b5stl .btn,.plast .btn{box-shadow:0 4px 0 var(--d3e),0 10px 16px -8px var(--d3sh)}
+.b5start .btn,.b5stl .btn,.plast .btn{transition:transform .12s,box-shadow .12s}
+.b5start .btn:active:not(:disabled),.b5stl .btn:active,.plast .btn:active:not(:disabled){transform:translateY(3px)}
+.plast{box-shadow:0 6px 0 var(--d3e),0 16px 24px -14px var(--d3sh)}
+.b5tri .b5pn{box-shadow:0 8px 0 var(--d3e),calc(var(--mx)*-20px) calc(24px - var(--my)*10px) 32px -16px var(--d3sh),inset 0 0 48px -28px var(--cyg)}
+.b5head:after{transform:perspective(600px) rotateY(-28deg) translate(calc(var(--mx)*-10px),calc(var(--my)*-8px));transform-origin:100% 50%}
+@media (min-width:1600px){body:before{transform:perspective(700px) rotateY(-38deg) translate(calc(var(--mx)*-14px),calc(var(--my)*-10px))}body:after{transform:perspective(700px) rotateY(38deg) translate(calc(var(--mx)*-14px),calc(var(--my)*-10px)) scale(-1,-1)}}
+@media (max-width:860px){.b5start .b5gz{transform:perspective(650px) rotateX(10deg) rotateY(-10deg)}}
 </style></head><body>
 <div class="wrap"><header class="hdr"><div class="brand"><span class="logo5" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M8 7l2-3h4l2 3"/><path d="M9.2 13.6l2 2 3.8-4"/></svg></span><b>PHOTO CHECK STUDIO</b></div><nav id="hnav" class="hnav" aria-label="เมนูหลัก"></nav></header><div class="shell"><nav id="side" class="side" aria-label="เมนู" data-tour="steps"></nav><div class="mainc"><nav id="sect" class="sect" aria-label="ส่วนของระบบ"></nav><nav id="steps" class="band" aria-label="ขั้นตอน"></nav><main id="app"><div class="boot">กำลังเปิดระบบ …<p class="bootx">ถ้าค้างอยู่หน้านี้นาน หรือระบบเปิดไม่ขึ้น ลองกด Ctrl+F5 ก่อน — ถ้ายังไม่ได้ <a href="https://playlist-system.github.io/playlist_system/versions/">ใช้เวอร์ชันก่อนหน้า</a></p></div></main></div></div><footer class="foot"><span id="ver"></span><span>ไฟล์ทั้งหมดประมวลผลในเครื่องนี้ ไม่ถูกส่งออกไปที่ใด</span><a id="prevv" class="prevv" href="https://playlist-system.github.io/playlist_system/versions/" title="ใช้เมื่อเวอร์ชันล่าสุดมีปัญหา เช่น เปิดไม่ขึ้น หรือเติมผิด">ใช้เวอร์ชันก่อนหน้า</a></footer></div><input type="color" id="colpick" class="sr" tabindex="-1" aria-hidden="true"><input type="file" id="picker" class="sr" tabindex="-1" aria-hidden="true" multiple><input type="file" id="pickdir" class="sr" tabindex="-1" aria-hidden="true" webkitdirectory multiple><div id="ovl"></div><div id="busy"></div><div id="tour"></div><div id="msg" role="status" aria-live="polite"></div><div id="mq"></div>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -5311,7 +5341,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.5 (17 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.6 (23 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
@@ -7733,6 +7763,13 @@ document.addEventListener('drop',e=>{e.preventDefault();const fs=[...((e.dataTra
  addAny(k,fs)});
 window.addEventListener('beforeunload',e=>{if(dirty||(last&&!last.saved)){e.preventDefault();e.returnValue=''}});
 view();plaBoot(); /* 5.7.0 */
+/* 5.8.6: หน้าตา 3D — หน้าเริ่มงานเอียงตามเมาส์เล็กน้อย • ไม่ขยับเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว" หรือใช้จอสัมผัส • ตั้ง --mx / --my (-0.5 ถึง 0.5) ที่ body */
+(()=>{try{const B=document.body,RM=matchMedia('(prefers-reduced-motion: reduce)');let raf=0,x=0,y=0,on=false;
+ const put=()=>{raf=0;B.style.setProperty('--mx',x.toFixed(3));B.style.setProperty('--my',y.toFixed(3));on=!!(x||y)};
+ const go=()=>{if(!raf)raf=requestAnimationFrame(put)};
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(RM.matches||!document.querySelector('.b5start')){if(on){x=0;y=0;go()}return}x=e.clientX/innerWidth-.5;y=e.clientY/innerHeight-.5;go()},{passive:true});
+ document.addEventListener('mouseleave',()=>{x=0;y=0;go()});
+ if(RM.addEventListener)RM.addEventListener('change',()=>{if(RM.matches){x=0;y=0;go()}})}catch(_){}})();
 </script>
 <!-- 5.6.9: ตัวอ่าน PDF (pdf.js 6.2.108, Mozilla, Apache License 2.0) ใช้อ่านลำดับการออนจาก PDF Playlist ในเครื่องนี้ — โหลดเมื่อมี PDF เท่านั้น -->
 <script type="text/plain" id="pdfjs-m">/**
