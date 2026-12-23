@@ -228,6 +228,7 @@
  *   เวอร์ชัน 5.8.3: อ่าน Playlist จากโฟลเดอร์ไดรฟ์ทีม (ปี › เดือน › วัน)
  *   เวอร์ชัน 5.8.4: จอย้ายไปไฟล์แพคอื่นนับเป็นเปลี่ยนแพค
  *   เวอร์ชัน 5.8.5: แถบวันที่ที่ไม่มีสีพื้นใช้สีน้ำเงินเข้ม
+ *   เวอร์ชัน 5.8.6: หน้าตา 3D (ความหนา เงา และเอียงตามเมาส์บนหน้าเริ่มงาน)
  * ======================================================================
  */
 
@@ -14589,7 +14590,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.5 (17 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.6 (23 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -26820,3 +26821,54 @@ window.addEventListener('beforeunload', e => {
 });
 view();
 plaBoot(); /* 5.7.0 */
+/* 5.8.6: หน้าตา 3D — หน้าเริ่มงานเอียงตามเมาส์เล็กน้อย • ไม่ขยับเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว" หรือใช้จอสัมผัส • ตั้ง --mx / --my (-0.5 ถึง 0.5) ที่ body */
+(() => {
+  try {
+    const B = document.body,
+      RM = matchMedia('(prefers-reduced-motion: reduce)');
+    let raf = 0,
+      x = 0,
+      y = 0,
+      on = false;
+    const put = () => {
+      raf = 0;
+      B.style.setProperty('--mx', x.toFixed(3));
+      B.style.setProperty('--my', y.toFixed(3));
+      on = !!(x || y);
+    };
+    const go = () => {
+      if (!raf) raf = requestAnimationFrame(put);
+    };
+    addEventListener(
+      'pointermove',
+      e => {
+        if (e.pointerType !== 'mouse') return;
+        if (RM.matches || !document.querySelector('.b5start')) {
+          if (on) {
+            x = 0;
+            y = 0;
+            go();
+          }
+          return;
+        }
+        x = e.clientX / innerWidth - 0.5;
+        y = e.clientY / innerHeight - 0.5;
+        go();
+      },
+      { passive: true },
+    );
+    document.addEventListener('mouseleave', () => {
+      x = 0;
+      y = 0;
+      go();
+    });
+    if (RM.addEventListener)
+      RM.addEventListener('change', () => {
+        if (RM.matches) {
+          x = 0;
+          y = 0;
+          go();
+        }
+      });
+  } catch (_) {}
+})();
