@@ -229,6 +229,7 @@
  *   เวอร์ชัน 5.8.4: จอย้ายไปไฟล์แพคอื่นนับเป็นเปลี่ยนแพค
  *   เวอร์ชัน 5.8.5: แถบวันที่ที่ไม่มีสีพื้นใช้สีน้ำเงินเข้ม
  *   เวอร์ชัน 5.8.6: หน้าตา 3D (ความหนา เงา และเอียงตามเมาส์บนหน้าเริ่มงาน)
+ *   เวอร์ชัน 5.8.7: หน้าตา 3D ทุกหน้า + ภาพรวมจอ 3D ในหน้าผลการเติม
  * ======================================================================
  */
 
@@ -14590,7 +14591,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.6 (23 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.7 (23 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -16481,6 +16482,151 @@ const b5txt = h =>
 function vRes() {
   return b5txt(vRes0());
 }
+/* 5.8.7: ภาพรวมจอ 3D ในหน้าผลการเติม — จอทุกใบเป็นแท่งบนพื้นของแพค (สูง = จำนวนหนังที่ลง) สีบอกสถานะ • หมุน / มุมบน / กดแท่งดูรายละเอียด
+   ข้อมูลจาก last.res[i].rep ([ชีต, จอ, ข้อความ]) ไม่ได้อ่านใบเช็คใหม่ • ไม่พบจอ > ต้องตรวจ > จอใหม่รอรายการหนัง > เติมแล้ว */
+let Z3V = { a: -40, top: false, sel: null };
+const z3Scr = x =>
+  String(x || '')
+    .split('→')
+    .pop()
+    .replace(/\s*\(คอลัมน์ [A-Z]+\)\s*$/, '')
+    .trim();
+const Z3ST = {
+  ok: ['เติมแล้ว', 'z3ok'],
+  check: ['ต้องตรวจ', 'z3ck'],
+  fresh: ['จอใหม่ รอรายการหนัง', 'z3nw'],
+  miss: ['ไม่พบใน Playlist', 'z3ms'],
+};
+function z3Data() {
+  const M = new Map();
+  last.res.forEach((r, fi) => {
+    for (const x of r.rep || []) {
+      if (!x || !x[1] || x[1] === 'รูปแบบ') continue;
+      const c = z3Scr(x[1]),
+        t = String(x[2] || ''),
+        key = fi + '|' + x[0] + '|' + c;
+      const miss = /^ไม่พบจอนี้ใน Playlist/.test(t),
+        fresh = /จอใหม่ รอรายการหนัง/.test(t),
+        fill = isFilled(x);
+      let o = M.get(key);
+      if (!o) {
+        if (!fill && !miss && !fresh && !isMust(x)) continue;
+        o = {
+          k: key,
+          c,
+          f: String(r.name).replace(/\.xls[xm]?$/i, ''),
+          sh: x[0],
+          pk: b5pack(x[0], c) || 'อื่น ๆ',
+          n: null,
+          st: 'ok',
+          why: [],
+        };
+        M.set(key, o);
+      }
+      if (fill) {
+        const m = t.match(/\((\d[\d,]*)\)/);
+        o.n = typeof x[3] === 'number' ? x[3] : m ? +m[1].replace(/,/g, '') : o.n || 0;
+      }
+      if (miss) {
+        o.st = 'miss';
+        o.why.push('ไม่พบจอนี้ใน Playlist — ใส่ Playlist ของแพคนั้น หรือตรวจรหัสจอในใบเช็ค');
+      } else if (fresh) {
+        if (o.st === 'ok') o.st = 'fresh';
+        o.why.push(t.replace(/^ตรวจ:\s*/, ''));
+      } else if (isMust(x)) {
+        if (o.st === 'ok' || o.st === 'fresh') o.st = 'check';
+        o.why.push(t.replace(/^ตรวจ:\s*/, ''));
+      }
+    }
+  });
+  return [...M.values()].filter(o => o.n != null || o.st === 'miss' || o.st === 'fresh');
+}
+function z3Sec() {
+  if (!last || !last.res || !last.res.length) return '';
+  const L = z3Data();
+  if (!L.length) return '';
+  const by = new Map();
+  for (const o of L) {
+    if (!by.has(o.pk)) by.set(o.pk, []);
+    by.get(o.pk).push(o);
+  }
+  const P = [...by].sort((a, b) => b5ord(a[0]) - b5ord(b[0])),
+    N = L.length,
+    B = N > 120 ? 20 : N > 70 ? 24 : N > 36 ? 30 : 38,
+    G = B + 14,
+    WM = Math.max(520, Math.min(1200, Math.sqrt(N) * G * 2.4));
+  const pf = [],
+    bx = [];
+  let x = 0,
+    y = 0,
+    rh = 0;
+  for (const [pk, a] of P) {
+    a.sort((p, q) => String(p.c).localeCompare(String(q.c), 'en', { numeric: true }));
+    const cols = Math.max(1, Math.min(a.length, Math.ceil(Math.sqrt(a.length * 1.8)))),
+      rows = Math.ceil(a.length / cols),
+      w = Math.max(cols * G + 24, 128),
+      h = rows * G + 46;
+    if (x > 0 && x + w > WM) {
+      x = 0;
+      y += rh + 44;
+      rh = 0;
+    }
+    pf.push({ pk, x, y, w, h, n: a.length });
+    a.forEach((o, i) => bx.push({ o, x: x + 14 + (i % cols) * G, y: y + 12 + Math.floor(i / cols) * G }));
+    x += w + 26;
+    rh = Math.max(rh, h);
+  }
+  const W = Math.max(...pf.map(p => p.x + p.w)),
+    H = y + rh + 26,
+    mx = Math.max(1, ...L.map(o => o.n || 0)),
+    hz = o => (o.st === 'miss' ? Math.round(B * 0.6) : o.n ? Math.max(8, Math.round((o.n / mx) * 130)) : 8);
+  const t = Z3V.top ? 0 : 58,
+    s = +Math.min(
+      1.2,
+      940 / ((W + H) * 0.72),
+      500 / ((W + H) * 0.71 * Math.cos((t * Math.PI) / 180) + (t ? 150 : 0) + 30),
+    ).toFixed(3);
+  const cnt = { ok: 0, check: 0, fresh: 0, miss: 0 };
+  L.forEach(o => cnt[o.st]++);
+  const sel = L.find(o => o.k === Z3V.sel) || L.find(o => o.st !== 'ok') || L[0];
+  const shortOf = c => {
+    const m = String(c).match(/^DGT-?(.+)$/i);
+    return (m ? m[1] : String(c)).slice(0, 6);
+  };
+  const boxes = bx
+    .map(({ o, x, y }, i) => {
+      const h = hz(o),
+        on = o === sel;
+      return `<div class="z3b ${Z3ST[o.st][1]}${on ? ' on' : ''}" style="--x:${x}px;--y:${y}px;--h:${h}px"><i class="z3f z3fs"></i><i class="z3f z3fn"></i><i class="z3f z3fe"></i><i class="z3f z3fw"></i><button type="button" class="z3t" data-a="z3pick" data-k="${esc(o.k)}" aria-label="${esc(o.c + ' ' + Z3ST[o.st][0] + (o.n != null ? ' ' + o.n + ' เรื่อง' : '') + ' • ใบ ' + o.f)}">${B * s >= 26 ? esc(shortOf(o.c)) : ''}</button></div>`;
+    })
+    .join('');
+  const plats = pf
+    .map(
+      p =>
+        `<div class="z3pf" style="--x:${p.x}px;--y:${p.y}px;--w:${p.w}px;--hh:${p.h}px;--c:${b5c(p.pk)}"><span class="z3pn">${esc(p.pk)} • ${p.n} จอ</span></div>`,
+    )
+    .join('');
+  const todo = L.filter(o => o.st !== 'ok');
+  const chip = k =>
+    `<span class="z3k ${Z3ST[k][1]}"><i aria-hidden="true"></i><b>${cnt[k]}</b>${Z3ST[k][0]}</span>`;
+  const det = sel
+    ? `<div class="z3d"><small>จอที่เลือก</small><b class="z3dc">${esc(sel.c)}</b><span class="z3dm"><span class="b5lb" style="--c:${b5c(sel.pk)}">${esc(sel.pk)}</span> ใบ ${esc(sel.f)} • ชีต ${esc(sel.sh)}</span><span class="z3ds ${Z3ST[sel.st][1]}">${Z3ST[sel.st][0]}</span>${sel.n != null ? `<p class="z3dn"><b>${sel.n.toLocaleString()}</b> เรื่องที่ลงในใบเช็ค</p>` : ''}<p class="z3dw">${sel.why.length ? sel.why.slice(0, 3).map(esc).join('<br>') : 'ลงหนังครบตาม Playlist แล้ว ไม่ต้องทำอะไร'}</p></div>`
+    : '';
+  const tl = todo.length
+    ? `<div class="z3td"><h3>จอที่ต้องดู <small>${todo.length} จอ</small></h3>${todo
+        .slice(0, 30)
+        .map(
+          o =>
+            `<button type="button" class="z3ti" data-a="z3pick" data-k="${esc(o.k)}"><i class="${Z3ST[o.st][1]}" aria-hidden="true"></i><span><b>${esc(o.c)}</b><small>${Z3ST[o.st][0]} • ${esc(o.pk)} • ใบ ${esc(o.f)}</small></span></button>`,
+        )
+        .join('')}${todo.length > 30 ? `<p class="hint">และอีก ${todo.length - 30} จอ</p>` : ''}</div>`
+    : '';
+  return `<section class="b5pn z3w" aria-labelledby="z3h"><h2 id="z3h">ภาพรวมจอ 3D<small>แท่งยิ่งสูง หนังยิ่งเยอะ • สีบอกจอที่ต้องดู • กดแท่งเพื่อดูรายละเอียด</small></h2>
+ <div class="z3ks">${chip('ok')}${chip('check')}${chip('fresh')}${chip('miss')}</div>
+ <div class="z3g"><div class="z3sc"><div class="z3cv"><div class="z3pl" style="--W:${W}px;--H:${H}px;--b:${B}px;--a:${Z3V.a};--t:${t};--s:${s}">${plats}${boxes}</div></div>
+ <div class="z3ct"><button type="button" class="btn secondary" data-a="z3rot" data-k="l">หมุนซ้าย</button><button type="button" class="btn secondary" data-a="z3rot" data-k="r">หมุนขวา</button><button type="button" class="btn primary" data-a="z3top">${Z3V.top ? 'มุมเอียง' : 'มุมบน'}</button></div></div>
+ <aside class="z3sd">${det}${tl}</aside></div></section>`;
+}
 function vRes0() {
   if (!last) return vFl();
   const R = last.res.map(r => ({
@@ -16670,7 +16816,7 @@ function vRes0() {
  <div class="stack">${last.sv ? (last.sv.bad.length ? alertHTML('er', `บันทึกไม่ได้ ${last.sv.bad.length} ไฟล์`, `<p>${esc(last.sv.bad.join(', '))} อาจเปิดอยู่ใน Excel ปิดไฟล์ก่อน แล้วกด “บันทึกทับไฟล์เดิม” อีกครั้ง ไฟล์อื่นบันทึกแล้ว ${last.sv.ok} ไฟล์</p>`) : alertHTML('ok', `บันทึกทับ ${last.sv.ok} ไฟล์ในโฟลเดอร์ “${esc(last.sv.dir)}” แล้ว`, `<p>ไฟล์ก่อนเติมเก็บไว้ที่โฟลเดอร์ สำรองก่อนเติม/${last.sv.day} พร้อม รายงาน.txt${last.sv.neu ? ` • ${last.sv.neu} ไฟล์ไม่มีในโฟลเดอร์เดิม จึงสร้างใหม่` : ''} <button class="linkb" data-a="savedir" data-k="pick">บันทึกไปโฟลเดอร์อื่น</button></p>`)) : ''}
  ${ne ? alertHTML('er', `${ne} ไฟล์ไม่ได้เติม`, '<p>ไฟล์เหล่านี้เสีย หรือไม่ใช่ใบเช็ครูป และไม่อยู่ในไฟล์ zip ไฟล์อื่นเติมตามปกติ ดูเหตุผลในรายการของไฟล์นั้น แล้วใส่ไฟล์ที่ถูกต้องและเติมใหม่</p>') : ''}${amvHTML(last.amv)}${shutHTML(last.shx)}${locHTML(last.loc)}${nwHTML()}</div>
  <div class="b5rg"><div class="b5rc">${mSec}${!nb ? nSec : ''}</div><div class="b5rc">${nb ? nSec : ''}${fSec}</div></div>
- ${vArr()}${nx}
+ ${z3Sec()}${vArr()}${nx}
  <h2 class="r5lh">รายละเอียดทีละไฟล์<small>${last.res.length} ไฟล์</small></h2><div class="rlist" data-tour="rlist">${last.res
    .map((r, i) => {
      const o = R[i],
@@ -26497,6 +26643,17 @@ function g(fn) {
   }
   note = `แก้ไข ${c} แถว`;
 }
+Object.assign(ACT, {
+  z3rot: k => {
+    Z3V.a += k === 'l' ? -45 : 45;
+  },
+  z3top: () => {
+    Z3V.top = !Z3V.top;
+  },
+  z3pick: k => {
+    Z3V.sel = k;
+  },
+}); /* 5.8.7 ภาพรวมจอ 3D */
 document.addEventListener('click', async e => {
   const a = e.target.closest('[data-a]');
   if (!a || a.tagName === 'INPUT') return;
@@ -26821,38 +26978,48 @@ window.addEventListener('beforeunload', e => {
 });
 view();
 plaBoot(); /* 5.7.0 */
-/* 5.8.6: หน้าตา 3D — หน้าเริ่มงานเอียงตามเมาส์เล็กน้อย • ไม่ขยับเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว" หรือใช้จอสัมผัส • ตั้ง --mx / --my (-0.5 ถึง 0.5) ที่ body */
+/* หน้าตา 3D (5.8.6 • 5.8.7 ทุกหน้า): วงแหวน น้องโฟกัส เอียง / เงาแผงขยับ ตามเมาส์เล็กน้อย • ไม่ขยับเมื่อตั้ง "ลดการเคลื่อนไหว" หรือใช้จอสัมผัส
+   ตั้ง --mx / --my (-0.5 ถึง 0.5) ทีละชิ้นตาม D3SEL — ตัวแปรลงทะเบียนแบบไม่ส่งต่อลูก (CSS หน้าตา 3D) หน้าใหญ่จึงไม่หน่วง */
+const D3SEL = '.b5pn,.b5fp .tv-pnl,.b5tsrc,.b5ck .ck,.rfile,.b5tkb,.plast,.b5gz,.mq,.b5asb p';
 (() => {
   try {
-    const B = document.body,
-      RM = matchMedia('(prefers-reduced-motion: reduce)');
+    const RM = matchMedia('(prefers-reduced-motion: reduce)');
     let raf = 0,
       x = 0,
       y = 0,
-      on = false;
+      L = null,
+      lt = 0;
+    const els = () => {
+      const n = performance.now();
+      if (!L || n - lt > 400) {
+        L = document.querySelectorAll(D3SEL);
+        lt = n;
+      }
+      return L;
+    };
     const put = () => {
       raf = 0;
-      B.style.setProperty('--mx', x.toFixed(3));
-      B.style.setProperty('--my', y.toFixed(3));
-      on = !!(x || y);
+      const a = String(x),
+        b = String(y);
+      for (const el of els()) {
+        el.style.setProperty('--mx', a);
+        el.style.setProperty('--my', b);
+      }
     };
     const go = () => {
       if (!raf) raf = requestAnimationFrame(put);
     };
+    const q = v => Math.round(v * 50) / 50;
     addEventListener(
       'pointermove',
       e => {
-        if (e.pointerType !== 'mouse') return;
-        if (RM.matches || !document.querySelector('.b5start')) {
-          if (on) {
-            x = 0;
-            y = 0;
-            go();
-          }
-          return;
-        }
-        x = e.clientX / innerWidth - 0.5;
-        y = e.clientY / innerHeight - 0.5;
+        if (e.pointerType !== 'mouse' || RM.matches) return;
+        const nx = q(e.clientX / innerWidth - 0.5),
+          ny = q(e.clientY / innerHeight - 0.5);
+        if (nx === x && ny === y) return;
+        x = nx;
+        y = ny;
+        L = null;
         go();
       },
       { passive: true },
@@ -26860,6 +27027,7 @@ plaBoot(); /* 5.7.0 */
     document.addEventListener('mouseleave', () => {
       x = 0;
       y = 0;
+      L = null;
       go();
     });
     if (RM.addEventListener)
@@ -26867,6 +27035,7 @@ plaBoot(); /* 5.7.0 */
         if (RM.matches) {
           x = 0;
           y = 0;
+          L = null;
           go();
         }
       });

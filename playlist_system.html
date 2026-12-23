@@ -1809,36 +1809,101 @@ button.b5emp{width:100%;cursor:pointer;font:inherit;color:var(--tx2)}
 .b5lead{margin:0 0 4px;color:var(--tx2);font-size:15px;line-height:1.55}
 @media (max-width:560px){.b5head h1>svg{width:38px;height:38px;padding:7px}.b5plg{grid-template-columns:1fr;justify-items:center}.b5plg .b5ln{width:100%}.b5gow{padding:0 22px}}
 .b5x{margin-top:14px;border:1px solid var(--ln);border-radius:16px;padding:12px 14px;display:grid;gap:10px;background:var(--sf2)}.b5xh{font-size:14px;font-weight:600}.b5xi{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.b5xi>svg{width:22px;height:22px;flex:none;stroke:var(--ac);fill:none;stroke-width:1.8}.b5xi>span{flex:1;min-width:200px;display:grid}.b5xi small{color:var(--mu);font-size:13px;overflow-wrap:anywhere}.b5xr{display:block;margin-top:2px}.b5xm{font-size:13px;color:var(--mu);overflow-wrap:anywhere;max-height:140px;overflow:auto}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
-/* ===== 5.8.6: หน้าตา 3D — ชิ้นงานมีความหนาและเงา • หน้าเริ่มงาน: วงแพค น้องโฟกัส โลโก้ ลายวงจร เอียงตามเมาส์ / เงาแผงและการ์ดขยับตาม (--mx / --my ตั้งจากสคริปต์ 5.8.6 ท้ายไฟล์) • แผงที่มีตัวหนังสือไม่เอียงจริง เพราะตัวหนังสือจะเบลอ ===== */
-:root{--mx:0;--my:0;--d3:1;--d3e:#CFE0F6;--d3e2:#9CC3F0;--d3sh:rgba(0,32,96,.18);--d3ic:#1452AE;--d3dn:#1560B8}
-[data-theme=dark]{--d3e:#0B1F3D;--d3e2:#1E4A85;--d3sh:rgba(0,0,0,.5);--d3ic:#0B3A7A;--d3dn:#0D4A94}
+/* ===== หน้าตา 3D (5.8.6 หน้าเริ่มงาน • 5.8.7 ทุกหน้า) — ชิ้นงานมีความหนา (ขอบล่าง) และเงา
+   วงแหวน น้องโฟกัส โลโก้ ลายวงจร เป็นชั้น 3D • แผงที่มีตัวหนังสือไม่เอียงจริง (ตัวหนังสือจะเบลอ) ใช้เงาที่ขยับตามเมาส์แทน
+   --mx / --my (-0.5 ถึง 0.5) สคริปต์หน้าตา 3D ท้ายไฟล์ตั้งให้ทีละชิ้น (D3SEL) • ลงทะเบียนแบบไม่ส่งต่อลูก จะได้ไม่คำนวณทั้งหน้าทุกครั้งที่ขยับเมาส์ ===== */
+@property --mx{syntax:'<number>';inherits:false;initial-value:0}
+@property --my{syntax:'<number>';inherits:false;initial-value:0}
+:root{--d3:1;--d3e:#CFE0F6;--d3e2:#9CC3F0;--d3sh:rgba(0,32,96,.18);--d3ic:#1452AE;--d3dn:#1560B8;--d3pe:#04143A;--d3ch:rgba(0,32,96,.12)}
+[data-theme=dark]{--d3e:#0B1F3D;--d3e2:#1E4A85;--d3sh:rgba(0,0,0,.5);--d3ic:#0B3A7A;--d3dn:#0D4A94;--d3pe:#020A1A;--d3ch:rgba(0,0,0,.45)}
+/* แถบบน หัวข้อ */
 .hdr .brand{transform:perspective(520px) rotateY(-12deg);transform-origin:0 50%}
 .b5hb{box-shadow:0 3px 0 var(--d3e);transition:transform .12s,box-shadow .12s}
 .b5hb:hover{box-shadow:0 0 0 3px var(--cyg),0 3px 0 var(--d3e)}
 .b5hb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--d3e)}
 .b5head h1>svg{box-shadow:0 0 0 3px rgba(140,211,255,.45),0 5px 0 var(--d3ic),0 14px 20px -6px rgba(30,99,214,.45)}
-[data-theme=light] .b5head h1{text-shadow:0 2px 0 #fff,0 5px 12px rgba(0,32,96,.14)}
+[data-theme=light] .b5head h1,[data-theme=light] .b5rh h1{text-shadow:0 2px 0 #fff,0 5px 12px rgba(0,32,96,.14)}
+.b5head:after{transform:perspective(600px) rotateY(-28deg);transform-origin:100% 50%}
+@media (min-width:1600px){body:before{transform:perspective(700px) rotateY(-38deg)}body:after{transform:perspective(700px) rotateY(38deg) scale(-1,-1)}}
+/* เส้นทาง 4 ขั้น: วงเป็นเหรียญมีความหนา */
 .b5no{box-shadow:inset 0 0 0 4px var(--sf),inset 0 0 0 5px var(--ln),0 6px 0 var(--d3e),0 14px 18px -6px var(--d3sh)}
 .b5rt li.done .b5no{box-shadow:0 0 0 4px rgba(140,211,255,.35),0 6px 0 var(--d3dn),0 14px 18px -6px var(--d3sh),0 0 18px -2px var(--cyg)}
 .b5rt li.on .b5no{box-shadow:inset 0 0 0 4px var(--sf),inset 0 0 0 5px var(--cy),0 6px 0 var(--d3e2),0 14px 18px -6px var(--d3sh),0 0 22px 0 var(--cyg)}
-.b5here{box-shadow:0 3px 0 var(--d3p,#00143F),0 0 14px -3px var(--cyg)}
-.b5asm{transform:perspective(500px) rotateY(calc(-10deg + var(--mx)*34deg)) rotateX(calc(var(--my)*-18deg));transition:transform .2s ease-out}
+.b5here{box-shadow:0 3px 0 var(--d3pe),0 0 14px -3px var(--cyg)}
+/* น้องโฟกัส และบับเบิล */
+.mq{transform:perspective(500px) rotateY(calc(-10deg + var(--mx)*34deg)) rotateX(calc(var(--my)*-18deg));transition:transform .2s ease-out}
 .b5asb p{box-shadow:0 0 0 4px rgba(46,155,234,.08),0 5px 0 var(--d3e),calc(var(--mx)*-14px) calc(16px - var(--my)*6px) 24px -12px var(--d3sh),0 0 22px -6px var(--cyg)}
-.b5start{box-shadow:0 12px 0 -3px var(--d3e),0 13px 0 -2px var(--d3e2),calc(var(--mx)*-30px) calc(42px - var(--my)*14px) 60px -24px var(--d3sh),inset 0 0 48px -28px var(--cyg)}
-.b5start .b5gz{transform-style:preserve-3d;transform:perspective(650px) rotateX(calc(var(--d3)*12deg - var(--my)*16deg)) rotateY(calc(var(--d3)*-14deg + var(--mx)*24deg));transition:transform .2s ease-out}
+/* แผงทุกหน้า: ขอบล่างหนา + เงาขยับตามเมาส์ (ไม่เอียง) */
+.b5pn,.b5fp .tv-pnl,.b5tsrc{box-shadow:0 0 0 1px rgba(140,211,255,.35),0 0 24px -8px rgba(46,155,234,.5),0 10px 0 -3px var(--d3e),0 11px 0 -2px var(--d3e2),calc(var(--mx)*-26px) calc(30px - var(--my)*12px) 48px -26px var(--d3sh),inset 0 0 40px -24px var(--cyg)!important}
+.b5ck .ck,.rfile,.b5tkb,.plast{box-shadow:0 5px 0 var(--d3e),calc(var(--mx)*-14px) calc(14px - var(--my)*6px) 22px -14px var(--d3sh)}
+.b5tkb.on{box-shadow:0 0 0 3px var(--acsoft),0 5px 0 var(--d3e2),0 0 18px -6px var(--cyg)}
+.b5tkb{transition:transform .12s}.b5tkb:active{transform:translateY(3px)}
+.b5fp .tv-box{box-shadow:0 5px 0 var(--d3e),inset 0 0 30px -18px var(--cyg)}
+.alert{box-shadow:0 4px 0 var(--d3ch)}
+.dlg{box-shadow:0 10px 0 -3px var(--d3e),0 11px 0 -2px var(--d3e2),var(--shadow2)}
+.b5dwp{box-shadow:-6px 0 0 var(--d3e),var(--shadow2)}
+.pill,.need,.b5tag{box-shadow:0 2px 0 var(--d3ch)}
+/* วงแหวนแพค (ทุกหน้า) */
+.b5gz{transform-style:preserve-3d;transform:perspective(650px) rotateX(calc(var(--d3)*12deg - var(--my)*16deg)) rotateY(calc(var(--d3)*-14deg + var(--mx)*24deg));transition:transform .2s ease-out}
+.b5gz svg{transform:translateZ(0)}
+.b5gc{transform:translateZ(44px)}
+.b5plg .b5gz{transform:perspective(650px) rotateX(calc(var(--d3)*6deg - var(--my)*12deg)) rotateY(calc(var(--d3)*-8deg + var(--mx)*18deg))}
+.b5plg .b5gc{transform:translateZ(22px)}
 .b5start .b5gz:after{translate:0 0 -26px}
-.b5start .b5gz svg{transform:translateZ(0)}
-.b5start .b5gc{transform:translateZ(48px)}
-[data-theme=light] .b5start .btn.primary,[data-theme=light] .b5fp .btn.primary{box-shadow:0 0 0 3px rgba(140,211,255,.6),0 5px 0 #04143A,0 14px 24px -10px rgba(11,37,89,.8)!important}
-[data-theme=dark] .b5start .btn.primary,[data-theme=dark] .b5fp .btn.primary{box-shadow:0 0 0 3px rgba(63,208,255,.25),0 5px 0 #020A1A,0 0 24px -4px var(--cyg)!important}
-.b5start .btn.secondary,.b5stl .btn,.plast .btn{box-shadow:0 4px 0 var(--d3e),0 10px 16px -8px var(--d3sh)}
-.b5start .btn,.b5stl .btn,.plast .btn{transition:transform .12s,box-shadow .12s}
-.b5start .btn:active:not(:disabled),.b5stl .btn:active,.plast .btn:active:not(:disabled){transform:translateY(3px)}
-.plast{box-shadow:0 6px 0 var(--d3e),0 16px 24px -14px var(--d3sh)}
-.b5tri .b5pn{box-shadow:0 8px 0 var(--d3e),calc(var(--mx)*-20px) calc(24px - var(--my)*10px) 32px -16px var(--d3sh),inset 0 0 48px -28px var(--cyg)}
-.b5head:after{transform:perspective(600px) rotateY(-28deg) translate(calc(var(--mx)*-10px),calc(var(--my)*-8px));transform-origin:100% 50%}
-@media (min-width:1600px){body:before{transform:perspective(700px) rotateY(-38deg) translate(calc(var(--mx)*-14px),calc(var(--my)*-10px))}body:after{transform:perspective(700px) rotateY(38deg) translate(calc(var(--mx)*-14px),calc(var(--my)*-10px)) scale(-1,-1)}}
-@media (max-width:860px){.b5start .b5gz{transform:perspective(650px) rotateX(10deg) rotateY(-10deg)}}
+/* ปุ่ม: มีความหนา กดแล้วยุบ */
+.btn{transition:transform .12s,box-shadow .12s}
+.btn.secondary,.btn.quiet{box-shadow:0 4px 0 var(--d3e),0 10px 16px -10px var(--d3sh)}
+.btn.primary{box-shadow:0 5px 0 var(--d3pe),0 12px 20px -10px rgba(11,37,89,.55)}
+[data-theme=light] .b5fp .btn.primary,[data-theme=light] .b5start .btn.primary,[data-theme=light] .b5rh .btn.primary{box-shadow:0 0 0 3px rgba(140,211,255,.6),0 5px 0 #04143A,0 14px 24px -10px rgba(11,37,89,.8)!important}
+[data-theme=dark] .b5fp .btn.primary,[data-theme=dark] .b5start .btn.primary,[data-theme=dark] .b5rh .btn.primary{box-shadow:0 0 0 3px rgba(63,208,255,.25),0 5px 0 #020A1A,0 0 24px -4px var(--cyg)!important}
+.btn:disabled{box-shadow:none}
+.btn:active:not(:disabled){transform:translateY(3px)}
+.ib{box-shadow:0 3px 0 var(--d3e);transition:transform .12s}.ib:active:not(:disabled){transform:translateY(2px)}
+[data-theme=light] .b5go,[data-theme=dark] .b5go{box-shadow:inset 0 -6px 0 rgba(0,0,0,.32),inset 0 2px 0 rgba(255,255,255,.22)!important}
+@media (max-width:860px){.b5gz{transform:perspective(650px) rotateX(10deg) rotateY(-10deg)}}
+/* 5.8.7: ภาพรวมจอ 3D (หน้าผลการเติม) */
+.z3w h2 small{font-weight:500}
+.z3ks{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px}
+.z3k{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--sf2);border:1px solid var(--ln);font-size:14px;color:var(--tx2);box-shadow:0 3px 0 var(--d3e)}
+.z3k b{font:700 18px/1 var(--f-hd);color:var(--tx)}
+.z3k i,.z3ti>i{width:14px;height:14px;border-radius:3px;flex:none}
+.z3ok i,.z3ti>i.z3ok{background:#1C47AE}.z3ck i,.z3ti>i.z3ck{background:#F68F3A}.z3ms i,.z3ti>i.z3ms{background:#C43A3F}
+.z3nw i,.z3ti>i.z3nw{background:#E6F0FC;border:2px dashed #2D7BE5;box-sizing:border-box}
+.z3g{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch}
+.z3sc{position:relative;flex:999 1 560px;min-width:0;height:560px;border-radius:12px;border:1px solid var(--ln);background:radial-gradient(ellipse at 50% 60%,var(--sf2) 0,var(--sf) 70%);overflow:hidden}
+.z3cv{position:absolute;inset:0;perspective:1900px;display:grid;place-items:center}
+.z3pl{position:relative;width:var(--W);height:var(--H);transform-style:preserve-3d;transform:scale(var(--s)) rotateX(calc(var(--t)*1deg)) rotateZ(calc(var(--a)*1deg));transition:transform .6s ease}
+.z3pf{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--hh);box-sizing:border-box;border:2px solid var(--ln2);border-left:6px solid var(--c);border-radius:10px;background:var(--sf2);box-shadow:0 0 0 5px rgba(156,195,240,.18)}
+.z3pn{position:absolute;left:10px;top:calc(100% + 6px);font:600 14px/1.2 var(--f-hd);color:var(--tx);white-space:nowrap}
+.z3b{position:absolute;left:var(--x);top:var(--y);width:var(--b);height:var(--b);transform-style:preserve-3d}
+.z3f{position:absolute;display:block}
+.z3fs{left:0;top:calc(var(--b) - var(--h));width:var(--b);height:var(--h);transform-origin:50% 100%;transform:rotateX(-90deg)}
+.z3fn{left:0;top:calc(var(--h)*-1);width:var(--b);height:var(--h);transform-origin:50% 100%;transform:rotateX(-90deg)}
+.z3fe{left:calc(var(--b) - var(--h));top:0;width:var(--h);height:var(--b);transform-origin:100% 50%;transform:rotateY(90deg)}
+.z3fw{left:calc(var(--h)*-1);top:0;width:var(--h);height:var(--b);transform-origin:100% 50%;transform:rotateY(90deg)}
+.z3t{position:absolute;inset:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:3px;font:600 10px/1 var(--f-ui);cursor:pointer;transform:translateZ(var(--h))}
+.z3t:focus-visible{outline:3px solid #EE7D22;outline-offset:2px}
+.z3ok .z3t{background:#1C47AE;color:#fff}.z3ok .z3fs,.z3ok .z3fn{background:#0A2563}.z3ok .z3fe,.z3ok .z3fw{background:#061A47}
+.z3ck .z3t{background:#F68F3A;color:#1C1105}.z3ck .z3fs,.z3ck .z3fn{background:#D9631E}.z3ck .z3fe,.z3ck .z3fw{background:#A64B08}
+.z3ms .z3t{background:#E5534B;color:#fff}.z3ms .z3fs,.z3ms .z3fn{background:#C43A3F}.z3ms .z3fe,.z3ms .z3fw{background:#7A1E22}
+.z3nw .z3t{background:rgba(230,240,252,.92);color:#0B2A6B;border:2px dashed #2D7BE5}.z3nw .z3fs,.z3nw .z3fn{background:rgba(207,225,247,.9)}.z3nw .z3fe,.z3nw .z3fw{background:rgba(185,211,242,.9)}
+.z3b.on .z3t{box-shadow:0 0 0 3px #EE7D22,0 0 22px 6px rgba(238,125,34,.55)}
+.z3ct{position:absolute;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.z3ct .btn{min-height:44px;border-radius:999px}
+.z3sd{flex:1 1 280px;min-width:0;display:grid;gap:14px;align-content:start}
+.z3d{display:grid;gap:4px;padding:16px 18px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);box-shadow:0 5px 0 var(--d3e)}
+.z3d small{color:var(--mu);font-size:13px}.z3dc{font:700 26px/1.2 var(--f-hd)}.z3dm{font-size:14px;color:var(--tx2);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.z3ds{justify-self:start;margin-top:6px;padding:3px 12px;border-radius:999px;font-size:14px;font-weight:600}
+.z3ds.z3ok{background:#E6EDFB;color:#0B2A6B}.z3ds.z3ck{background:#FDEBDA;color:#8A3A05}.z3ds.z3nw{background:#E6F0FC;color:#0B4FB3}.z3ds.z3ms{background:#FDEAE8;color:#9B1C16}
+.z3dn{margin:8px 0 0;color:var(--tx2)}.z3dn b{font:700 22px var(--f-hd);color:var(--tx)}
+.z3dw{margin:8px 0 0;padding-top:10px;border-top:1px dashed var(--ln2);font-size:14px;line-height:1.55;color:var(--tx)}
+.z3td{display:grid;gap:8px;padding:14px 16px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);box-shadow:0 5px 0 var(--d3e)}
+.z3td h3{margin:0 0 2px;font:600 17px var(--f-hd)}.z3td h3 small{font-size:13px;color:var(--mu);font-weight:500}
+.z3ti{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf2);color:var(--tx);font:inherit;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--d3e)}
+.z3ti span{display:grid;min-width:0}.z3ti small{font-size:12.5px;color:var(--mu);overflow-wrap:anywhere}
+@media (max-width:1100px){.z3cv{transform:scale(.8)}}
+@media (max-width:700px){.z3cv{transform:scale(.55)}}
+@media (max-width:560px){.z3sc{height:400px}.z3cv{transform:scale(.4)}.z3ct{left:8px;right:8px;top:8px}.z3ct .btn{flex:1;padding:0 8px;font-size:14px}}
 </style></head><body>
 <div class="wrap"><header class="hdr"><div class="brand"><span class="logo5" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M8 7l2-3h4l2 3"/><path d="M9.2 13.6l2 2 3.8-4"/></svg></span><b>PHOTO CHECK STUDIO</b></div><nav id="hnav" class="hnav" aria-label="เมนูหลัก"></nav></header><div class="shell"><nav id="side" class="side" aria-label="เมนู" data-tour="steps"></nav><div class="mainc"><nav id="sect" class="sect" aria-label="ส่วนของระบบ"></nav><nav id="steps" class="band" aria-label="ขั้นตอน"></nav><main id="app"><div class="boot">กำลังเปิดระบบ …<p class="bootx">ถ้าค้างอยู่หน้านี้นาน หรือระบบเปิดไม่ขึ้น ลองกด Ctrl+F5 ก่อน — ถ้ายังไม่ได้ <a href="https://playlist-system.github.io/playlist_system/versions/">ใช้เวอร์ชันก่อนหน้า</a></p></div></main></div></div><footer class="foot"><span id="ver"></span><span>ไฟล์ทั้งหมดประมวลผลในเครื่องนี้ ไม่ถูกส่งออกไปที่ใด</span><a id="prevv" class="prevv" href="https://playlist-system.github.io/playlist_system/versions/" title="ใช้เมื่อเวอร์ชันล่าสุดมีปัญหา เช่น เปิดไม่ขึ้น หรือเติมผิด">ใช้เวอร์ชันก่อนหน้า</a></footer></div><input type="color" id="colpick" class="sr" tabindex="-1" aria-hidden="true"><input type="file" id="picker" class="sr" tabindex="-1" aria-hidden="true" multiple><input type="file" id="pickdir" class="sr" tabindex="-1" aria-hidden="true" webkitdirectory multiple><div id="ovl"></div><div id="busy"></div><div id="tour"></div><div id="msg" role="status" aria-live="polite"></div><div id="mq"></div>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -5341,7 +5406,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.6 (23 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.7 (23 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
@@ -5854,6 +5919,42 @@ function vFl(){const ms=['ทั้งหมด',...new Set(DB.filter(s=>/^(40|8
  ${b5route()}${plaStrip(1)}<div class="b5g">${plP}${ckP}${flP}</div>${has?vData('more'):vData('alerts')}${drw}${B5PV?b5pvDw():''}`}
 const b5txt=h=>h.replace(/>([^<]+)</g,(m,t)=>'>'+t.replace(/\bBKJ\s?2-A\b/g,'BKJ2-R')+'<'); /* 5.5.99: เฉพาะข้อความที่แสดง ไม่แตะค่าในปุ่ม */
 function vRes(){return b5txt(vRes0())}
+/* 5.8.7: ภาพรวมจอ 3D ในหน้าผลการเติม — จอทุกใบเป็นแท่งบนพื้นของแพค (สูง = จำนวนหนังที่ลง) สีบอกสถานะ • หมุน / มุมบน / กดแท่งดูรายละเอียด
+   ข้อมูลจาก last.res[i].rep ([ชีต, จอ, ข้อความ]) ไม่ได้อ่านใบเช็คใหม่ • ไม่พบจอ > ต้องตรวจ > จอใหม่รอรายการหนัง > เติมแล้ว */
+let Z3V={a:-40,top:false,sel:null};
+const z3Scr=x=>String(x||'').split('→').pop().replace(/\s*\(คอลัมน์ [A-Z]+\)\s*$/,'').trim();
+const Z3ST={ok:['เติมแล้ว','z3ok'],check:['ต้องตรวจ','z3ck'],fresh:['จอใหม่ รอรายการหนัง','z3nw'],miss:['ไม่พบใน Playlist','z3ms']};
+function z3Data(){const M=new Map();
+ last.res.forEach((r,fi)=>{for(const x of r.rep||[]){if(!x||!x[1]||x[1]==='รูปแบบ')continue;const c=z3Scr(x[1]),t=String(x[2]||''),key=fi+'|'+x[0]+'|'+c;
+  const miss=/^ไม่พบจอนี้ใน Playlist/.test(t),fresh=/จอใหม่ รอรายการหนัง/.test(t),fill=isFilled(x);
+  let o=M.get(key);if(!o){if(!fill&&!miss&&!fresh&&!isMust(x))continue;o={k:key,c,f:String(r.name).replace(/\.xls[xm]?$/i,''),sh:x[0],pk:b5pack(x[0],c)||'อื่น ๆ',n:null,st:'ok',why:[]};M.set(key,o)}
+  if(fill){const m=t.match(/\((\d[\d,]*)\)/);o.n=typeof x[3]==='number'?x[3]:m?+m[1].replace(/,/g,''):(o.n||0)}
+  if(miss){o.st='miss';o.why.push('ไม่พบจอนี้ใน Playlist — ใส่ Playlist ของแพคนั้น หรือตรวจรหัสจอในใบเช็ค')}
+  else if(fresh){if(o.st==='ok')o.st='fresh';o.why.push(t.replace(/^ตรวจ:\s*/,''))}
+  else if(isMust(x)){if(o.st==='ok'||o.st==='fresh')o.st='check';o.why.push(t.replace(/^ตรวจ:\s*/,''))}}});
+ return[...M.values()].filter(o=>o.n!=null||o.st==='miss'||o.st==='fresh')}
+function z3Sec(){if(!last||!last.res||!last.res.length)return'';const L=z3Data();if(!L.length)return'';
+ const by=new Map();for(const o of L){if(!by.has(o.pk))by.set(o.pk,[]);by.get(o.pk).push(o)}
+ const P=[...by].sort((a,b)=>b5ord(a[0])-b5ord(b[0])),N=L.length,B=N>120?20:N>70?24:N>36?30:38,G=B+14,WM=Math.max(520,Math.min(1200,Math.sqrt(N)*G*2.4));
+ const pf=[],bx=[];let x=0,y=0,rh=0;
+ for(const[pk,a]of P){a.sort((p,q)=>String(p.c).localeCompare(String(q.c),'en',{numeric:true}));const cols=Math.max(1,Math.min(a.length,Math.ceil(Math.sqrt(a.length*1.8)))),rows=Math.ceil(a.length/cols),w=Math.max(cols*G+24,128),h=rows*G+46;
+  if(x>0&&x+w>WM){x=0;y+=rh+44;rh=0}pf.push({pk,x,y,w,h,n:a.length});a.forEach((o,i)=>bx.push({o,x:x+14+(i%cols)*G,y:y+12+Math.floor(i/cols)*G}));x+=w+26;rh=Math.max(rh,h)}
+ const W=Math.max(...pf.map(p=>p.x+p.w)),H=y+rh+26,mx=Math.max(1,...L.map(o=>o.n||0)),hz=o=>o.st==='miss'?Math.round(B*.6):o.n?Math.max(8,Math.round(o.n/mx*130)):8;
+ const t=Z3V.top?0:58,s=+Math.min(1.2,940/((W+H)*.72),500/((W+H)*.71*Math.cos(t*Math.PI/180)+(t?150:0)+30)).toFixed(3);
+ const cnt={ok:0,check:0,fresh:0,miss:0};L.forEach(o=>cnt[o.st]++);
+ const sel=L.find(o=>o.k===Z3V.sel)||L.find(o=>o.st!=='ok')||L[0];
+ const shortOf=c=>{const m=String(c).match(/^DGT-?(.+)$/i);return(m?m[1]:String(c)).slice(0,6)};
+ const boxes=bx.map(({o,x,y},i)=>{const h=hz(o),on=o===sel;return`<div class="z3b ${Z3ST[o.st][1]}${on?' on':''}" style="--x:${x}px;--y:${y}px;--h:${h}px"><i class="z3f z3fs"></i><i class="z3f z3fn"></i><i class="z3f z3fe"></i><i class="z3f z3fw"></i><button type="button" class="z3t" data-a="z3pick" data-k="${esc(o.k)}" aria-label="${esc(o.c+' '+Z3ST[o.st][0]+(o.n!=null?' '+o.n+' เรื่อง':'')+' • ใบ '+o.f)}">${B*s>=26?esc(shortOf(o.c)):''}</button></div>`}).join('');
+ const plats=pf.map(p=>`<div class="z3pf" style="--x:${p.x}px;--y:${p.y}px;--w:${p.w}px;--hh:${p.h}px;--c:${b5c(p.pk)}"><span class="z3pn">${esc(p.pk)} • ${p.n} จอ</span></div>`).join('');
+ const todo=L.filter(o=>o.st!=='ok');
+ const chip=k=>`<span class="z3k ${Z3ST[k][1]}"><i aria-hidden="true"></i><b>${cnt[k]}</b>${Z3ST[k][0]}</span>`;
+ const det=sel?`<div class="z3d"><small>จอที่เลือก</small><b class="z3dc">${esc(sel.c)}</b><span class="z3dm"><span class="b5lb" style="--c:${b5c(sel.pk)}">${esc(sel.pk)}</span> ใบ ${esc(sel.f)} • ชีต ${esc(sel.sh)}</span><span class="z3ds ${Z3ST[sel.st][1]}">${Z3ST[sel.st][0]}</span>${sel.n!=null?`<p class="z3dn"><b>${sel.n.toLocaleString()}</b> เรื่องที่ลงในใบเช็ค</p>`:''}<p class="z3dw">${sel.why.length?sel.why.slice(0,3).map(esc).join('<br>'):'ลงหนังครบตาม Playlist แล้ว ไม่ต้องทำอะไร'}</p></div>`:'';
+ const tl=todo.length?`<div class="z3td"><h3>จอที่ต้องดู <small>${todo.length} จอ</small></h3>${todo.slice(0,30).map(o=>`<button type="button" class="z3ti" data-a="z3pick" data-k="${esc(o.k)}"><i class="${Z3ST[o.st][1]}" aria-hidden="true"></i><span><b>${esc(o.c)}</b><small>${Z3ST[o.st][0]} • ${esc(o.pk)} • ใบ ${esc(o.f)}</small></span></button>`).join('')}${todo.length>30?`<p class="hint">และอีก ${todo.length-30} จอ</p>`:''}</div>`:'';
+ return`<section class="b5pn z3w" aria-labelledby="z3h"><h2 id="z3h">ภาพรวมจอ 3D<small>แท่งยิ่งสูง หนังยิ่งเยอะ • สีบอกจอที่ต้องดู • กดแท่งเพื่อดูรายละเอียด</small></h2>
+ <div class="z3ks">${chip('ok')}${chip('check')}${chip('fresh')}${chip('miss')}</div>
+ <div class="z3g"><div class="z3sc"><div class="z3cv"><div class="z3pl" style="--W:${W}px;--H:${H}px;--b:${B}px;--a:${Z3V.a};--t:${t};--s:${s}">${plats}${boxes}</div></div>
+ <div class="z3ct"><button type="button" class="btn secondary" data-a="z3rot" data-k="l">หมุนซ้าย</button><button type="button" class="btn secondary" data-a="z3rot" data-k="r">หมุนขวา</button><button type="button" class="btn primary" data-a="z3top">${Z3V.top?'มุมเอียง':'มุมบน'}</button></div></div>
+ <aside class="z3sd">${det}${tl}</aside></div></section>`}
 function vRes0(){if(!last)return vFl();
  const R=last.res.map(r=>({ok:r.rep.filter(isFilled).length,bad:r.rep.filter(isMust),nts:r.rep.filter(isNote),inf:r.rep.filter(x=>x[1]==='รูปแบบ'&&!/^ตรวจ/.test(x[2])),info:r.rep.filter(isInfo),scr:r.rep.filter(isFilled),sh:new Set(r.rep.filter(isFilled).map(x=>x[0])).size}));
  const tot=R.reduce((n,r)=>n+r.ok,0),nb=R.reduce((n,r)=>n+r.bad.length,0),nf=last.res.filter(r=>r.blob).length,ne=last.res.length-nf,nn=R.reduce((n,r)=>n+r.nts.length,0);
@@ -5897,7 +5998,7 @@ function vRes0(){if(!last)return vFl();
  <div class="stack">${last.sv?(last.sv.bad.length?alertHTML('er',`บันทึกไม่ได้ ${last.sv.bad.length} ไฟล์`,`<p>${esc(last.sv.bad.join(', '))} อาจเปิดอยู่ใน Excel ปิดไฟล์ก่อน แล้วกด “บันทึกทับไฟล์เดิม” อีกครั้ง ไฟล์อื่นบันทึกแล้ว ${last.sv.ok} ไฟล์</p>`):alertHTML('ok',`บันทึกทับ ${last.sv.ok} ไฟล์ในโฟลเดอร์ “${esc(last.sv.dir)}” แล้ว`,`<p>ไฟล์ก่อนเติมเก็บไว้ที่โฟลเดอร์ สำรองก่อนเติม/${last.sv.day} พร้อม รายงาน.txt${last.sv.neu?` • ${last.sv.neu} ไฟล์ไม่มีในโฟลเดอร์เดิม จึงสร้างใหม่`:''} <button class="linkb" data-a="savedir" data-k="pick">บันทึกไปโฟลเดอร์อื่น</button></p>`)):''}
  ${ne?alertHTML('er',`${ne} ไฟล์ไม่ได้เติม`,'<p>ไฟล์เหล่านี้เสีย หรือไม่ใช่ใบเช็ครูป และไม่อยู่ในไฟล์ zip ไฟล์อื่นเติมตามปกติ ดูเหตุผลในรายการของไฟล์นั้น แล้วใส่ไฟล์ที่ถูกต้องและเติมใหม่</p>'):''}${amvHTML(last.amv)}${shutHTML(last.shx)}${locHTML(last.loc)}${nwHTML()}</div>
  <div class="b5rg"><div class="b5rc">${mSec}${!nb?nSec:''}</div><div class="b5rc">${nb?nSec:''}${fSec}</div></div>
- ${vArr()}${nx}
+ ${z3Sec()}${vArr()}${nx}
  <h2 class="r5lh">รายละเอียดทีละไฟล์<small>${last.res.length} ไฟล์</small></h2><div class="rlist" data-tour="rlist">${last.res.map((r,i)=>{const o=R[i],open=RO.has(i),am=r.arr&&r.arr.moves?r.arr.moves.length:0;return`<div class="rfile"><div class="rhead"><span class="fn"><b>${esc(r.name)}</b><small>${r.blob?o.sh+' ชีต':'ไม่ได้เติม'}</small></span>${r.blob?`<span class="pill ok">เติมแล้ว ${o.ok} จอ</span>`:'<span class="pill er">ไม่ได้เติม</span>'}${am?`<span class="pill ac">ย้ายจอ ${am}</span>`:''}${o.bad.length?`<span class="pill wr">ต้องตรวจ ${o.bad.length}</span>`:''}${o.nts.length?`<span class="pill mu">แจ้ง ${o.nts.length}</span>`:''}
  <button class="ib" data-a="dlf" data-k="${i}" aria-label="ดาวน์โหลด ${esc(r.name)}" title="ดาวน์โหลดไฟล์นี้" ${r.blob?'':'disabled'}>${IC.dl}</button><button class="ib tog" data-a="rx" data-k="${i}" aria-expanded="${open}" aria-label="ดูรายละเอียด ${esc(r.name)}" title="ดูรายละเอียด">${IC.chev}</button></div>
  ${open?`<div class="issues">${o.bad.map(x=>/^ไม่พบจอนี้ใน Playlist/.test(x[2])&&shutOk(x[1])?(shutHas(x[1])?`<div class="iss shx"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: จดเป็นจอปิดถาวรแล้ว — กด “กลับไปเติมใหม่” แล้วเติมอีกครั้ง ระบบจะเอาจอนี้ออกจากใบเช็คทั้งช่อง</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}">ยกเลิก</button></div>`:`<div class="iss shx"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: ${esc(x[2])}</span><button class="r5go" data-a="shutmk" data-k="${esc(x[1])}" title="จอนี้ปิดถาวรแล้ว — เติมครั้งต่อไปเอาออกจากใบเช็ค">จอนี้ปิดถาวร</button></div>`):`<div class="iss"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`).join('')}${o.nts.length?`<details class="isn"><summary>แจ้งให้ทราบ ${o.nts.length} รายการ <small>ระบบตั้งใจไม่ใส่ / ยังไม่ถึงวันเริ่ม / กันตกหล่น / มาช้า — ไม่ต้องแก้</small></summary>${o.nts.map(x=>`<div class="iss nt"><b>${esc(b5code(x[1]))}</b><span>${esc(x[0])}: ${esc(x[2])}</span></div>`).join('')}</details>`:''}${o.scr.length?`<p class="ish">สรุปการจัดแต่ละชีต</p>${[...new Set(o.scr.map(x=>x[0]))].map(sn=>{const L=o.scr.filter(x=>x[0]===sn),f=o.inf.find(x=>x[0]===sn),I=o.info.filter(x=>x[0]===sn);return`<div class="iss inf"><b>${esc(sn)}</b><span><span class="scrs">เติม ${L.length} จอ: ${L.map(x=>{const m=x[2].match(/จอ (?:Spare ใช้รายการของสื่อ|CITY ใช้รายการ) ([^)]+)/);return esc(String(x[1]).split(' → ')[0])+' ('+x[3]+' เรื่อง'+(m?' จากรายการ '+esc(m[1]):'')+')'}).join(', ')}</span>${f?esc(f[2]):''}${I.map(x=>`<span class="infx"><b>${esc(b5code(x[1]))}</b> ${esc(x[2].replace(/^ข้อมูล:\s*/,''))}</span>`).join('')}</span></div>`}).join('')}`:''}</div>`:''}</div>`}).join('')}</div>
@@ -7719,6 +7820,7 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
    RO.clear()} /* 5.5.98: “ต้องตรวจ” ขึ้นเป็นกลุ่มด้านบนแล้ว รายละเอียดทีละไฟล์ปิดไว้ก่อน */
   finally{FILLING=false;BUSY=null;$('.wrap').inert=false}}};
 function g(fn){const t=TQ.toLowerCase();if(!t)return;let c=0;for(const s of DB){let h=0;s.rows=s.rows.filter(r=>{if(!String(r.ad).toLowerCase().includes(t))return true;c++;h++;if(fn)fn(r);return !!fn});if(h){s.rows=stable(s.rows);touch(s)}}note=`แก้ไข ${c} แถว`}
+Object.assign(ACT,{z3rot:k=>{Z3V.a+=k==='l'?-45:45},z3top:()=>{Z3V.top=!Z3V.top},z3pick:k=>{Z3V.sel=k}}); /* 5.8.7 ภาพรวมจอ 3D */
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]');if(!a||a.tagName==='INPUT')return;if(a.dataset.a==='file')return;if(a.disabled)return;
  const sv=SVA.has(a.dataset.a);if(sv&&SVW){MQN='warn';note='การบันทึกครั้งก่อนยังค้างอยู่ใน Chrome — ปิดหน้าต่างเลือกโฟลเดอร์หรือกล่องถามสิทธิ์ที่ค้างอยู่ก่อน หรือกด F5 แล้วเริ่มใหม่';view();return}
  if(sv)svBegin();let w=SVW;
@@ -7763,13 +7865,17 @@ document.addEventListener('drop',e=>{e.preventDefault();const fs=[...((e.dataTra
  addAny(k,fs)});
 window.addEventListener('beforeunload',e=>{if(dirty||(last&&!last.saved)){e.preventDefault();e.returnValue=''}});
 view();plaBoot(); /* 5.7.0 */
-/* 5.8.6: หน้าตา 3D — หน้าเริ่มงานเอียงตามเมาส์เล็กน้อย • ไม่ขยับเมื่อเครื่องตั้ง "ลดการเคลื่อนไหว" หรือใช้จอสัมผัส • ตั้ง --mx / --my (-0.5 ถึง 0.5) ที่ body */
-(()=>{try{const B=document.body,RM=matchMedia('(prefers-reduced-motion: reduce)');let raf=0,x=0,y=0,on=false;
- const put=()=>{raf=0;B.style.setProperty('--mx',x.toFixed(3));B.style.setProperty('--my',y.toFixed(3));on=!!(x||y)};
+/* หน้าตา 3D (5.8.6 • 5.8.7 ทุกหน้า): วงแหวน น้องโฟกัส เอียง / เงาแผงขยับ ตามเมาส์เล็กน้อย • ไม่ขยับเมื่อตั้ง "ลดการเคลื่อนไหว" หรือใช้จอสัมผัส
+   ตั้ง --mx / --my (-0.5 ถึง 0.5) ทีละชิ้นตาม D3SEL — ตัวแปรลงทะเบียนแบบไม่ส่งต่อลูก (CSS หน้าตา 3D) หน้าใหญ่จึงไม่หน่วง */
+const D3SEL='.b5pn,.b5fp .tv-pnl,.b5tsrc,.b5ck .ck,.rfile,.b5tkb,.plast,.b5gz,.mq,.b5asb p';
+(()=>{try{const RM=matchMedia('(prefers-reduced-motion: reduce)');let raf=0,x=0,y=0,L=null,lt=0;
+ const els=()=>{const n=performance.now();if(!L||n-lt>400){L=document.querySelectorAll(D3SEL);lt=n}return L};
+ const put=()=>{raf=0;const a=String(x),b=String(y);for(const el of els()){el.style.setProperty('--mx',a);el.style.setProperty('--my',b)}};
  const go=()=>{if(!raf)raf=requestAnimationFrame(put)};
- addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(RM.matches||!document.querySelector('.b5start')){if(on){x=0;y=0;go()}return}x=e.clientX/innerWidth-.5;y=e.clientY/innerHeight-.5;go()},{passive:true});
- document.addEventListener('mouseleave',()=>{x=0;y=0;go()});
- if(RM.addEventListener)RM.addEventListener('change',()=>{if(RM.matches){x=0;y=0;go()}})}catch(_){}})();
+ const q=v=>Math.round(v*50)/50;
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||RM.matches)return;const nx=q(e.clientX/innerWidth-.5),ny=q(e.clientY/innerHeight-.5);if(nx===x&&ny===y)return;x=nx;y=ny;L=null;go()},{passive:true});
+ document.addEventListener('mouseleave',()=>{x=0;y=0;L=null;go()});
+ if(RM.addEventListener)RM.addEventListener('change',()=>{if(RM.matches){x=0;y=0;L=null;go()}})}catch(_){}})();
 </script>
 <!-- 5.6.9: ตัวอ่าน PDF (pdf.js 6.2.108, Mozilla, Apache License 2.0) ใช้อ่านลำดับการออนจาก PDF Playlist ในเครื่องนี้ — โหลดเมื่อมี PDF เท่านั้น -->
 <script type="text/plain" id="pdfjs-m">/**
