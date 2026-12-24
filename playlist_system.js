@@ -231,6 +231,7 @@
  *   เวอร์ชัน 5.8.6: หน้าตา 3D (ความหนา เงา และเอียงตามเมาส์บนหน้าเริ่มงาน)
  *   เวอร์ชัน 5.8.7: หน้าตา 3D ทุกหน้า + ภาพรวมจอ 3D ในหน้าผลการเติม
  *   เวอร์ชัน 5.8.8: โฮโลแกรมและอนิเมชั่น 3D (ปุ่มเปิด/ปิดบนแถบบน)
+ *   เวอร์ชัน 5.8.9: ฉากโฮโลแกรมตอนอ่าน Playlist และตอนใช้เครื่องมือ
  * ======================================================================
  */
 
@@ -14600,7 +14601,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.8 (24 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.9 (24 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -15323,13 +15324,25 @@ const FXK = () => {
   if (!(BUSY.n > 0)) return '';
   return /^กำลังเติม/.test(t)
     ? 'fill'
-    : /^กำลังสร้างโฟลเดอร์/.test(t)
-      ? 'fold'
-      : /^กำลังดูรูป/.test(t)
-        ? 'shot'
-        : '';
+    : /^กำลังอ่าน Playlist/.test(t)
+      ? 'pl'
+      : /^กำลังสร้างโฟลเดอร์/.test(t)
+        ? 'fold'
+        : /^กำลังดูรูป/.test(t)
+          ? 'shot'
+          : '';
 };
-const FLPZ = { fill: 'scan', save: 'scan', fold: 'photo', scan: 'find', shot: 'photo' };
+const FLPZ = {
+  fill: 'scan',
+  save: 'scan',
+  fold: 'photo',
+  scan: 'find',
+  shot: 'photo',
+  pl: 'list',
+  blk: 'list',
+  clr: 'photo',
+  card: 'scan',
+};
 const vFlz = k => {
   const J = (c, n) =>
     Array.from(
@@ -15351,12 +15364,12 @@ const vFlz = k => {
   return `<div class="flz fz-${k}" aria-hidden="true">${mqOn() ? `<span class="mq b5asm flmq pjn">${mqPic(FLPZ[k] || 'scan')}<i class="pjb"></i><i class="pjs"></i></span>` : '<span></span>'}<div class="flst"><i class="flgw"></i><i class="flrg"></i><i class="flfl"></i>${k === 'fold' ? `<div class="fdbig"><i></i></div>${J('fdp', 6)}<div class="fdsh">${'<i></i>'.repeat(20)}</div>` : k === 'scan' ? `<div class="scrd"><i></i></div>${SD.map(([x, y], j) => `<i class="scd" style="--j:${j};left:${x}%;bottom:${y}px"></i>`).join('')}` : k === 'shot' ? J('shp', 6) + '<i class="shd"></i>' : ''}</div></div>`;
 };
 const FLN = [];
-function flzSync(b) {
+function flzSync(b, S0) {
   const z = b.querySelector('.flst'),
     bx = b.querySelector('.flb');
-  if (!z || !bx || !BUSY) return;
+  if (!z || !bx) return;
   const k = bx.dataset.k,
-    S = BUSY.sv ? SVW : BUSY;
+    S = S0 || (BUSY ? (BUSY.sv ? SVW : BUSY) : null);
   if (!S) return;
   const n = Math.max(1, S.n || 0);
   if (k === 'scan') {
@@ -15385,8 +15398,9 @@ function flzSync(b) {
   }
   cs.forEach((c, j) => {
     const st = j < cur ? 'done' : j === cur ? 'now' : 'wait';
-    c.className = 'flc fl-' + st;
-    c.style.setProperty('--k', st === 'done' ? cur - 1 - j : st === 'wait' ? j - cur - 1 : 0);
+    const kk = st === 'done' ? cur - 1 - j : st === 'wait' ? j - cur - 1 : 0;
+    c.className = 'flc fl-' + st + (kk > 5 ? ' flfar' : '');
+    c.style.setProperty('--k', Math.min(kk, 5));
     c.querySelector('span').textContent = String(FLN[j] || '').replace(/\.xls[xm]?$/i, '');
   });
   z.style.setProperty('--p', Math.round((100 * cur) / n));
@@ -18340,6 +18354,7 @@ function busyPaint() {
     if (b.innerHTML) b.innerHTML = '';
     return;
   }
+  if (BUSY && WK) wkHide();
   const bi = b.querySelector('.bin'),
     fb = b.querySelector('.flb');
   if (bi && !!b.querySelector('.bbox .mq') === mqOn() && (fb ? fb.dataset.k : '') === FXK())
@@ -21079,6 +21094,10 @@ function plaStrip(main) {
     x = 'ส่งมาหลังจากระบบอ่านไปแล้ว (เช่น ฉบับแก้ไข) — กดอ่านใหม่เพื่อใช้ฉบับล่าสุด ใบเช็คที่ใส่ไว้ยังอยู่';
     b = plaBtn('plare', IC.reset + 'อ่าน Playlist ใหม่');
   } else return '';
+  if (A.st === 'busy') {
+    const fx = !!document.documentElement.dataset.flz;
+    return `<div class="busy" role="status" aria-live="polite"><div class="bbox${fx ? ' flb" data-k="scan' : ''}">${fx ? vFlz('scan') : ''}<div class="bin"><b>${t}</b><small>${x}</small></div></div></div>`;
+  }
   return `<div class="plast${c}" role="status"><span class="plai">${IC.folder}</span><div class="plat"><b>${t}</b><span>${x}</span></div>${b ? `<div class="b5bt">${b}</div>` : ''}</div>`;
 }
 const plaFr = lab => {
@@ -24680,10 +24699,13 @@ const ACT = {
   clrapply: async () => {
     const P = CLR.P;
     if (!TC.length || !P || clrBad(P).length) return;
-    note = 'กำลังเปลี่ยนสีใบเช็ค …';
-    view();
     const out = [];
+    let ci = 0;
     for (const f of TC) {
+      ci++;
+      note = `กำลังเปลี่ยนสีใบเช็ค ${ci} / ${TC.length} — ${f.name}`;
+      view();
+      await new Promise(r => setTimeout(r, 30));
       try {
         const r = await clrWb(f.buf, P);
         out.push({ name: f.name, blob: r.buf, n: r.n, from: r.from });
@@ -27105,6 +27127,78 @@ window.addEventListener('beforeunload', e => {
   }
 });
 /* 5.8.8: โฮโลแกรม / ภาพรวมจอ 3D อนิเมชั่น — ก่อนวาดหน้าใหม่เก็บมุมที่หมุนไปแล้ว • หลังวาด: แผงฉายขึ้นเฉพาะตอนเปลี่ยนหน้า / ภาพรวมจอเล่นตอนเลื่อนมาเห็น */
+/* 5.8.9: งานที่บอกเป็นข้อความ "กำลัง…" (เครื่องมือ ตรวจโฟลเดอร์ อ่านใบเช็ค ฯลฯ) → แผงงานลอยด้านล่างพร้อมฉาก (เมื่อเปิดโฮโลแกรม)
+   ข้อความ "i / n" = ความคืบหน้า • ชื่อไฟล์ในข้อความ = ใบที่กำลังทำ • ผลงาน (ข้อความอื่น / น้องโฟกัส / กล่องรอ) มาแล้วแผงหายเอง */
+const WKK = t =>
+  /^กำลังอ่าน Playlist/.test(t)
+    ? 'pl'
+    : /^กำลัง(ตรวจโฟลเดอร์|อ่านชื่อจอจากโฟลเดอร์|อ่านโฟลเดอร์)/.test(t)
+      ? 'scan'
+      : /^กำลัง(ทำใบเปล่า|สร้างใบเปล่า)/.test(t)
+        ? 'blk'
+        : /^กำลังเปลี่ยนสี/.test(t)
+          ? 'clr'
+          : /^กำลัง(ทำไฟล์ \.zip|สร้างโฟลเดอร์)/.test(t)
+            ? 'fold'
+            : 'card';
+let WK = null;
+function wkShow(t) {
+  const d = $('#wk');
+  if (!d) return false;
+  const k = WKK(t),
+    m = t.match(/(\d[\d,]*)\s*\/\s*(\d[\d,]*)/),
+    fm = t.match(/(?:—|ใบ)\s*(\S+?\.xls[xm]?)/i);
+  if (!WK || WK.k !== k) {
+    WK = { k, names: [] };
+    d.innerHTML = `<div class="bbox flb wkb" data-k="${k}">${vFlz(k).replace(' pjn', '')}<div class="bin"><b></b><div class="bar"><i></i></div></div></div>`;
+  }
+  let i = 1,
+    n = 1;
+  const f = fm ? fm[1] : '';
+  if (m) {
+    i = +m[1].replace(/,/g, '');
+    n = +m[2].replace(/,/g, '');
+  } else if (f) {
+    let j = WK.names.indexOf(f);
+    if (j < 0) {
+      WK.names.push(f);
+      j = WK.names.length - 1;
+    }
+    i = j + 1;
+    n = WK.names.length;
+  }
+  WK.S = { i, n, f };
+  d.querySelector('.bin b').textContent = t;
+  const br = d.querySelector('.bar');
+  br.style.display = m ? '' : 'none';
+  br.firstChild.style.width = Math.round((100 * Math.max(0, i - 1)) / Math.max(1, n)) + '%';
+  flzSync(d, WK.S);
+  clearTimeout(wkShow.t);
+  wkShow.t = setTimeout(wkHide, 30000);
+  return true;
+}
+function wkHide() {
+  clearTimeout(wkShow.t);
+  WK = null;
+  const d = $('#wk');
+  if (d && d.innerHTML) d.innerHTML = '';
+}
+{
+  const s0 = say;
+  say = function (t) {
+    const x = String(t ?? '');
+    if (document.documentElement.dataset.flz && !BUSY && /^กำลัง/.test(x) && wkShow(x)) return;
+    wkHide();
+    return s0.apply(this, arguments);
+  };
+}
+{
+  const m0 = mqShow;
+  mqShow = function () {
+    wkHide();
+    return m0.apply(this, arguments);
+  };
+}
 IC.holo =
   '<svg viewBox="0 0 24 24"><path d="M12 3.5l6.5 3.7v6.6L12 17.5l-6.5-3.7V7.2z"/><path d="M5.5 7.2L12 11l6.5-3.8M12 11v6.5"/><path d="M4 20.5h16"/></svg>';
 Object.assign(ACT, {
