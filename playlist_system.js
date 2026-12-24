@@ -230,6 +230,7 @@
  *   เวอร์ชัน 5.8.5: แถบวันที่ที่ไม่มีสีพื้นใช้สีน้ำเงินเข้ม
  *   เวอร์ชัน 5.8.6: หน้าตา 3D (ความหนา เงา และเอียงตามเมาส์บนหน้าเริ่มงาน)
  *   เวอร์ชัน 5.8.7: หน้าตา 3D ทุกหน้า + ภาพรวมจอ 3D ในหน้าผลการเติม
+ *   เวอร์ชัน 5.8.8: โฮโลแกรมและอนิเมชั่น 3D (ปุ่มเปิด/ปิดบนแถบบน)
  * ======================================================================
  */
 
@@ -3909,12 +3910,20 @@ async function picPlan(root, W, res, rs, upto) {
   };
 }
 /* สร้างตามแผน: โฟลเดอร์ที่ยังไม่มีตามลำดับชั้น (รอบ / จอ / เดือน) แล้วโฟลเดอร์หนัง — ไม่ลบ ไม่ย้าย ไม่เปลี่ยนชื่อ */
-async function picMake(P) {
-  let n = 0;
+async function picMake(P, prog) {
+  let n = 0,
+    pt = 0;
   const bad = [],
     C = new Map(),
     c = { rnd: 0, scr: 0, mon: 0, film: 0, mod: 0 }; /* 4.2.1: นับแยกชนิด */
   for (const p of P.plan) {
+    if (prog) {
+      const t = performance.now();
+      if (t - pt > 250) {
+        pt = t;
+        await prog(Math.min(n, P.n || n), P.n || 0, p.label || p.disp || '');
+      }
+    }
     if (!p.need.length && !p.chain.some(c => !c[1])) continue;
     try {
       let h = p.base,
@@ -14591,7 +14600,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.7 (23 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.8 (24 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -14642,7 +14651,18 @@ let THEME = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 const setTheme = t => {
   THEME = t;
   document.documentElement.dataset.theme = t;
+  holoApply();
 };
+/* 5.8.8: โฮโลแกรมและอนิเมชั่น 3D (ปุ่มบนแถบบน) — ธีมโฮโลแกรมใช้กับโหมดมืดเท่านั้น */
+let HOLO = store.get('ps_holo') !== '0';
+function holoApply() {
+  const R = document.documentElement;
+  for (const k of ['z3an', 'proj', 'flz'])
+    if (HOLO) R.dataset[k] = '1';
+    else delete R.dataset[k];
+  if (HOLO && THEME === 'dark') R.dataset.holo = '1';
+  else delete R.dataset.holo;
+}
 /* 3.14: ค่าเริ่มต้น = โหมดมืดโทนน้ำเงินกรม (ไม่ตามธีมของเครื่อง) เลือกเองแล้วระบบจำไว้ใน ps_theme */
 
 OP.col1 = store.get('ps_col1') || '';
@@ -15263,7 +15283,7 @@ const vNav = () => {
   const nb = (on, a, tx, ic) =>
     `<button class="${on ? 'on' : ''}" data-a="${a}" ${on ? 'aria-current="page"' : ''}>${ic || ''}<span>${tx}</span></button>`; /* 5.6.2: ไอคอนหน้าเมนู */
   return `<div class="b5nav" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect">${nb(!t, 'fillsec', 'เติมใบเช็ค', IC.fillI)}${nb(t && !tk, 'b5fold', 'โฟลเดอร์และรูป', IC.folder)}${nb(tk, 'b5tool', 'เครื่องมือ', IC.wrench)}</div>
- <div class="b5hr" data-tour="hdr">${wd && !BASEERR ? (G => `<span class="b5dc">Playlist <b>${G ? rngTxt(G) : thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()) : ''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button>${(o => `<button class="b5hb ic${o ? '' : ' off'}" data-a="mqtoggle" aria-pressed="${o}" aria-label="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.smile}</button>`)(mqOn())}<button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
+ <div class="b5hr" data-tour="hdr">${wd && !BASEERR ? (G => `<span class="b5dc">Playlist <b>${G ? rngTxt(G) : thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()) : ''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button>${(o => `<button class="b5hb ic${o ? '' : ' off'}" data-a="mqtoggle" aria-pressed="${o}" aria-label="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.smile}</button>`)(mqOn())}<button class="b5hb ic${HOLO ? '' : ' off'}" data-a="holo" aria-pressed="${HOLO}" aria-label="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.holo}</button><button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
 };
 const shead = (t, p, extra = '') =>
   `<div class="shead"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>${extra}</div>`;
@@ -15295,9 +15315,87 @@ const rndHTML = wd => {
     c = shownCol(pr.two ? 2 : 1);
   return `<span class="rnd"><i style="background:${swHex(c)}">${end(wd)}</i>${pr.two ? (OP.r2 === 'new' ? `รอบ 16–${pr.E.getUTCDate()} ${TH[pr.E.getUTCMonth()]} เริ่มรายการใหม่ ต่อท้ายรอบ 1–15 ในชีตเดิม` : `วันที่ 16–${pr.E.getUTCDate()} ${TH[pr.E.getUTCMonth()]} ทำต่อในรายการเดิม (แถบวันที่สีรอบ 2)`) : `รอบ 1–15 ${TH[pr.E.getUTCMonth()]}`}${effCol(pr.two ? 2 : 1) ? '' : ' (สีตามชีต)'}</span>`;
 };
+const FXK = () => {
+  if (!document.documentElement.dataset.flz || !BUSY) return '';
+  if (BUSY.sv) return SVW && SVW.k === 'write' && SVW.n > 0 ? 'save' : '';
+  const t = BUSY.t || '';
+  if (BUSY.cnt != null) return /^กำลังอ่านโฟลเดอร์/.test(t) ? 'scan' : '';
+  if (!(BUSY.n > 0)) return '';
+  return /^กำลังเติม/.test(t)
+    ? 'fill'
+    : /^กำลังสร้างโฟลเดอร์/.test(t)
+      ? 'fold'
+      : /^กำลังดูรูป/.test(t)
+        ? 'shot'
+        : '';
+};
+const FLPZ = { fill: 'scan', save: 'scan', fold: 'photo', scan: 'find', shot: 'photo' };
+const vFlz = k => {
+  const J = (c, n) =>
+    Array.from(
+      { length: n },
+      (_, j) => `<i class="${c}" style="--j:${j}">${c === 'fdp' ? '<i></i>' : ''}</i>`,
+    ).join('');
+  const SD = [
+    [18, 64],
+    [30, 30],
+    [44, 70],
+    [60, 22],
+    [74, 58],
+    [86, 34],
+    [24, 48],
+    [52, 46],
+    [68, 74],
+    [82, 62],
+  ];
+  return `<div class="flz fz-${k}" aria-hidden="true">${mqOn() ? `<span class="mq b5asm flmq pjn">${mqPic(FLPZ[k] || 'scan')}<i class="pjb"></i><i class="pjs"></i></span>` : '<span></span>'}<div class="flst"><i class="flgw"></i><i class="flrg"></i><i class="flfl"></i>${k === 'fold' ? `<div class="fdbig"><i></i></div>${J('fdp', 6)}<div class="fdsh">${'<i></i>'.repeat(20)}</div>` : k === 'scan' ? `<div class="scrd"><i></i></div>${SD.map(([x, y], j) => `<i class="scd" style="--j:${j};left:${x}%;bottom:${y}px"></i>`).join('')}` : k === 'shot' ? J('shp', 6) + '<i class="shd"></i>' : ''}</div></div>`;
+};
+const FLN = [];
+function flzSync(b) {
+  const z = b.querySelector('.flst'),
+    bx = b.querySelector('.flb');
+  if (!z || !bx || !BUSY) return;
+  const k = bx.dataset.k,
+    S = BUSY.sv ? SVW : BUSY;
+  if (!S) return;
+  const n = Math.max(1, S.n || 0);
+  if (k === 'scan') {
+    z.style.setProperty('--p', 0);
+    return;
+  }
+  if (k === 'fold') {
+    const q = Math.min(1, (S.i || 0) / n),
+      lit = Math.round(q * 20);
+    z.style.setProperty('--p', Math.round(100 * q));
+    z.querySelectorAll('.fdsh i').forEach((e, j) => e.classList.toggle('on', j < lit));
+    return;
+  }
+  const cur = Math.max(0, (S.i || 0) - 1);
+  if (cur === 0) FLN.length = 0;
+  if (S.f) FLN[cur] = String(S.f).replace(/ • ชีต .*$/, '');
+  let cs = z.querySelectorAll('.flc');
+  if (cs.length !== n) {
+    cs.forEach(e => e.remove());
+    let h = '';
+    for (let j = 0; j < n; j++)
+      h +=
+        '<div class="flc fl-wait"><div class="flcd"><i class="flsn"></i><span></span><b class="flok">✓</b></div></div>';
+    z.insertAdjacentHTML('beforeend', h);
+    cs = z.querySelectorAll('.flc');
+  }
+  cs.forEach((c, j) => {
+    const st = j < cur ? 'done' : j === cur ? 'now' : 'wait';
+    c.className = 'flc fl-' + st;
+    c.style.setProperty('--k', st === 'done' ? cur - 1 - j : st === 'wait' ? j - cur - 1 : 0);
+    c.querySelector('span').textContent = String(FLN[j] || '').replace(/\.xls[xm]?$/i, '');
+  });
+  z.style.setProperty('--p', Math.round((100 * cur) / n));
+}
 const vBusy = () =>
   BUSY
-    ? `<div class="busy" role="status" aria-live="polite"><div class="bbox${mqOn() ? ' mqb' : ''}">${mqOn() ? `<span class="mq" aria-hidden="true">${mqPic('scan')}</span>` : ''}<div class="bin">${vBusyIn()}</div></div></div>`
+    ? FXK()
+      ? `<div class="busy" role="status" aria-live="polite"><div class="bbox flb" data-k="${FXK()}">${vFlz(FXK())}<div class="bin">${vBusyIn()}</div></div></div>`
+      : `<div class="busy" role="status" aria-live="polite"><div class="bbox${mqOn() ? ' mqb' : ''}">${mqOn() ? `<span class="mq" aria-hidden="true">${mqPic('scan')}</span>` : ''}<div class="bin">${vBusyIn()}</div></div></div>`
     : '';
 function busyDone() {
   if (BUSY && !FILLING) {
@@ -16572,9 +16670,20 @@ function z3Sec() {
       rh = 0;
     }
     pf.push({ pk, x, y, w, h, n: a.length });
-    a.forEach((o, i) => bx.push({ o, x: x + 14 + (i % cols) * G, y: y + 12 + Math.floor(i / cols) * G }));
+    a.forEach((o, i) =>
+      bx.push({ o, ii: i, x: x + 14 + (i % cols) * G, y: y + 12 + Math.floor(i / cols) * G }),
+    );
     x += w + 26;
     rh = Math.max(rh, h);
+  }
+  bx.forEach(b => {
+    b.pi = 0;
+  });
+  {
+    let k = 0;
+    pf.forEach((p, pi) => {
+      for (let j = 0; j < p.n; j++) bx[k++].pi = pi;
+    });
   }
   const W = Math.max(...pf.map(p => p.x + p.w)),
     H = y + rh + 26,
@@ -16593,17 +16702,22 @@ function z3Sec() {
     const m = String(c).match(/^DGT-?(.+)$/i);
     return (m ? m[1] : String(c)).slice(0, 6);
   };
+  if (Z3V.grown !== last) {
+    Z3V.grown = last;
+    Z3V.played = false;
+  }
+  const an = !Z3V.played;
   const boxes = bx
-    .map(({ o, x, y }, i) => {
+    .map(({ o, x, y, pi, ii }, i) => {
       const h = hz(o),
         on = o === sel;
-      return `<div class="z3b ${Z3ST[o.st][1]}${on ? ' on' : ''}" style="--x:${x}px;--y:${y}px;--h:${h}px"><i class="z3f z3fs"></i><i class="z3f z3fn"></i><i class="z3f z3fe"></i><i class="z3f z3fw"></i><button type="button" class="z3t" data-a="z3pick" data-k="${esc(o.k)}" aria-label="${esc(o.c + ' ' + Z3ST[o.st][0] + (o.n != null ? ' ' + o.n + ' เรื่อง' : '') + ' • ใบ ' + o.f)}">${B * s >= 26 ? esc(shortOf(o.c)) : ''}</button></div>`;
+      return `<div class="z3b ${Z3ST[o.st][1]}${on ? ' on' : ''}" style="--x:${x}px;--y:${y}px;--h:${h}px;--d:${Math.round(600 + pi * 130 + Math.min(ii, 24) * 22)}ms"><i class="z3f z3fs"></i><i class="z3f z3fn"></i><i class="z3f z3fe"></i><i class="z3f z3fw"></i><button type="button" class="z3t" data-a="z3pick" data-k="${esc(o.k)}" aria-label="${esc(o.c + ' ' + Z3ST[o.st][0] + (o.n != null ? ' ' + o.n + ' เรื่อง' : '') + ' • ใบ ' + o.f)}">${B * s >= 26 ? esc(shortOf(o.c)) : ''}</button></div>`;
     })
     .join('');
   const plats = pf
     .map(
-      p =>
-        `<div class="z3pf" style="--x:${p.x}px;--y:${p.y}px;--w:${p.w}px;--hh:${p.h}px;--c:${b5c(p.pk)}"><span class="z3pn">${esc(p.pk)} • ${p.n} จอ</span></div>`,
+      (p, i) =>
+        `<div class="z3pf" style="--i:${i};--x:${p.x}px;--y:${p.y}px;--w:${p.w}px;--hh:${p.h}px;--c:${b5c(p.pk)}"><span class="z3pn">${esc(p.pk)} • ${p.n} จอ</span></div>`,
     )
     .join('');
   const todo = L.filter(o => o.st !== 'ok');
@@ -16623,7 +16737,7 @@ function z3Sec() {
     : '';
   return `<section class="b5pn z3w" aria-labelledby="z3h"><h2 id="z3h">ภาพรวมจอ 3D<small>แท่งยิ่งสูง หนังยิ่งเยอะ • สีบอกจอที่ต้องดู • กดแท่งเพื่อดูรายละเอียด</small></h2>
  <div class="z3ks">${chip('ok')}${chip('check')}${chip('fresh')}${chip('miss')}</div>
- <div class="z3g"><div class="z3sc"><div class="z3cv"><div class="z3pl" style="--W:${W}px;--H:${H}px;--b:${B}px;--a:${Z3V.a};--t:${t};--s:${s}">${plats}${boxes}</div></div>
+ <div class="z3g"><div class="z3sc${an ? ' z3wait' : ''}"><div class="z3cv"><div class="z3pl" style="--W:${W}px;--H:${H}px;--b:${B}px;--a:${Z3V.a};--t:${t};--s:${s}"><div class="z3sp">${plats}${boxes}</div></div></div>
  <div class="z3ct"><button type="button" class="btn secondary" data-a="z3rot" data-k="l">หมุนซ้าย</button><button type="button" class="btn secondary" data-a="z3rot" data-k="r">หมุนขวา</button><button type="button" class="btn primary" data-a="z3top">${Z3V.top ? 'มุมเอียง' : 'มุมบน'}</button></div></div>
  <aside class="z3sd">${det}${tl}</aside></div></section>`;
 }
@@ -18161,15 +18275,18 @@ let MQS = null,
   MQK =
     ''; /* 5.6.1: ข้อความล่าสุดของน้องโฟกัส {pose,text,t} — แสดงเป็นแถบในหน้า อยู่จนกว่าจะปิด / มีข้อความใหม่ / เปลี่ยนหน้า */
 const MQAN = 4300; /* ท่าเคลื่อนไหวเล่นราว 3 รอบ แล้วเปลี่ยนเป็นรูปนิ่ง */
+let PJT = null;
 const mqStrip = () => {
   const S = MQS;
   if (!S || !mqOn()) return '';
-  const an = Date.now() - S.t < MQAN;
-  return `<div class="b5asb b5as-${S.pose}"><span class="mq b5asm" aria-hidden="true">${mqPic(S.pose, !an)}</span><p>${esc(S.text)}</p><button type="button" class="b5asx" data-a="mqx" aria-label="ปิดข้อความของน้องโฟกัส">ปิด</button></div>`;
+  const an = Date.now() - S.t < MQAN,
+    nw = S !== PJT;
+  PJT = S;
+  return `<div class="b5asb b5as-${S.pose}"><span class="mq b5asm${nw ? ' pjn' : ''}" aria-hidden="true">${mqPic(S.pose, !an)}<i class="pjb"></i><i class="pjs"></i></span><p>${esc(S.text)}</p><button type="button" class="b5asx" data-a="mqx" aria-label="ปิดข้อความของน้องโฟกัส">ปิด</button></div>`;
 };
 const mqHint = h =>
   h && mqOn()
-    ? `<div class="b5asb b5as-hint"><span class="mq b5asm" aria-hidden="true">${mqPic(h[0], 1)}</span><p>${esc(mqKrub(h[1]))}</p></div>`
+    ? `<div class="b5asb b5as-hint"><span class="mq b5asm" aria-hidden="true">${mqPic(h[0], 1)}<i class="pjb"></i><i class="pjs"></i></span><p>${esc(mqKrub(h[1]))}</p></div>`
     : ''; /* 5.6.2: ขั้นต่อไป [ท่า, ข้อความ] */
 const mqSlot = h =>
   `<div class="b5as" id="mqslot" role="status" aria-live="polite">${mqStrip() || mqHint(h)}</div>`;
@@ -18214,7 +18331,7 @@ const busyLeft = () => {
     ? vSv()
     : BUSY.cnt != null
       ? `<b>${esc2(BUSY.t)}</b><small>อ่านแล้ว ${BUSY.cnt.toLocaleString()} โฟลเดอร์ — ${esc2(BUSY.f)}</small><small>ไดรฟ์เครือข่ายอาจใช้เวลาหลายนาที ไม่ต้องกดซ้ำ • เลือกโฟลเดอร์ให้เล็กลงจะเร็วขึ้น เช่น Pic @ Digital MRT</small>`
-      : `<b>${BUSY.i ? `${BUSY.t} ${BUSY.i} จาก ${BUSY.n} ไฟล์` : `${BUSY.t} ${BUSY.n} ไฟล์ กำลังเตรียม…`}</b><div class="bar"><i style="width:${Math.round((100 * Math.max(0, BUSY.i - 1)) / Math.max(1, BUSY.n))}%"></i></div><small>${esc2(BUSY.f)}</small>${busyLeft() ? `<small><b>${busyLeft()}</b></small>` : ''}<small>ไฟล์ใหญ่อาจใช้เวลาหลายวินาที ระหว่างนี้หน้าจออาจขยับไม่ได้ ไม่ต้องกดซ้ำ</small>${BUSY.stop ? '<button class="btn secondary bxstop" data-a="plstop">ยกเลิก</button>' : ''}`;
+      : `<b>${(u => (BUSY.i ? `${BUSY.t} ${BUSY.i.toLocaleString()} จาก ${BUSY.n.toLocaleString()} ${u}` : `${BUSY.t} ${BUSY.n.toLocaleString()} ${u} กำลังเตรียม…`))(/^กำลังสร้างโฟลเดอร์/.test(BUSY.t) ? 'โฟลเดอร์' : 'ไฟล์')}</b><div class="bar"><i style="width:${Math.round((100 * Math.max(0, BUSY.i - 1)) / Math.max(1, BUSY.n))}%"></i></div><small>${esc2(BUSY.f)}</small>${busyLeft() ? `<small><b>${busyLeft()}</b></small>` : ''}<small>${/^กำลังสร้างโฟลเดอร์/.test(BUSY.t) ? 'ไดรฟ์เครือข่ายอาจใช้เวลาหลายนาที ไม่ต้องกดซ้ำ' : 'ไฟล์ใหญ่อาจใช้เวลาหลายวินาที ระหว่างนี้กดอะไรไม่ได้ ไม่ต้องกดซ้ำ'}</small>${BUSY.stop ? '<button class="btn secondary bxstop" data-a="plstop">ยกเลิก</button>' : ''}`;
 /* วาดกล่องรอ: ถ้ามีกล่องอยู่แล้วเปลี่ยนเฉพาะข้อความ น้องโฟกัสจะได้ขยับต่อเนื่อง ไม่เริ่มใหม่ทุกไฟล์ */
 function busyPaint() {
   const b = $('#busy');
@@ -18223,9 +18340,12 @@ function busyPaint() {
     if (b.innerHTML) b.innerHTML = '';
     return;
   }
-  const bi = b.querySelector('.bin');
-  if (bi && !!b.querySelector('.bbox .mq') === mqOn()) bi.innerHTML = vBusyIn();
+  const bi = b.querySelector('.bin'),
+    fb = b.querySelector('.flb');
+  if (bi && !!b.querySelector('.bbox .mq') === mqOn() && (fb ? fb.dataset.k : '') === FXK())
+    bi.innerHTML = vBusyIn();
   else b.innerHTML = vBusy();
+  flzSync(b);
 }
 
 /* ===== 5.5.84: สีใบเช็ค — ชุดสีแถบในใบเช็ค (6 สี) • เปลี่ยนสีทุกไฟล์ในชุด • จดชุดสีไว้ในไฟล์ (ชื่อ PCS_COLORS) ให้การเติม / ใบเปล่ารู้สี (ทุกเครื่อง)
@@ -26247,8 +26367,16 @@ const ACT = {
       note = 'รายการเปลี่ยนตามตัวเลือกล่าสุด ยังไม่ได้สร้าง — ตรวจรายการแล้วกดสร้างอีกครั้ง';
       return;
     }
-    const T0 = performance.now(),
-      r = await picMake(F);
+    const T0 = performance.now();
+    let r;
+    try {
+      await busyStep('กำลังสร้างโฟลเดอร์', 0, F.n || 0, '');
+      r = await picMake(F, (i, n, f) => busyStep('กำลังสร้างโฟลเดอร์', i, n, f));
+    } finally {
+      BUSY = null;
+      $('.wrap').inert = false;
+      busyPaint();
+    }
     r.sec = +((performance.now() - T0) / 1000).toFixed(1);
     r.miss = F.miss.length;
     L.pic.P = await picPlan(L.pic.d, L.W, L.res, PICR, picUp());
@@ -26976,6 +27104,97 @@ window.addEventListener('beforeunload', e => {
     e.returnValue = '';
   }
 });
+/* 5.8.8: โฮโลแกรม / ภาพรวมจอ 3D อนิเมชั่น — ก่อนวาดหน้าใหม่เก็บมุมที่หมุนไปแล้ว • หลังวาด: แผงฉายขึ้นเฉพาะตอนเปลี่ยนหน้า / ภาพรวมจอเล่นตอนเลื่อนมาเห็น */
+IC.holo =
+  '<svg viewBox="0 0 24 24"><path d="M12 3.5l6.5 3.7v6.6L12 17.5l-6.5-3.7V7.2z"/><path d="M5.5 7.2L12 11l6.5-3.8M12 11v6.5"/><path d="M4 20.5h16"/></svg>';
+Object.assign(ACT, {
+  holo: () => {
+    HOLO = !HOLO;
+    store.set('ps_holo', HOLO ? '1' : '0');
+    holoApply();
+    HLK = '';
+    note = HOLO
+      ? THEME === 'dark'
+        ? 'เปิดโฮโลแกรมแล้ว'
+        : 'เปิดอนิเมชั่น 3D แล้ว — ธีมโฮโลแกรมใช้กับโหมดมืด กดปุ่มพระจันทร์ถ้าอยากเห็น'
+      : 'ปิดโฮโลแกรมและอนิเมชั่น 3D แล้ว กดปุ่มรูปกล่องบนแถบบนเพื่อเปิดอีกครั้ง';
+  },
+});
+const HLSEL = '.b5head,.b5rt,.b5as,.b5pn,.b5fp .tv-pnl,.b5tsrc,.b5start,.b5rh';
+let HLK = '';
+const z3Fold = () => {
+  const sp = document.querySelector('.z3spin .z3sp');
+  if (!sp) return;
+  const m = new DOMMatrix(getComputedStyle(sp).transform),
+    g = (Math.atan2(m.b, m.a) * 180) / Math.PI;
+  if (Math.abs(g) > 0.05) Z3V.a = Math.round((Z3V.a + g) * 10) / 10;
+};
+const hlMark = () => {
+  const R = document.documentElement;
+  if (!R.dataset.holo) return;
+  if (!document.querySelector('.hlbg'))
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      '<div class="hlbg" aria-hidden="true"><b></b><i></i></div><div class="hlsc" aria-hidden="true"></div>',
+    );
+  const k =
+    (tab === 'tools' ? 'tools|' + TOOLV : tab) +
+    '|' +
+    (DB.length ? 1 : 0) +
+    (C.length ? 1 : 0) +
+    (last ? 1 : 0);
+  if (k === HLK) return;
+  HLK = k;
+  let i = 0;
+  for (const el of document.querySelectorAll(HLSEL)) {
+    if (el.closest('.hlin')) continue;
+    el.classList.add('hlin');
+    el.style.setProperty('--hi', Math.min(i++, 9));
+  }
+};
+let Z3IO = null;
+const z3Watch = () => {
+  const e = document.querySelector('.z3wait');
+  if (!e) return;
+  const go = () => {
+    if (!e.isConnected) return;
+    e.classList.remove('z3wait');
+    e.classList.add('z3in', 'z3spin');
+    Z3V.played = true;
+  };
+  if (!('IntersectionObserver' in window)) {
+    go();
+    return;
+  }
+  if (Z3IO) Z3IO.disconnect();
+  Z3IO = new IntersectionObserver(
+    es => {
+      if (es.some(x => x.isIntersecting)) {
+        Z3IO.disconnect();
+        Z3IO = null;
+        go();
+      }
+    },
+    { threshold: 0.35 },
+  );
+  Z3IO.observe(e);
+};
+{
+  const v0 = view;
+  view = function () {
+    try {
+      z3Fold();
+    } catch (_) {}
+    const r = v0.apply(this, arguments);
+    try {
+      hlMark();
+    } catch (_) {}
+    try {
+      z3Watch();
+    } catch (_) {}
+    return r;
+  };
+}
 view();
 plaBoot(); /* 5.7.0 */
 /* หน้าตา 3D (5.8.6 • 5.8.7 ทุกหน้า): วงแหวน น้องโฟกัส เอียง / เงาแผงขยับ ตามเมาส์เล็กน้อย • ไม่ขยับเมื่อตั้ง "ลดการเคลื่อนไหว" หรือใช้จอสัมผัส
