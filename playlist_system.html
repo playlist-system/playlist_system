@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="th"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow"><title>PHOTO CHECK STUDIO — ระบบเติมใบเช็ครูป</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%236D4AFF%22/%3E%3Cstop offset=%221%22 stop-color=%22%232563EB%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22url(%23g)%22/%3E%3Cg transform=%22translate(6.4 6.4) scale(2.133)%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222.3%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%227%22 width=%2218%22 height=%2213%22 rx=%223.5%22/%3E%3Cpath d=%22M8 7l2-3h4l2 3%22/%3E%3Cpath d=%22M9.2 13.6l2 2 3.8-4%22/%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="https://playlist-system.github.io/playlist_system/icons/studio-180.png"><!-- 5.5.42: ไอคอนแท็บ (เดิมเป็นรูปลูกโลก) --><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>try{var t=localStorage.getItem('ps_theme');document.documentElement.dataset.theme=t||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<script>try{var t=localStorage.getItem('ps_theme');document.documentElement.dataset.theme=t||'light'}catch(e){document.documentElement.dataset.theme='light'}try{if(localStorage.getItem('ps_holo')!=='0'){var R=document.documentElement;R.dataset.z3an=R.dataset.proj=R.dataset.flz='1';if(R.dataset.theme==='dark')R.dataset.holo='1'}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Bai+Jamjuree:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet"><style>
 /* ===== ธีม: สว่าง / มืด — สีหลักมาจากใบเช็ครูป (แถบน้ำเงิน 002060, แถบเขียว 375623, ไฮไลต์เหลือง) ===== */
 :root{--f-ui:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif;--f-hd:"Prompt","IBM Plex Sans Thai","Leelawadee UI",Tahoma,sans-serif;
@@ -1904,6 +1904,129 @@ button.b5emp{width:100%;cursor:pointer;font:inherit;color:var(--tx2)}
 @media (max-width:1100px){.z3cv{transform:scale(.8)}}
 @media (max-width:700px){.z3cv{transform:scale(.55)}}
 @media (max-width:560px){.z3sc{height:400px}.z3cv{transform:scale(.4)}.z3ct{left:8px;right:8px;top:8px}.z3ct .btn{flex:1;padding:0 8px;font-size:14px}}
+
+/* ===== 5.8.8: โฮโลแกรมและอนิเมชั่น 3D — ปุ่มโฮโลแกรมบนแถบบนเปิด/ปิดทั้งหมด (ps_holo ค่าเริ่มต้น เปิด)
+   html[data-holo] ธีมโฮโลแกรม (เฉพาะโหมดมืด) • [data-z3an] ภาพรวมจอ 3D อนิเมชั่น • [data-proj] น้องโฟกัสบนแท่นฉาย • [data-flz] ฉากตอนเติม / สร้างโฟลเดอร์ / ใส่วันที่ถ่าย / บันทึก
+   ส่วนที่ขยับตลอดใช้ transform / opacity (เครื่องไม่ต้องวาดใหม่ทุกเฟรม และยังขยับได้ตอนเครื่องกำลังคำนวณหนัก) ===== */
+/* แบบ 1: ธีมโฮโลแกรม (ใช้คู่กับโหมดมืด) — พื้นตาราง เส้นสแกน แผงโปร่งแสงขอบเรืองแสง แผงฉายขึ้นตอนเปิดหน้า */
+.hlbg,.hlsc{display:none}
+[data-holo] .hlbg{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+[data-holo] .hlbg b{position:absolute;inset:0;background:radial-gradient(1100px 520px at 50% 108%,rgba(46,155,234,.26),transparent 70%),radial-gradient(760px 420px at 88% -12%,rgba(63,208,255,.16),transparent 70%)}
+[data-holo] .hlbg i{position:absolute;left:-45%;right:-45%;bottom:-4%;height:62%;overflow:hidden;transform:perspective(420px) rotateX(70deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000 5%,transparent 92%);mask-image:linear-gradient(to top,#000 5%,transparent 92%)}
+[data-holo] .hlbg i:before{content:"";position:absolute;left:0;right:0;top:-70px;bottom:0;background-image:linear-gradient(rgba(63,208,255,.30) 1px,transparent 1px),linear-gradient(90deg,rgba(63,208,255,.30) 1px,transparent 1px);background-size:70px 70px;animation:hlGrid 6s linear infinite}
+@keyframes hlGrid{to{transform:translateY(70px)}}
+[data-holo] .hlsc{display:block;position:fixed;inset:0;z-index:65;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(140,225,255,.035) 0 1px,transparent 1px 4px)}
+[data-holo] .hlsc:after{content:"";position:absolute;left:0;right:0;top:-180px;height:180px;background:linear-gradient(to bottom,transparent,rgba(110,215,255,.05) 60%,rgba(160,235,255,.13) 95%,transparent);animation:hlBand 7s linear infinite}
+@keyframes hlBand{to{transform:translateY(calc(100vh + 180px))}}
+[data-holo] body{background-color:#020B1C!important}
+[data-holo] .hdr{background:rgba(3,14,34,.72)!important;box-shadow:0 1px 0 rgba(63,208,255,.45),0 8px 30px -12px rgba(63,208,255,.35)!important}
+[data-holo] .hdr .brand{animation:hlFlick 9s steps(1) infinite}
+@keyframes hlFlick{0%,92%{opacity:1}92.5%{opacity:.45}93%{opacity:1}94%{opacity:.7}94.5%,100%{opacity:1}}
+[data-holo] .b5pn,[data-holo] .b5fp .tv-pnl,[data-holo] .b5tsrc,[data-holo] .b5start{background:linear-gradient(180deg,rgba(10,40,84,.80),rgba(4,18,44,.72))!important;border-color:rgba(63,208,255,.55)!important;box-shadow:0 0 0 1px rgba(63,208,255,.5),0 0 34px -8px rgba(63,208,255,.6),inset 0 1px 0 rgba(170,240,255,.55),inset 0 0 60px -30px rgba(63,208,255,.6),0 9px 0 -3px rgba(63,208,255,.16),calc(var(--mx)*-26px) calc(30px - var(--my)*12px) 48px -26px rgba(0,0,0,.7)!important}
+[data-holo] .b5ck .ck,[data-holo] .rfile,[data-holo] .b5tkb,[data-holo] .plast,[data-holo] .z3d,[data-holo] .z3td,[data-holo] .z3ti{background:rgba(8,32,70,.62)!important;border-color:rgba(63,208,255,.4)!important;box-shadow:inset 0 1px 0 rgba(170,240,255,.3),0 0 18px -8px rgba(63,208,255,.55)!important}
+[data-holo] .b5head h1,[data-holo] .b5rh h1,[data-holo] .b5pn h2,[data-holo] .b5stx h2{text-shadow:0 0 16px rgba(63,208,255,.6)}
+[data-holo] .b5no{box-shadow:0 0 0 2px rgba(63,208,255,.55),0 0 20px -2px rgba(63,208,255,.7),inset 0 0 14px rgba(63,208,255,.35)!important}
+[data-holo] .b5asb p{background:rgba(6,28,62,.7)!important;box-shadow:0 0 0 1px rgba(63,208,255,.6),0 0 26px -6px rgba(63,208,255,.65),inset 0 0 22px -10px rgba(63,208,255,.5)!important}
+[data-holo] .z3sc{background:radial-gradient(ellipse at 50% 60%,rgba(20,70,140,.45) 0,rgba(3,14,34,.6) 70%)!important;border-color:rgba(63,208,255,.4)!important}
+[data-holo] .z3pf{background:rgba(10,44,92,.42) linear-gradient(rgba(63,208,255,.16) 1px,transparent 1px) 0 0/16px 16px!important;box-shadow:0 0 0 1px rgba(63,208,255,.35),0 0 20px rgba(63,208,255,.25)!important}
+[data-holo] .z3f{opacity:.82;box-shadow:inset 0 0 0 1px rgba(170,240,255,.28)}
+[data-holo] .z3t{box-shadow:0 0 14px rgba(63,208,255,.55),inset 0 0 0 1px rgba(200,245,255,.5)}
+/* แผงฉายขึ้นมา: เป็นเส้นแสงบาง ๆ แล้วขยายขึ้นลง กะพริบนิดหนึ่ง (เล่นเฉพาะตอนเปลี่ยนหน้า) */
+[data-holo] .hlin{animation:hlIn .95s cubic-bezier(.3,.7,.2,1) calc(var(--hi,0)*95ms) backwards}
+@keyframes hlIn{0%{opacity:0;clip-path:inset(49.6% -4% 49.6% -4%);filter:brightness(2.6) saturate(1.5)}16%{opacity:1;clip-path:inset(49.6% -4% 49.6% -4%)}58%{clip-path:inset(-20px);filter:brightness(1.8)}68%{filter:brightness(.7)}78%{filter:brightness(1.35)}100%{clip-path:inset(-80px);filter:brightness(1)}}
+@media (prefers-reduced-motion:reduce){[data-holo] .hlbg i:before,[data-holo] .hlsc:after,[data-holo] .hdr .brand,[data-holo] .hlin{animation:none!important}}
+
+/* แบบ 2: ภาพรวมจอ 3D — กล้องบินลงจากมุมบน พื้นแพคโผล่ แท่งงอกขึ้นทีละแพค แล้วหมุนช้า ๆ 1 รอบ (เอาเมาส์ชี้ = หยุด) */
+.z3sp{position:absolute;inset:0;transform-style:preserve-3d}
+[data-z3an] .z3wait .z3pl{opacity:0}
+[data-z3an] .z3in .z3pl{animation:z3Fly 1.9s cubic-bezier(.22,.75,.2,1) backwards}
+@keyframes z3Fly{from{transform:scale(calc(var(--s)*.7)) rotateX(0deg) rotateZ(calc(var(--a)*1deg + 80deg))}}
+[data-z3an] .z3in .z3pf{animation:z3PfIn .55s ease-out backwards;animation-delay:calc(var(--i)*110ms + .3s)}
+@keyframes z3PfIn{from{opacity:0;transform:translateZ(-40px)}}
+[data-z3an] .z3in .z3b{animation:z3Grow .85s cubic-bezier(.25,1.15,.35,1) backwards;animation-delay:var(--d)}
+@keyframes z3Grow{from{transform:scaleZ(.02)}}
+[data-z3an] .z3spin .z3sp{animation:z3Spin 40s linear 2.8s 1}
+@keyframes z3Spin{to{transform:rotateZ(360deg)}}
+[data-z3an] .z3sc:hover .z3sp{animation-play-state:paused}
+[data-z3an] .z3b.on:before{content:"";position:absolute;inset:-12px;border:3px solid #EE7D22;border-radius:50%;animation:z3Ping 1.7s ease-out infinite;pointer-events:none}
+[data-z3an] .z3b.on:after{content:"";position:absolute;inset:-12px;border:3px solid #EE7D22;border-radius:50%;animation:z3Ping 1.7s ease-out .85s infinite;pointer-events:none}
+@keyframes z3Ping{from{transform:scale(.55);opacity:1}to{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){[data-z3an] .z3pl,[data-z3an] .z3pf,[data-z3an] .z3b,[data-z3an] .z3sp,[data-z3an] .z3b:before,[data-z3an] .z3b:after{animation:none!important}}
+
+/* แบบ 3: น้องโฟกัสยืนบนแท่นฉายโฮโลแกรม — ฐานวงแหวนหมุน แสงฉายขึ้น เส้นสแกน ข้อความใหม่ = ฉายตัวขึ้นมาใหม่ */
+.pjb,.pjs{display:none}
+[data-proj] .b5asb{padding-bottom:16px!important;overflow:visible!important}
+[data-proj] .b5asm{position:relative;width:128px!important;height:150px!important;filter:drop-shadow(0 0 3px rgba(90,220,255,.85)) drop-shadow(0 0 12px rgba(63,208,255,.4))}
+[data-proj] .b5asm .mq-pic{position:relative;z-index:2;height:calc(100% - 26px);-webkit-mask-image:repeating-linear-gradient(to bottom,#000 0 2px,rgba(0,0,0,.72) 2px 3px);mask-image:repeating-linear-gradient(to bottom,#000 0 2px,rgba(0,0,0,.72) 2px 3px);animation:mqFloat 3.2s ease-in-out infinite,pjGl 7s steps(1) infinite}
+@keyframes pjGl{0%,90%{translate:0;opacity:1}90.5%{translate:3px 0;opacity:.55}91%{translate:-3px 0;opacity:.9}91.5%{translate:1px 0;opacity:.6}92%,100%{translate:0;opacity:1}}
+[data-proj] .b5asm:before{content:"";position:absolute;z-index:1;left:-8%;right:-8%;top:4%;bottom:12px;background:radial-gradient(40% 100% at 50% 100%,rgba(110,220,255,.55),rgba(63,208,255,.18) 50%,transparent 78%);filter:blur(3px);animation:pjCone 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes pjCone{0%,100%{opacity:.7}50%{opacity:1}}
+[data-proj] .pjb{display:block;position:absolute;z-index:1;left:50%;bottom:-36px;width:108px;height:108px;margin-left:-54px;border-radius:50%;transform:rotateX(76deg);background:radial-gradient(circle,rgba(200,248,255,.95) 0 9%,rgba(63,208,255,.6) 26%,rgba(20,90,190,.4) 50%,transparent 67%);box-shadow:0 0 0 2px rgba(63,208,255,.9),0 0 0 8px rgba(63,208,255,.16),0 0 34px 10px rgba(63,208,255,.5)}
+[data-proj] .pjb:before{content:"";position:absolute;inset:-16px;border-radius:50%;border:3px dashed rgba(150,230,255,.8);animation:hudspin 6s linear infinite}
+[data-proj] .pjb:after{content:"";position:absolute;inset:16px;border-radius:50%;border:3px solid rgba(170,240,255,.7);border-left-color:transparent;border-right-color:transparent;animation:hudspin 2.8s linear infinite reverse}
+[data-proj] .pjs{display:block;position:absolute;z-index:3;left:14%;right:14%;bottom:24px;height:14px;background:linear-gradient(to bottom,transparent,rgba(180,245,255,.7),transparent);mix-blend-mode:screen;animation:pjScan 2.4s cubic-bezier(.45,0,.55,1) infinite;pointer-events:none}
+@keyframes pjScan{0%{transform:translateY(0);opacity:0}12%{opacity:1}85%{opacity:.75}100%{transform:translateY(-116px);opacity:0}}
+[data-proj] .pjn .mq-pic{animation:pjIn 1.6s linear backwards,mqFloat 3.2s ease-in-out 1.6s infinite,pjGl 7s steps(1) 1.6s infinite}
+@keyframes pjIn{0%{clip-path:inset(100% -10% -10% -10%);opacity:.4;filter:brightness(3);animation-timing-function:cubic-bezier(.45,0,.4,1)}52%{clip-path:inset(0 -10% -10% -10%);opacity:1;filter:brightness(2.2)}60%{opacity:.35}68%{opacity:1;filter:brightness(1.5)}74%{opacity:.6}82%{opacity:1}100%{clip-path:inset(-10%);filter:brightness(1)}}
+[data-proj] .pjn:before{animation:pjFlare 1.6s ease-out,pjCone 2.6s ease-in-out 1.6s infinite}
+@keyframes pjFlare{0%{opacity:0;transform:scaleY(.1);transform-origin:50% 100%}35%{opacity:1;transform:none;filter:brightness(1.8)}100%{opacity:.8}}
+@media (max-width:560px){[data-proj] .b5asm{width:88px!important;height:106px!important}[data-proj] .pjb{width:76px;height:76px;margin-left:-38px;bottom:-26px}[data-proj] .pjb:before{inset:-11px}[data-proj] .pjb:after{inset:11px}[data-proj] .pjs{bottom:18px}}
+@media (prefers-reduced-motion:reduce){[data-proj] .b5asm *,[data-proj] .b5asm:before{animation:none!important}}
+
+/* ตอนกำลังเติม (html[data-flz]): ฉากฉายใบเช็ค — ใบที่กำลังเติมลอยขึ้นกลางแท่น มีเส้นสแกน • ใบที่เสร็จย้ายไปกองขวา ขึ้นเครื่องหมายถูก • วงแหวนบนแท่นเต็มตามความคืบหน้า
+   ส่วนที่ขยับตลอดใช้แต่ transform / opacity — Chrome เล่นต่อได้แม้เครื่องกำลังคำนวณหนัก */
+.flz{display:none}
+[data-flz] .bbox.flb{width:min(700px,100%);grid-template-columns:1fr;gap:14px;padding:18px 22px 20px}
+[data-flz] .flz{display:grid;grid-template-columns:136px minmax(0,1fr);align-items:end;position:relative;height:236px;margin:-2px -4px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(63,208,255,.35);background:radial-gradient(ellipse at 62% 88%,rgba(46,155,234,.32),transparent 62%),linear-gradient(rgba(63,208,255,.09) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(63,208,255,.09) 1px,transparent 1px) 0 0/22px 22px,#03102A}
+[data-flz] .flmq{justify-self:center;margin-bottom:12px;width:112px;height:126px}
+[data-flz] .flst{position:relative;height:100%;perspective:900px;perspective-origin:50% 20%}
+[data-flz] .flfl{position:absolute;left:50%;bottom:-74px;width:260px;height:260px;margin-left:-130px;border-radius:50%;transform:rotateX(76deg);background:conic-gradient(rgba(140,235,255,.95) calc(var(--p,0)*1%),rgba(63,208,255,.16) 0);-webkit-mask:radial-gradient(circle,transparent 57%,#000 58% 65%,transparent 66%);mask:radial-gradient(circle,transparent 57%,#000 58% 65%,transparent 66%);filter:drop-shadow(0 0 6px rgba(63,208,255,.9))}
+[data-flz] .flrg{position:absolute;left:50%;bottom:-92px;width:300px;height:300px;margin-left:-150px;border-radius:50%;border:2px dashed rgba(150,230,255,.55);transform:rotateX(76deg);animation:flRg 10s linear infinite}
+@keyframes flRg{to{transform:rotateX(76deg) rotate(360deg)}}
+[data-flz] .flgw{position:absolute;left:50%;bottom:22px;width:200px;height:190px;margin-left:-100px;background:radial-gradient(42% 100% at 50% 100%,rgba(110,220,255,.45),rgba(63,208,255,.12) 55%,transparent 78%);animation:pjCone 2.6s ease-in-out infinite}
+[data-flz] .flc{position:absolute;left:50%;bottom:46px;width:72px;height:94px;margin-left:-36px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.8,.25,1),opacity .5s}
+[data-flz] .fl-wait{opacity:.55;transform:translate3d(calc(-158px - var(--k)*14px),0,calc(var(--k)*-12px)) rotateY(34deg)}
+[data-flz] .fl-now{opacity:1;transform:translate3d(0,-40px,40px) scale(1.25)}
+[data-flz] .fl-done{opacity:.95;transform:translate3d(calc(158px + var(--k)*14px),0,calc(var(--k)*-12px)) rotateY(-34deg)}
+[data-flz] .flcd{position:absolute;inset:0;border-radius:6px;border:1px solid rgba(160,235,255,.85);background:linear-gradient(rgba(33,163,102,.8),rgba(33,163,102,.8)) 0 0/100% 13px no-repeat,repeating-linear-gradient(to bottom,transparent 0 9px,rgba(160,235,255,.38) 9px 10px) 0 15px/100% 60px no-repeat,repeating-linear-gradient(90deg,transparent 0 17px,rgba(160,235,255,.26) 17px 18px) 0 15px/100% 60px no-repeat,rgba(20,80,150,.5);box-shadow:0 0 16px rgba(63,208,255,.45),inset 0 0 12px rgba(63,208,255,.35)}
+[data-flz] .fl-now .flcd{animation:flSway 3.4s ease-in-out infinite;box-shadow:0 0 28px rgba(63,208,255,.85),inset 0 0 14px rgba(63,208,255,.5)}
+@keyframes flSway{0%,100%{transform:rotateY(-18deg) translateY(0)}50%{transform:rotateY(18deg) translateY(-6px)}}
+[data-flz] .flcd span{position:absolute;left:3px;right:3px;bottom:4px;font:600 9.5px/1.15 var(--f-ui);color:#E8F8FF;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-flz] .flsn{position:absolute;left:-8px;right:-8px;top:0;height:12px;background:linear-gradient(transparent,rgba(200,250,255,.95),transparent);opacity:0}
+[data-flz] .fl-now .flsn{animation:flScan 1.3s ease-in-out infinite}
+@keyframes flScan{0%{transform:translateY(-4px);opacity:0}15%,85%{opacity:1}100%{transform:translateY(86px);opacity:0}}
+[data-flz] .flok{position:absolute;right:-9px;top:-9px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#22C55E;color:#fff;font:700 14px/1 var(--f-ui);box-shadow:0 0 12px rgba(34,197,94,.85);opacity:0;transform:scale(.3);transition:opacity .3s .5s,transform .45s .5s cubic-bezier(.3,1.6,.5,1)}
+[data-flz] .fl-done .flok{opacity:1;transform:none}
+
+/* ฉากสร้างโฟลเดอร์ (fold): แฟ้มใหญ่กลางแท่น แฟ้มเล็กลอยไปเข้าชั้นทางขวา ชั้นสว่างขึ้นตามจำนวนที่สร้างแล้ว */
+[data-flz] .fdbig{position:absolute;left:calc(42% - 48px);bottom:60px;width:96px;height:74px;transform-style:preserve-3d;animation:fdFl 3.2s ease-in-out infinite}
+[data-flz] .fdbig:before{content:"";position:absolute;left:0;top:0;width:42px;height:15px;border-radius:7px 7px 0 0;background:rgba(120,220,255,.6);border:1px solid rgba(170,240,255,.9);border-bottom:0}
+[data-flz] .fdbig i,[data-flz] .fdp i{position:absolute;left:0;right:0;bottom:0;border-radius:4px 9px 9px 9px;background:linear-gradient(rgba(120,220,255,.6),rgba(40,130,220,.5));border:1px solid rgba(180,242,255,.95);box-shadow:0 0 26px rgba(63,208,255,.75),inset 0 0 16px rgba(170,240,255,.45)}
+[data-flz] .fdbig i{top:12px}
+@keyframes fdFl{0%,100%{transform:translateY(0) rotateY(-16deg)}50%{transform:translateY(-8px) rotateY(16deg)}}
+[data-flz] .fdp{position:absolute;left:calc(42% - 12px);bottom:112px;width:24px;height:18px;opacity:0;animation:fdGo 2.1s cubic-bezier(.35,.1,.3,1) infinite;animation-delay:calc(var(--j)*.35s)}
+[data-flz] .fdp:before{content:"";position:absolute;left:0;top:0;width:11px;height:5px;border-radius:3px 3px 0 0;background:rgba(150,232,255,.8)}
+[data-flz] .fdp i{top:4px;border-radius:2px 4px 4px 4px;box-shadow:0 0 10px rgba(63,208,255,.8)}
+@keyframes fdGo{0%{transform:translate(0,10px) scale(.3);opacity:0}14%{opacity:1;transform:translate(10px,-14px) scale(.9)}55%{transform:translate(96px,-62px) scale(1)}88%{opacity:1}100%{transform:translate(188px,calc(10px + (var(--j) - 2.5)*12px)) scale(.6);opacity:0}}
+[data-flz] .fdsh{position:absolute;right:18px;bottom:54px;display:grid;grid-template-columns:repeat(5,22px);gap:8px 6px;transform:perspective(500px) rotateY(-26deg);transform-origin:100% 50%}
+[data-flz] .fdsh i{width:22px;height:16px;border-radius:2px 4px 4px 4px;border:1px solid rgba(150,230,255,.35);background:rgba(63,208,255,.08);transform:scale(.82);transition:transform .35s cubic-bezier(.3,1.6,.5,1),background-color .3s,box-shadow .3s,border-color .3s}
+[data-flz] .fdsh i.on{transform:none;background:rgba(110,220,255,.62);border-color:rgba(195,246,255,.95);box-shadow:0 0 10px rgba(63,208,255,.85)}
+/* ฉากอ่านโฟลเดอร์ (scan): เรดาร์กวาดบนแท่น แฟ้มรอบ ๆ กะพริบเมื่อเจอ */
+[data-flz] .scrd{position:absolute;left:50%;bottom:-78px;width:270px;height:270px;margin-left:-135px;border-radius:50%;transform:rotateX(74deg)}
+[data-flz] .scrd i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(140,235,255,.7),rgba(63,208,255,.15) 14%,transparent 22%);animation:hudspin 2.2s linear infinite}
+[data-flz] .scd{position:absolute;width:20px;height:15px;opacity:.25;animation:scB 2.2s ease-out infinite;animation-delay:calc(var(--j)*.22s)}
+[data-flz] .scd:before{content:"";position:absolute;left:0;top:0;width:9px;height:4px;border-radius:2px 2px 0 0;background:rgba(150,232,255,.9)}
+[data-flz] .scd:after{content:"";position:absolute;left:0;right:0;top:3px;bottom:0;border-radius:2px 4px 4px 4px;background:rgba(110,215,255,.55);border:1px solid rgba(180,242,255,.9)}
+@keyframes scB{0%,100%{opacity:.22;transform:none}8%{opacity:1;transform:translateY(-4px) scale(1.15)}30%{opacity:.6;transform:none}}
+/* ฉากใส่วันที่ถ่าย (shot): รูปลอยจากซ้ายเข้าใบที่กำลังดู ใบนั้นมีป้ายปฏิทินเด้งขึ้น */
+[data-flz] .shp{position:absolute;left:calc(50% - 15px);bottom:96px;width:30px;height:23px;border:2px solid #EAF8FF;border-radius:3px;background:radial-gradient(circle at 72% 30%,#FFE27A 0 3px,transparent 4px),linear-gradient(155deg,transparent 52%,#2FB36B 53%),linear-gradient(#7FD3FF,#2E86D6);box-shadow:0 0 10px rgba(63,208,255,.7);opacity:0;animation:shGo 2.2s cubic-bezier(.4,.1,.3,1) infinite;animation-delay:calc(var(--j)*.37s)}
+@keyframes shGo{0%{transform:translate(-230px,calc((var(--j) - 2.5)*16px)) rotate(-10deg) scale(.9);opacity:0}12%{opacity:1}70%{opacity:1;transform:translate(-30px,-24px) rotate(4deg) scale(.8)}100%{transform:translate(0,-34px) scale(.25);opacity:0}}
+[data-flz] .shd{position:absolute;left:calc(50% + 26px);bottom:150px;width:26px;height:26px;border-radius:5px;background:linear-gradient(#E5534B 0 8px,#F4FBFF 8px);box-shadow:0 0 12px rgba(255,255,255,.6);opacity:0;animation:shDt 1.1s ease-out infinite}
+[data-flz] .shd:after{content:"";position:absolute;left:5px;right:5px;top:12px;height:9px;background:repeating-linear-gradient(90deg,#2E86D6 0 3px,transparent 3px 5px);opacity:.8}
+@keyframes shDt{0%{transform:translateY(10px) scale(.3);opacity:0}30%{transform:translateY(0) scale(1.05);opacity:1}70%{opacity:1}100%{transform:translateY(-14px) scale(.9);opacity:0}}
+[data-flz] .flb{animation:hlIn .8s cubic-bezier(.3,.7,.2,1) backwards}
+[data-holo] .bbox{background:rgba(5,22,52,.88)!important;border-color:rgba(63,208,255,.55)!important;box-shadow:0 0 0 1px rgba(63,208,255,.5),0 0 40px -8px rgba(63,208,255,.6),inset 0 1px 0 rgba(170,240,255,.5)!important}
+@media (prefers-reduced-motion:reduce){[data-flz] .flz *,[data-flz] .flb{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="wrap"><header class="hdr"><div class="brand"><span class="logo5" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M8 7l2-3h4l2 3"/><path d="M9.2 13.6l2 2 3.8-4"/></svg></span><b>PHOTO CHECK STUDIO</b></div><nav id="hnav" class="hnav" aria-label="เมนูหลัก"></nav></header><div class="shell"><nav id="side" class="side" aria-label="เมนู" data-tour="steps"></nav><div class="mainc"><nav id="sect" class="sect" aria-label="ส่วนของระบบ"></nav><nav id="steps" class="band" aria-label="ขั้นตอน"></nav><main id="app"><div class="boot">กำลังเปิดระบบ …<p class="bootx">ถ้าค้างอยู่หน้านี้นาน หรือระบบเปิดไม่ขึ้น ลองกด Ctrl+F5 ก่อน — ถ้ายังไม่ได้ <a href="https://playlist-system.github.io/playlist_system/versions/">ใช้เวอร์ชันก่อนหน้า</a></p></div></main></div></div><footer class="foot"><span id="ver"></span><span>ไฟล์ทั้งหมดประมวลผลในเครื่องนี้ ไม่ถูกส่งออกไปที่ใด</span><a id="prevv" class="prevv" href="https://playlist-system.github.io/playlist_system/versions/" title="ใช้เมื่อเวอร์ชันล่าสุดมีปัญหา เช่น เปิดไม่ขึ้น หรือเติมผิด">ใช้เวอร์ชันก่อนหน้า</a></footer></div><input type="color" id="colpick" class="sr" tabindex="-1" aria-hidden="true"><input type="file" id="picker" class="sr" tabindex="-1" aria-hidden="true" multiple><input type="file" id="pickdir" class="sr" tabindex="-1" aria-hidden="true" webkitdirectory multiple><div id="ovl"></div><div id="busy"></div><div id="tour"></div><div id="msg" role="status" aria-live="polite"></div><div id="mq"></div>
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -2682,10 +2805,11 @@ async function picPlan(root, W, res, rs, upto) {
   };
 }
 /* สร้างตามแผน: โฟลเดอร์ที่ยังไม่มีตามลำดับชั้น (รอบ / จอ / เดือน) แล้วโฟลเดอร์หนัง — ไม่ลบ ไม่ย้าย ไม่เปลี่ยนชื่อ */
-async function picMake(P) {
-  let n = 0;
+async function picMake(P, prog) {
+  let n = 0, pt = 0;
   const bad = [], C = new Map(), c = { rnd: 0, scr: 0, mon: 0, film: 0, mod: 0 }; /* 4.2.1: นับแยกชนิด */
   for (const p of P.plan) {
+    if (prog) { const t = performance.now(); if (t - pt > 250) { pt = t; await prog(Math.min(n, P.n || n), P.n || 0, p.label || p.disp || ''); } }
     if (!p.need.length && !p.chain.some(c => !c[1])) continue;
     try {
       let h = p.base, k = p.bk;
@@ -5406,7 +5530,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.7 (23 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.8 (24 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
@@ -5434,7 +5558,10 @@ const IC={
 /* ----- จำค่าในเครื่อง (ถ้าเบราว์เซอร์ไม่ให้เก็บ ใช้ค่าชั่วคราวแทน) ----- */
 const MEM={},store={get:k=>{try{const v=localStorage.getItem(k);return v==null?(MEM[k]??null):v}catch(_){return MEM[k]??null}},set:(k,v)=>{MEM[k]=v;try{localStorage.setItem(k,v)}catch(_){}}};
 let THEME=document.documentElement.dataset.theme==='dark'?'dark':'light';
-const setTheme=t=>{THEME=t;document.documentElement.dataset.theme=t};
+const setTheme=t=>{THEME=t;document.documentElement.dataset.theme=t;holoApply()};
+/* 5.8.8: โฮโลแกรมและอนิเมชั่น 3D (ปุ่มบนแถบบน) — ธีมโฮโลแกรมใช้กับโหมดมืดเท่านั้น */
+let HOLO=store.get('ps_holo')!=='0';
+function holoApply(){const R=document.documentElement;for(const k of['z3an','proj','flz'])if(HOLO)R.dataset[k]='1';else delete R.dataset[k];if(HOLO&&THEME==='dark')R.dataset.holo='1';else delete R.dataset.holo}
 /* 3.14: ค่าเริ่มต้น = โหมดมืดโทนน้ำเงินกรม (ไม่ตามธีมของเครื่อง) เลือกเองแล้วระบบจำไว้ใน ps_theme */
 
 OP.col1=store.get('ps_col1')||'';OP.nostAdd=store.get('ps_nost')==='1'; /* 4.5 */OP.amv=store.get('ps_amv')!=='0'; /* 5.5.21: ย้ายจอตามฐานข้อมูลให้เอง (ค่าเริ่มต้น เปิด) */OP.col2=store.get('ps_col2')||'';OP.padc=store.get('ps_padc')||'';
@@ -5572,14 +5699,24 @@ const vSteps=()=>{const cur=stepIx();return STEPS.map(([k,t],i)=>{const dn=stepD
 const vNav=()=>{const tl=THEME==='dark'?'เปลี่ยนเป็นโหมดสว่าง':'เปลี่ยนเป็นโหมดมืด',t=tab==='tools',tk=t&&B5TK.includes(TOOLV),wd=DB.length?workDate():null; /* 5.5.98: 3 เมนู + ช่วยเหลือ */
  const nb=(on,a,tx,ic)=>`<button class="${on?'on':''}" data-a="${a}" ${on?'aria-current="page"':''}>${ic||''}<span>${tx}</span></button>`; /* 5.6.2: ไอคอนหน้าเมนู */
  return`<div class="b5nav" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect">${nb(!t,'fillsec','เติมใบเช็ค',IC.fillI)}${nb(t&&!tk,'b5fold','โฟลเดอร์และรูป',IC.folder)}${nb(tk,'b5tool','เครื่องมือ',IC.wrench)}</div>
- <div class="b5hr" data-tour="hdr">${wd&&!BASEERR?(G=>`<span class="b5dc">Playlist <b>${G?rngTxt(G):thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()):''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button>${(o=>`<button class="b5hb ic${o?'':' off'}" data-a="mqtoggle" aria-pressed="${o}" aria-label="ผู้ช่วยน้องโฟกัส: ${o?'เปิดอยู่ กดเพื่อปิด':'ปิดอยู่ กดเพื่อเปิด'}" title="ผู้ช่วยน้องโฟกัส: ${o?'เปิดอยู่':'ปิดอยู่'}">${IC.smile}</button>`)(mqOn())}<button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME==='dark'?IC.sun:IC.moon}</button></div>`};
+ <div class="b5hr" data-tour="hdr">${wd&&!BASEERR?(G=>`<span class="b5dc">Playlist <b>${G?rngTxt(G):thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()):''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button>${(o=>`<button class="b5hb ic${o?'':' off'}" data-a="mqtoggle" aria-pressed="${o}" aria-label="ผู้ช่วยน้องโฟกัส: ${o?'เปิดอยู่ กดเพื่อปิด':'ปิดอยู่ กดเพื่อเปิด'}" title="ผู้ช่วยน้องโฟกัส: ${o?'เปิดอยู่':'ปิดอยู่'}">${IC.smile}</button>`)(mqOn())}<button class="b5hb ic${HOLO?'':' off'}" data-a="holo" aria-pressed="${HOLO}" aria-label="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO?'เปิดอยู่ กดเพื่อปิด':'ปิดอยู่ กดเพื่อเปิด'}" title="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO?'เปิดอยู่':'ปิดอยู่'}">${IC.holo}</button><button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME==='dark'?IC.sun:IC.moon}</button></div>`};
 const shead=(t,p,extra='')=>`<div class="shead"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${extra}</div>`;
 const PICK={pdf:['.pdf',true],pl:['.xlsx,.xlsm,.zip,.pdf',true],ck:['.xlsx,.xlsm,.zip',true],tc:['.xlsx,.xlsm',true],pj:['.json',false],any:['.xlsx,.xlsm,.zip,.json',true],sdb:['.xlsx,.xlsm,.xls',false],nwck:['.xlsx,.xlsm',false]};
 function openPicker(k){const p=$('#picker');if(!p||!PICK[k])return;p.dataset.k=k;p.accept=PICK[k][0];p.multiple=PICK[k][1];p.value='';p.click()}
 const drop=(k,t,s,acc,tour,sm)=>`<div class="drop${sm?' sm':''}" data-dz="${k}" data-a="pick" data-k="${k}" data-tour="${tour}" tabindex="0" role="button" aria-label="${esc(t)} (กด Enter เพื่อเลือกไฟล์)"><span class="dic">${k==='ck'?IC.sheet:IC.up}</span><span class="dt"><b>${t}</b><span class="ds">${s}</span></span>${!sm&&mqOn()?`<span class="dmq" aria-hidden="true"><span class="mq mq-i">${mqPic('idle')}</span><span class="mq mq-c">${mqPic(k==='ck'?'catchck':'catch')}</span></span>`:''}</div>`;
 const alertHTML=(k,t,body)=>`<div class="alert ${k}" role="${k==='er'?'alert':'status'}">${k==='ok'?IC.okc:k==='info'?IC.info:IC.warn}<b>${t}</b><div>${body}</div></div>`;
 const rndHTML=wd=>{const pr=per(wd),c=shownCol(pr.two?2:1);return`<span class="rnd"><i style="background:${swHex(c)}">${end(wd)}</i>${pr.two?(OP.r2==='new'?`รอบ 16–${pr.E.getUTCDate()} ${TH[pr.E.getUTCMonth()]} เริ่มรายการใหม่ ต่อท้ายรอบ 1–15 ในชีตเดิม`:`วันที่ 16–${pr.E.getUTCDate()} ${TH[pr.E.getUTCMonth()]} ทำต่อในรายการเดิม (แถบวันที่สีรอบ 2)`):`รอบ 1–15 ${TH[pr.E.getUTCMonth()]}`}${effCol(pr.two?2:1)?'':' (สีตามชีต)'}</span>`};
-const vBusy=()=>BUSY?`<div class="busy" role="status" aria-live="polite"><div class="bbox${mqOn()?' mqb':''}">${mqOn()?`<span class="mq" aria-hidden="true">${mqPic('scan')}</span>`:''}<div class="bin">${vBusyIn()}</div></div></div>`:'';
+const FXK=()=>{if(!document.documentElement.dataset.flz||!BUSY)return'';if(BUSY.sv)return SVW&&SVW.k==='write'&&SVW.n>0?'save':'';const t=BUSY.t||'';if(BUSY.cnt!=null)return /^กำลังอ่านโฟลเดอร์/.test(t)?'scan':'';if(!(BUSY.n>0))return'';return /^กำลังเติม/.test(t)?'fill':/^กำลังสร้างโฟลเดอร์/.test(t)?'fold':/^กำลังดูรูป/.test(t)?'shot':''};
+const FLPZ={fill:'scan',save:'scan',fold:'photo',scan:'find',shot:'photo'};
+const vFlz=k=>{const J=(c,n)=>Array.from({length:n},(_,j)=>`<i class="${c}" style="--j:${j}">${c==='fdp'?'<i></i>':''}</i>`).join('');const SD=[[18,64],[30,30],[44,70],[60,22],[74,58],[86,34],[24,48],[52,46],[68,74],[82,62]];
+ return`<div class="flz fz-${k}" aria-hidden="true">${mqOn()?`<span class="mq b5asm flmq pjn">${mqPic(FLPZ[k]||'scan')}<i class="pjb"></i><i class="pjs"></i></span>`:'<span></span>'}<div class="flst"><i class="flgw"></i><i class="flrg"></i><i class="flfl"></i>${k==='fold'?`<div class="fdbig"><i></i></div>${J('fdp',6)}<div class="fdsh">${'<i></i>'.repeat(20)}</div>`:k==='scan'?`<div class="scrd"><i></i></div>${SD.map(([x,y],j)=>`<i class="scd" style="--j:${j};left:${x}%;bottom:${y}px"></i>`).join('')}`:k==='shot'?J('shp',6)+'<i class="shd"></i>':''}</div></div>`};
+const FLN=[];function flzSync(b){const z=b.querySelector('.flst'),bx=b.querySelector('.flb');if(!z||!bx||!BUSY)return;const k=bx.dataset.k,S=BUSY.sv?SVW:BUSY;if(!S)return;const n=Math.max(1,S.n||0);
+ if(k==='scan'){z.style.setProperty('--p',0);return}
+ if(k==='fold'){const q=Math.min(1,(S.i||0)/n),lit=Math.round(q*20);z.style.setProperty('--p',Math.round(100*q));z.querySelectorAll('.fdsh i').forEach((e,j)=>e.classList.toggle('on',j<lit));return}
+ const cur=Math.max(0,(S.i||0)-1);if(cur===0)FLN.length=0;if(S.f)FLN[cur]=String(S.f).replace(/ • ชีต .*$/,'');
+ let cs=z.querySelectorAll('.flc');if(cs.length!==n){cs.forEach(e=>e.remove());let h='';for(let j=0;j<n;j++)h+='<div class="flc fl-wait"><div class="flcd"><i class="flsn"></i><span></span><b class="flok">✓</b></div></div>';z.insertAdjacentHTML('beforeend',h);cs=z.querySelectorAll('.flc')}
+ cs.forEach((c,j)=>{const st=j<cur?'done':j===cur?'now':'wait';c.className='flc fl-'+st;c.style.setProperty('--k',st==='done'?cur-1-j:st==='wait'?j-cur-1:0);c.querySelector('span').textContent=String(FLN[j]||'').replace(/\.xls[xm]?$/i,'')});z.style.setProperty('--p',Math.round(100*cur/n))}
+const vBusy=()=>BUSY?FXK()?`<div class="busy" role="status" aria-live="polite"><div class="bbox flb" data-k="${FXK()}">${vFlz(FXK())}<div class="bin">${vBusyIn()}</div></div></div>`:`<div class="busy" role="status" aria-live="polite"><div class="bbox${mqOn()?' mqb':''}">${mqOn()?`<span class="mq" aria-hidden="true">${mqPic('scan')}</span>`:''}<div class="bin">${vBusyIn()}</div></div></div>`:'';
 function busyDone(){if(BUSY&&!FILLING){BUSY=null;$('.wrap').inert=false}}
 /* 5.5.81: ปุ่มบันทึก (บันทึกทับไฟล์เดิม / วันที่ถ่าย / ใบเปล่า / ย้ายจอ) — เดิมระหว่างรอ Chrome ถามสิทธิ์ เลือกโฟลเดอร์ หรือเขียนไฟล์ หน้าจอไม่เปลี่ยนเลย ดูเหมือนกดแล้วไม่มีอะไรเกิดขึ้น
    → ขึ้นกล่องบอกทันทีว่ากำลังทำขั้นไหน • ค้างนานบอกวิธีแก้ • กดยกเลิกได้ • บันทึกไม่ได้บอกสาเหตุตามชนิดข้อผิดพลาด */
@@ -5938,21 +6075,23 @@ function z3Sec(){if(!last||!last.res||!last.res.length)return'';const L=z3Data()
  const P=[...by].sort((a,b)=>b5ord(a[0])-b5ord(b[0])),N=L.length,B=N>120?20:N>70?24:N>36?30:38,G=B+14,WM=Math.max(520,Math.min(1200,Math.sqrt(N)*G*2.4));
  const pf=[],bx=[];let x=0,y=0,rh=0;
  for(const[pk,a]of P){a.sort((p,q)=>String(p.c).localeCompare(String(q.c),'en',{numeric:true}));const cols=Math.max(1,Math.min(a.length,Math.ceil(Math.sqrt(a.length*1.8)))),rows=Math.ceil(a.length/cols),w=Math.max(cols*G+24,128),h=rows*G+46;
-  if(x>0&&x+w>WM){x=0;y+=rh+44;rh=0}pf.push({pk,x,y,w,h,n:a.length});a.forEach((o,i)=>bx.push({o,x:x+14+(i%cols)*G,y:y+12+Math.floor(i/cols)*G}));x+=w+26;rh=Math.max(rh,h)}
+  if(x>0&&x+w>WM){x=0;y+=rh+44;rh=0}pf.push({pk,x,y,w,h,n:a.length});a.forEach((o,i)=>bx.push({o,ii:i,x:x+14+(i%cols)*G,y:y+12+Math.floor(i/cols)*G}));x+=w+26;rh=Math.max(rh,h)}
+ bx.forEach(b=>{b.pi=0});{let k=0;pf.forEach((p,pi)=>{for(let j=0;j<p.n;j++)bx[k++].pi=pi})}
  const W=Math.max(...pf.map(p=>p.x+p.w)),H=y+rh+26,mx=Math.max(1,...L.map(o=>o.n||0)),hz=o=>o.st==='miss'?Math.round(B*.6):o.n?Math.max(8,Math.round(o.n/mx*130)):8;
  const t=Z3V.top?0:58,s=+Math.min(1.2,940/((W+H)*.72),500/((W+H)*.71*Math.cos(t*Math.PI/180)+(t?150:0)+30)).toFixed(3);
  const cnt={ok:0,check:0,fresh:0,miss:0};L.forEach(o=>cnt[o.st]++);
  const sel=L.find(o=>o.k===Z3V.sel)||L.find(o=>o.st!=='ok')||L[0];
  const shortOf=c=>{const m=String(c).match(/^DGT-?(.+)$/i);return(m?m[1]:String(c)).slice(0,6)};
- const boxes=bx.map(({o,x,y},i)=>{const h=hz(o),on=o===sel;return`<div class="z3b ${Z3ST[o.st][1]}${on?' on':''}" style="--x:${x}px;--y:${y}px;--h:${h}px"><i class="z3f z3fs"></i><i class="z3f z3fn"></i><i class="z3f z3fe"></i><i class="z3f z3fw"></i><button type="button" class="z3t" data-a="z3pick" data-k="${esc(o.k)}" aria-label="${esc(o.c+' '+Z3ST[o.st][0]+(o.n!=null?' '+o.n+' เรื่อง':'')+' • ใบ '+o.f)}">${B*s>=26?esc(shortOf(o.c)):''}</button></div>`}).join('');
- const plats=pf.map(p=>`<div class="z3pf" style="--x:${p.x}px;--y:${p.y}px;--w:${p.w}px;--hh:${p.h}px;--c:${b5c(p.pk)}"><span class="z3pn">${esc(p.pk)} • ${p.n} จอ</span></div>`).join('');
+ if(Z3V.grown!==last){Z3V.grown=last;Z3V.played=false}const an=!Z3V.played;
+ const boxes=bx.map(({o,x,y,pi,ii},i)=>{const h=hz(o),on=o===sel;return`<div class="z3b ${Z3ST[o.st][1]}${on?' on':''}" style="--x:${x}px;--y:${y}px;--h:${h}px;--d:${Math.round(600+pi*130+Math.min(ii,24)*22)}ms"><i class="z3f z3fs"></i><i class="z3f z3fn"></i><i class="z3f z3fe"></i><i class="z3f z3fw"></i><button type="button" class="z3t" data-a="z3pick" data-k="${esc(o.k)}" aria-label="${esc(o.c+' '+Z3ST[o.st][0]+(o.n!=null?' '+o.n+' เรื่อง':'')+' • ใบ '+o.f)}">${B*s>=26?esc(shortOf(o.c)):''}</button></div>`}).join('');
+ const plats=pf.map((p,i)=>`<div class="z3pf" style="--i:${i};--x:${p.x}px;--y:${p.y}px;--w:${p.w}px;--hh:${p.h}px;--c:${b5c(p.pk)}"><span class="z3pn">${esc(p.pk)} • ${p.n} จอ</span></div>`).join('');
  const todo=L.filter(o=>o.st!=='ok');
  const chip=k=>`<span class="z3k ${Z3ST[k][1]}"><i aria-hidden="true"></i><b>${cnt[k]}</b>${Z3ST[k][0]}</span>`;
  const det=sel?`<div class="z3d"><small>จอที่เลือก</small><b class="z3dc">${esc(sel.c)}</b><span class="z3dm"><span class="b5lb" style="--c:${b5c(sel.pk)}">${esc(sel.pk)}</span> ใบ ${esc(sel.f)} • ชีต ${esc(sel.sh)}</span><span class="z3ds ${Z3ST[sel.st][1]}">${Z3ST[sel.st][0]}</span>${sel.n!=null?`<p class="z3dn"><b>${sel.n.toLocaleString()}</b> เรื่องที่ลงในใบเช็ค</p>`:''}<p class="z3dw">${sel.why.length?sel.why.slice(0,3).map(esc).join('<br>'):'ลงหนังครบตาม Playlist แล้ว ไม่ต้องทำอะไร'}</p></div>`:'';
  const tl=todo.length?`<div class="z3td"><h3>จอที่ต้องดู <small>${todo.length} จอ</small></h3>${todo.slice(0,30).map(o=>`<button type="button" class="z3ti" data-a="z3pick" data-k="${esc(o.k)}"><i class="${Z3ST[o.st][1]}" aria-hidden="true"></i><span><b>${esc(o.c)}</b><small>${Z3ST[o.st][0]} • ${esc(o.pk)} • ใบ ${esc(o.f)}</small></span></button>`).join('')}${todo.length>30?`<p class="hint">และอีก ${todo.length-30} จอ</p>`:''}</div>`:'';
  return`<section class="b5pn z3w" aria-labelledby="z3h"><h2 id="z3h">ภาพรวมจอ 3D<small>แท่งยิ่งสูง หนังยิ่งเยอะ • สีบอกจอที่ต้องดู • กดแท่งเพื่อดูรายละเอียด</small></h2>
  <div class="z3ks">${chip('ok')}${chip('check')}${chip('fresh')}${chip('miss')}</div>
- <div class="z3g"><div class="z3sc"><div class="z3cv"><div class="z3pl" style="--W:${W}px;--H:${H}px;--b:${B}px;--a:${Z3V.a};--t:${t};--s:${s}">${plats}${boxes}</div></div>
+ <div class="z3g"><div class="z3sc${an?' z3wait':''}"><div class="z3cv"><div class="z3pl" style="--W:${W}px;--H:${H}px;--b:${B}px;--a:${Z3V.a};--t:${t};--s:${s}"><div class="z3sp">${plats}${boxes}</div></div></div>
  <div class="z3ct"><button type="button" class="btn secondary" data-a="z3rot" data-k="l">หมุนซ้าย</button><button type="button" class="btn secondary" data-a="z3rot" data-k="r">หมุนขวา</button><button type="button" class="btn primary" data-a="z3top">${Z3V.top?'มุมเอียง':'มุมบน'}</button></div></div>
  <aside class="z3sd">${det}${tl}</aside></div></section>`}
 function vRes0(){if(!last)return vFl();
@@ -6279,8 +6418,8 @@ function mqPic(p,still){if(typeof MQIMG==='undefined')return'';const v=still?'':
 const mqKrub=t=>{t=String(t||'').replace(/[\s.!]+$/,'');return !t||/ครับ/.test(t)?t:t+(/[)\]”"…\d]$/.test(t)?' ครับ':'ครับ')}; /* 4.6.2: น้องโฟกัสพูดลงท้าย “ครับ” (เฉพาะข้อความในกล่องของน้องโฟกัส) */
 let MQS=null,MQK=''; /* 5.6.1: ข้อความล่าสุดของน้องโฟกัส {pose,text,t} — แสดงเป็นแถบในหน้า อยู่จนกว่าจะปิด / มีข้อความใหม่ / เปลี่ยนหน้า */
 const MQAN=4300; /* ท่าเคลื่อนไหวเล่นราว 3 รอบ แล้วเปลี่ยนเป็นรูปนิ่ง */
-const mqStrip=()=>{const S=MQS;if(!S||!mqOn())return'';const an=Date.now()-S.t<MQAN;return`<div class="b5asb b5as-${S.pose}"><span class="mq b5asm" aria-hidden="true">${mqPic(S.pose,!an)}</span><p>${esc(S.text)}</p><button type="button" class="b5asx" data-a="mqx" aria-label="ปิดข้อความของน้องโฟกัส">ปิด</button></div>`};
-const mqHint=h=>h&&mqOn()?`<div class="b5asb b5as-hint"><span class="mq b5asm" aria-hidden="true">${mqPic(h[0],1)}</span><p>${esc(mqKrub(h[1]))}</p></div>`:''; /* 5.6.2: ขั้นต่อไป [ท่า, ข้อความ] */
+let PJT=null;const mqStrip=()=>{const S=MQS;if(!S||!mqOn())return'';const an=Date.now()-S.t<MQAN,nw=S!==PJT;PJT=S;return`<div class="b5asb b5as-${S.pose}"><span class="mq b5asm${nw?' pjn':''}" aria-hidden="true">${mqPic(S.pose,!an)}<i class="pjb"></i><i class="pjs"></i></span><p>${esc(S.text)}</p><button type="button" class="b5asx" data-a="mqx" aria-label="ปิดข้อความของน้องโฟกัส">ปิด</button></div>`};
+const mqHint=h=>h&&mqOn()?`<div class="b5asb b5as-hint"><span class="mq b5asm" aria-hidden="true">${mqPic(h[0],1)}<i class="pjb"></i><i class="pjs"></i></span><p>${esc(mqKrub(h[1]))}</p></div>`:''; /* 5.6.2: ขั้นต่อไป [ท่า, ข้อความ] */
 const mqSlot=h=>`<div class="b5as" id="mqslot" role="status" aria-live="polite">${mqStrip()||mqHint(h)}</div>`;
 function mqShow(pose,text){text=mqKrub(text);clearTimeout(MQT);const m=$('#msg');if(m)m.classList.remove('show');
  const d=$('#mqslot');if(!d){MQS=null;say(text);return}
@@ -6293,10 +6432,10 @@ IC.smile='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.
 IC.bot='<svg viewBox="0 0 24 24"><rect x="4.5" y="8" width="15" height="11" rx="4.5"/><path d="M12 8V5.5M9.5 13h.01M14.5 13h.01M10 16c1.2.8 2.8.8 4 0"/><circle cx="12" cy="4.5" r="1"/></svg>';
 IC.cam='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>';
 IC.cmpi='<svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7zM7 9h1M16 9h1"/></svg>';
-const busyLeft=()=>{if(!BUSY.t0||BUSY.i<4)return'';const s=Math.round((performance.now()-BUSY.t0)/(BUSY.i-1)*(BUSY.n-BUSY.i+1)/1000);return s<5?'':s<90?`เหลือประมาณ ${s} วินาที`:`เหลือประมาณ ${Math.round(s/60)} นาที`}; /* 5.5.67 */ const vBusyIn=()=>BUSY.sv?vSv():BUSY.cnt!=null?`<b>${esc2(BUSY.t)}</b><small>อ่านแล้ว ${BUSY.cnt.toLocaleString()} โฟลเดอร์ — ${esc2(BUSY.f)}</small><small>ไดรฟ์เครือข่ายอาจใช้เวลาหลายนาที ไม่ต้องกดซ้ำ • เลือกโฟลเดอร์ให้เล็กลงจะเร็วขึ้น เช่น Pic @ Digital MRT</small>`:`<b>${BUSY.i?`${BUSY.t} ${BUSY.i} จาก ${BUSY.n} ไฟล์`:`${BUSY.t} ${BUSY.n} ไฟล์ กำลังเตรียม…`}</b><div class="bar"><i style="width:${Math.round(100*Math.max(0,BUSY.i-1)/Math.max(1,BUSY.n))}%"></i></div><small>${esc2(BUSY.f)}</small>${busyLeft()?`<small><b>${busyLeft()}</b></small>`:''}<small>ไฟล์ใหญ่อาจใช้เวลาหลายวินาที ระหว่างนี้หน้าจออาจขยับไม่ได้ ไม่ต้องกดซ้ำ</small>${BUSY.stop?'<button class="btn secondary bxstop" data-a="plstop">ยกเลิก</button>':''}`;
+const busyLeft=()=>{if(!BUSY.t0||BUSY.i<4)return'';const s=Math.round((performance.now()-BUSY.t0)/(BUSY.i-1)*(BUSY.n-BUSY.i+1)/1000);return s<5?'':s<90?`เหลือประมาณ ${s} วินาที`:`เหลือประมาณ ${Math.round(s/60)} นาที`}; /* 5.5.67 */ const vBusyIn=()=>BUSY.sv?vSv():BUSY.cnt!=null?`<b>${esc2(BUSY.t)}</b><small>อ่านแล้ว ${BUSY.cnt.toLocaleString()} โฟลเดอร์ — ${esc2(BUSY.f)}</small><small>ไดรฟ์เครือข่ายอาจใช้เวลาหลายนาที ไม่ต้องกดซ้ำ • เลือกโฟลเดอร์ให้เล็กลงจะเร็วขึ้น เช่น Pic @ Digital MRT</small>`:`<b>${(u=>BUSY.i?`${BUSY.t} ${BUSY.i.toLocaleString()} จาก ${BUSY.n.toLocaleString()} ${u}`:`${BUSY.t} ${BUSY.n.toLocaleString()} ${u} กำลังเตรียม…`)(/^กำลังสร้างโฟลเดอร์/.test(BUSY.t)?'โฟลเดอร์':'ไฟล์')}</b><div class="bar"><i style="width:${Math.round(100*Math.max(0,BUSY.i-1)/Math.max(1,BUSY.n))}%"></i></div><small>${esc2(BUSY.f)}</small>${busyLeft()?`<small><b>${busyLeft()}</b></small>`:''}<small>${/^กำลังสร้างโฟลเดอร์/.test(BUSY.t)?'ไดรฟ์เครือข่ายอาจใช้เวลาหลายนาที ไม่ต้องกดซ้ำ':'ไฟล์ใหญ่อาจใช้เวลาหลายวินาที ระหว่างนี้กดอะไรไม่ได้ ไม่ต้องกดซ้ำ'}</small>${BUSY.stop?'<button class="btn secondary bxstop" data-a="plstop">ยกเลิก</button>':''}`;
 /* วาดกล่องรอ: ถ้ามีกล่องอยู่แล้วเปลี่ยนเฉพาะข้อความ น้องโฟกัสจะได้ขยับต่อเนื่อง ไม่เริ่มใหม่ทุกไฟล์ */
 function busyPaint(){const b=$('#busy');if(!b)return;if(!BUSY){if(b.innerHTML)b.innerHTML='';return}
- const bi=b.querySelector('.bin');if(bi&&!!b.querySelector('.bbox .mq')===mqOn())bi.innerHTML=vBusyIn();else b.innerHTML=vBusy()}
+ const bi=b.querySelector('.bin'),fb=b.querySelector('.flb');if(bi&&!!b.querySelector('.bbox .mq')===mqOn()&&(fb?fb.dataset.k:'')===FXK())bi.innerHTML=vBusyIn();else b.innerHTML=vBusy();flzSync(b)}
 
 
 /* ===== 5.5.84: สีใบเช็ค — ชุดสีแถบในใบเช็ค (6 สี) • เปลี่ยนสีทุกไฟล์ในชุด • จดชุดสีไว้ในไฟล์ (ชื่อ PCS_COLORS) ให้การเติม / ใบเปล่ารู้สี (ทุกเครื่อง)
@@ -7775,7 +7914,7 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  picmake:async()=>{const L=picS();if(!L||!L.pic||!L.pic.P||L.pic.busy)return;note='กำลังสร้างโฟลเดอร์ …';view();
   const F=await picPlan(L.pic.d,L.W,L.res,PICR,picUp()); /* 4.1.3: ตรวจตามตัวเลือกปัจจุบันอีกครั้งก่อนสร้าง ถ้ารายการไม่ตรงกับที่แสดง ไม่สร้าง ให้ดูรายการใหม่ก่อน */
   if(picSig(F)!==picSig(L.pic.P)){L.pic={d:L.pic.d,P:F,made:null};MQN='warn';note='รายการเปลี่ยนตามตัวเลือกล่าสุด ยังไม่ได้สร้าง — ตรวจรายการแล้วกดสร้างอีกครั้ง';return}
-  const T0=performance.now(),r=await picMake(F);r.sec=+((performance.now()-T0)/1000).toFixed(1);r.miss=F.miss.length;L.pic.P=await picPlan(L.pic.d,L.W,L.res,PICR,picUp());L.pic.made=r;
+  const T0=performance.now();let r;try{await busyStep('กำลังสร้างโฟลเดอร์',0,F.n||0,'');r=await picMake(F,(i,n,f)=>busyStep('กำลังสร้างโฟลเดอร์',i,n,f))}finally{BUSY=null;$('.wrap').inert=false;busyPaint()}r.sec=+((performance.now()-T0)/1000).toFixed(1);r.miss=F.miss.length;L.pic.P=await picPlan(L.pic.d,L.W,L.res,PICR,picUp());L.pic.made=r;
   MQN=r.bad.length?'warn':'photo';note=r.bad.length?`สร้างแล้ว ${r.n} โฟลเดอร์ สร้างไม่ได้ ${r.bad.length} โฟลเดอร์`:`สร้างแล้ว ${r.n} โฟลเดอร์`},
  savedir:async k=>{if(!last){note='ยังไม่มีผลการเติม — กดเติมใบเช็คก่อน';return}if(!FSA){MQN='warn';note=NOFSA;return}let d=k==='pick'?null:CKDIR;
   try{if(!d&&k!=='pick'){const x=await HDB.get('ck').catch(()=>null);if(x)d=x}
@@ -7864,6 +8003,15 @@ document.addEventListener('drop',e=>{e.preventDefault();const fs=[...((e.dataTra
   if(!all.length){say('ไม่พบไฟล์ Excel (.xlsx / .xlsm / .xls) หรือ .zip ในโฟลเดอร์ที่ลากมา');return}addAny(k,all)})();return}
  addAny(k,fs)});
 window.addEventListener('beforeunload',e=>{if(dirty||(last&&!last.saved)){e.preventDefault();e.returnValue=''}});
+/* 5.8.8: โฮโลแกรม / ภาพรวมจอ 3D อนิเมชั่น — ก่อนวาดหน้าใหม่เก็บมุมที่หมุนไปแล้ว • หลังวาด: แผงฉายขึ้นเฉพาะตอนเปลี่ยนหน้า / ภาพรวมจอเล่นตอนเลื่อนมาเห็น */
+IC.holo='<svg viewBox="0 0 24 24"><path d="M12 3.5l6.5 3.7v6.6L12 17.5l-6.5-3.7V7.2z"/><path d="M5.5 7.2L12 11l6.5-3.8M12 11v6.5"/><path d="M4 20.5h16"/></svg>';
+Object.assign(ACT,{holo:()=>{HOLO=!HOLO;store.set('ps_holo',HOLO?'1':'0');holoApply();HLK='';note=HOLO?(THEME==='dark'?'เปิดโฮโลแกรมแล้ว':'เปิดอนิเมชั่น 3D แล้ว — ธีมโฮโลแกรมใช้กับโหมดมืด กดปุ่มพระจันทร์ถ้าอยากเห็น'):'ปิดโฮโลแกรมและอนิเมชั่น 3D แล้ว กดปุ่มรูปกล่องบนแถบบนเพื่อเปิดอีกครั้ง'}});
+const HLSEL='.b5head,.b5rt,.b5as,.b5pn,.b5fp .tv-pnl,.b5tsrc,.b5start,.b5rh';let HLK='';
+const z3Fold=()=>{const sp=document.querySelector('.z3spin .z3sp');if(!sp)return;const m=new DOMMatrix(getComputedStyle(sp).transform),g=Math.atan2(m.b,m.a)*180/Math.PI;if(Math.abs(g)>.05)Z3V.a=Math.round((Z3V.a+g)*10)/10};
+const hlMark=()=>{const R=document.documentElement;if(!R.dataset.holo)return;if(!document.querySelector('.hlbg'))document.body.insertAdjacentHTML('afterbegin','<div class="hlbg" aria-hidden="true"><b></b><i></i></div><div class="hlsc" aria-hidden="true"></div>');
+ const k=(tab==='tools'?'tools|'+TOOLV:tab)+'|'+(DB.length?1:0)+(C.length?1:0)+(last?1:0);if(k===HLK)return;HLK=k;let i=0;for(const el of document.querySelectorAll(HLSEL)){if(el.closest('.hlin'))continue;el.classList.add('hlin');el.style.setProperty('--hi',Math.min(i++,9))}};
+let Z3IO=null;const z3Watch=()=>{const e=document.querySelector('.z3wait');if(!e)return;const go=()=>{if(!e.isConnected)return;e.classList.remove('z3wait');e.classList.add('z3in','z3spin');Z3V.played=true};if(!('IntersectionObserver' in window)){go();return}if(Z3IO)Z3IO.disconnect();Z3IO=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){Z3IO.disconnect();Z3IO=null;go()}},{threshold:.35});Z3IO.observe(e)};
+{const v0=view;view=function(){try{z3Fold()}catch(_){}const r=v0.apply(this,arguments);try{hlMark()}catch(_){}try{z3Watch()}catch(_){}return r}}
 view();plaBoot(); /* 5.7.0 */
 /* หน้าตา 3D (5.8.6 • 5.8.7 ทุกหน้า): วงแหวน น้องโฟกัส เอียง / เงาแผงขยับ ตามเมาส์เล็กน้อย • ไม่ขยับเมื่อตั้ง "ลดการเคลื่อนไหว" หรือใช้จอสัมผัส
    ตั้ง --mx / --my (-0.5 ถึง 0.5) ทีละชิ้นตาม D3SEL — ตัวแปรลงทะเบียนแบบไม่ส่งต่อลูก (CSS หน้าตา 3D) หน้าใหญ่จึงไม่หน่วง */
