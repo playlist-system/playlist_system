@@ -232,6 +232,7 @@
  *   เวอร์ชัน 5.8.7: หน้าตา 3D ทุกหน้า + ภาพรวมจอ 3D ในหน้าผลการเติม
  *   เวอร์ชัน 5.8.8: โฮโลแกรมและอนิเมชั่น 3D (ปุ่มเปิด/ปิดบนแถบบน)
  *   เวอร์ชัน 5.8.9: ฉากโฮโลแกรมตอนอ่าน Playlist และตอนใช้เครื่องมือ
+ *   เวอร์ชัน 5.9.0: Playlist ข้ามเดือน เติมเฉพาะเดือนของใบเช็ค • อ่านย้อนหลัง 20 วัน
  * ======================================================================
  */
 
@@ -772,6 +773,47 @@ function plDays() {
   PDC = { sig, G };
   return G;
 }
+/* 5.9.0: Playlist ข้ามเดือน — ใบเช็คเป็นของเดือนเดียว (เดือนใหม่เริ่มจากใบเปล่า) เติมได้ทีละเดือน
+   เดือนของใบเช็ค = เดือนของแถบวันที่ล่าสุดที่มีหนัง (ckThru) • ใบเปล่า (ไม่มีแถบ) = เดือนล่าสุดของ Playlist
+   เดิมเติมทุกวันต่อกันลงใบเดิม (วันของเดือนใหม่ลงใบเดือนเก่า) • คืน null = ไม่ต้องตัด */
+const ymOf = t => {
+  const d = new Date(t);
+  return d.getUTCFullYear() * 12 + d.getUTCMonth();
+};
+const ymTh = m => `${TH[m % 12]} ${Math.floor(m / 12) + 543}`;
+function plCut(G) {
+  if (!G || !C.length) return null;
+  const ms = [...new Set(G.map(g => ymOf(g.d)))].sort((a, b) => a - b);
+  if (ms.length < 2) return null;
+  let T = 0;
+  for (const f of C) {
+    if (f.ckt === undefined)
+      try {
+        f.ckt = ckThru(f);
+      } catch (_) {
+        f.ckt = 0;
+      }
+    if (f.ckt > T) T = f.ckt;
+  }
+  const up = T ? ms.filter(m => m >= ymOf(T)) : [],
+    M = up.length ? up[0] : ms[ms.length - 1];
+  const keep = G.filter(g => ymOf(g.d) === M),
+    skip = G.filter(g => ymOf(g.d) !== M);
+  if (!keep.length || !skip.length) return null;
+  return { G: Object.assign(keep, { v: G.v, x: G.x, xl: G.xl, vl: G.vl }), skip, M, blank: !T };
+}
+const plFillDays = () => {
+  const G = plDays(),
+    c = plCut(G);
+  return c ? c.G : G;
+};
+let CUT0 = null;
+const cutTxt = () =>
+  CUT0
+    ? [
+        `ข้อมูล: Playlist ${rngTxt(CUT0.skip)} ยังไม่เติม — คนละเดือนกับใบเช็ค (ใบเช็คที่ใส่เป็นของเดือน ${ymTh(CUT0.M)}) ทำใบเปล่าเดือนใหม่ (เครื่องมือ › ใบเปล่าเดือนใหม่) แล้วค่อยเติมวันของเดือนนั้น`,
+      ]
+    : [];
 function plSync() {
   const G = plDays(),
     W = G ? G[G.length - 1].d : plWork(),
@@ -793,6 +835,7 @@ const THW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 const rngTxt = G => {
   const a = new Date(G[0].d),
     b = new Date(G[G.length - 1].d);
+  if (G.length === 1) return thd(a);
   return a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear()
     ? `${a.getUTCDate()}–${thd(b)}`
     : `${thdS(a)} – ${thd(b)}`;
@@ -14601,7 +14644,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.8.9 (24 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.0 (25 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -15589,7 +15632,9 @@ const KDT = {
 function vDays(G) {
   if (!G) return '';
   const core = dayCore(G),
-    gaps = [];
+    gaps = [],
+    CX = plCut(G),
+    SKD = new Set(CX ? CX.skip.map(g => g.d) : []);
   for (let i = 1; i < G.length; i++) for (let t = G[i - 1].d + 864e5; t < G[i].d; t += 864e5) gaps.push(t);
   const row = (g, i) => {
     const D = new Date(g.d),
@@ -15599,9 +15644,9 @@ function vDays(G) {
       non = miss.filter(K => !g.db.some(K.has)).map(K => K.k),
       n = KINDS.filter(K => (G.x ? K.x && !K.v : G.v ? K.v : !K.x) && g.db.some(K.has)).length,
       lat = dayLate(G, g);
-    return `<li class="drow${non.length || lat.length ? ' wr' : ''}"><span class="dn">${i + 1}</span><span class="dd"><b>${THW[D.getUTCDay()]} ${thd(D)}</b><small>${g.E.length} ไฟล์ • ${G.x ? n + ' แบบ (Playlist เพิ่มเติม)' : G.v ? n + ' แบบ (ห้าง / อาคาร)' : n + ' จาก 11 แบบ'}</small></span><span class="dk">${car.length ? `<span>ใช้ของวันก่อนหน้า: ${esc(car.join(', '))}</span>` : ''}${non.length ? `<span class="no">ไม่มี: ${esc(non.join(', '))}</span>` : ''}${lat.map(([k, d]) => `<span class="no">ไม่มี ${esc(k)} ของวันนี้ (ไฟล์ที่ใส่เป็นของ ${thdS(new Date(d))}) — ใส่ไฟล์ ${esc(k)} ของวันที่ ${thdS(D)}</span>`).join('')}${!car.length && !non.length && !lat.length ? '<span class="okk">ครบ</span>' : ''}</span><button class="ib" data-a="plday" data-k="${g.d}" aria-label="เอา Playlist วันที่ ${thd(D)} ออก" title="เอาวันนี้ออก">${IC.x}</button></li>`;
+    return `<li class="drow${non.length || lat.length ? ' wr' : ''}"><span class="dn">${i + 1}</span><span class="dd"><b>${THW[D.getUTCDay()]} ${thd(D)}</b><small>${g.E.length} ไฟล์ • ${G.x ? n + ' แบบ (Playlist เพิ่มเติม)' : G.v ? n + ' แบบ (ห้าง / อาคาร)' : n + ' จาก 11 แบบ'}</small></span><span class="dk">${car.length ? `<span>ใช้ของวันก่อนหน้า: ${esc(car.join(', '))}</span>` : ''}${non.length ? `<span class="no">ไม่มี: ${esc(non.join(', '))}</span>` : ''}${lat.map(([k, d]) => `<span class="no">ไม่มี ${esc(k)} ของวันนี้ (ไฟล์ที่ใส่เป็นของ ${thdS(new Date(d))}) — ใส่ไฟล์ ${esc(k)} ของวันที่ ${thdS(D)}</span>`).join('')}${SKD.has(g.d) ? '<span class="no">ยังไม่เติมรอบนี้ — คนละเดือนกับใบเช็ค (ทำใบเปล่าเดือนใหม่ก่อน)</span>' : ''}${!car.length && !non.length && !lat.length && !SKD.has(g.d) ? '<span class="okk">ครบ</span>' : ''}</span><button class="ib" data-a="plday" data-k="${g.d}" aria-label="เอา Playlist วันที่ ${thd(D)} ออก" title="เอาวันนี้ออก">${IC.x}</button></li>`;
   };
-  return `<section class="panel days" aria-label="Playlist หลายวัน"><h3 class="sec-t">${IC.cal}ใส่ Playlist ไว้ ${G.length} วัน — ระบบจะเติมต่อกันทีละวัน</h3><p class="dsub">เรียงจากวันแรกไปวันล่าสุด ใบเช็คที่ได้ของแต่ละวันเป็นไฟล์ตั้งต้นของวันถัดไปให้เอง กดเติมครั้งเดียว บันทึกครั้งเดียว • ใส่วันไหนผิด กด × เพื่อเอาออก</p><ol class="dlist">${G.map(row).join('')}</ol>${
+  return `<section class="panel days" aria-label="Playlist หลายวัน"><h3 class="sec-t">${IC.cal}ใส่ Playlist ไว้ ${G.length} วัน — ${CX ? `รอบนี้เติม ${CX.G.length} วัน (เดือน ${ymTh(CX.M)})` : 'ระบบจะเติมต่อกันทีละวัน'}</h3><p class="dsub">เรียงจากวันแรกไปวันล่าสุด ใบเช็คที่ได้ของแต่ละวันเป็นไฟล์ตั้งต้นของวันถัดไปให้เอง กดเติมครั้งเดียว บันทึกครั้งเดียว • ใส่วันไหนผิด กด × เพื่อเอาออก</p><ol class="dlist">${G.map(row).join('')}</ol>${
     gaps.length
       ? alertHTML(
           'wr',
@@ -16209,7 +16254,7 @@ function vCk(f, r, i, rk) {
 /* 5.1: คำเตือนก่อนเติม (เดิมอยู่ใน vFl) — คืน [{lv,t,b}] • lv: er / wr / ok / info / hint */
 function flAlerts() {
   const wd = workDate(),
-    MD = plDays(),
+    MD = plFillDays(),
     R = C.map(readyOf),
     busy = R.some(r => !r),
     nBad = R.filter(r => r && (r.bad || r.empty)).length,
@@ -16346,6 +16391,20 @@ function flAlerts() {
         '<p>หนังที่ยังไม่เคยลงใบเช็คแต่วันนี้ไม่ได้ “ขึ้นใหม่” ระบบจะลงให้ใต้แถบวันที่ที่เติม และบอกใน “แจ้งให้ทราบ” ปิดได้ที่สวิตช์ด้านบน</p>',
       ),
     ); /* 4.5 */
+  {
+    const X = C.length && DB.length ? plCut(plDays()) : null;
+    if (X)
+      lines.unshift(
+        AL(
+          'wr',
+          `Playlist มี 2 เดือน — รอบนี้เติมเฉพาะ ${rngTxt(X.G)}`,
+          (X.blank
+            ? `<p>ใบเช็คที่ใส่ยังไม่มีแถบวันที่ (ใบเปล่า) ระบบจึงเติมเฉพาะวันของเดือน ${ymTh(X.M)}</p>`
+            : `<p>ใบเช็คที่ใส่เป็นของเดือน ${ymTh(X.M)} ระบบจึงเติมเฉพาะวันของเดือนนั้น</p>`) +
+            `<p>Playlist <b>${rngTxt(X.skip)}</b> ยังไม่เติม เพราะเดือนใหม่ต้องเริ่มจากใบเปล่า</p><p>ทำต่อ: กดเติมแล้วบันทึก → ไปที่ <b>เครื่องมือ › ใบเปล่าเดือนใหม่</b> ทำใบเปล่าจากใบที่เพิ่งเติม → กลับมาหน้านี้ ใส่ใบเปล่าแทนใบเดิม แล้วกดเติมอีกครั้ง</p>`,
+        ),
+      );
+  } /* 5.9.0 */
   if (OP.media !== 'ทั้งหมด')
     lines.push(
       AL(
@@ -16487,7 +16546,7 @@ function vFl() {
   if (!ms.includes(OP.media)) OP.media = 'ทั้งหมด';
   const ab = PLD || autoBase(),
     wd = workDate(),
-    MD = plDays();
+    MD = plFillDays(); /* 5.9.0: ข้ามเดือน = เฉพาะเดือนของใบเช็ค */
   const R = C.map(readyOf),
     busy = R.some(r => !r),
     nOk = R.filter(r => r && r.ok).length;
@@ -20576,7 +20635,7 @@ function ckThru(f) {
 }
 const plaFrom = () => {
   const td = plaTd(),
-    ok = x => x > 0 && x <= td && td - x <= 10 * 864e5,
+    ok = x => x > 0 && x <= td && td - x <= 20 * 864e5 /* 5.9.0: หยุดยาว เดิม 10 วัน */,
     K = C.map(f => f.ckt).filter(ok);
   if (K.length) return { t: Math.min(...K) + 864e5, ck: Math.min(...K) };
   const T = Object.values(thruAll()).map(Number).filter(ok);
@@ -23507,6 +23566,7 @@ async function fillDays(G, list) {
     ...shutTxt(SHX0),
     ...locTxt(LOC0),
     `เติมต่อกัน ${nD} วัน: ${G.map(g => thd(new Date(g.d))).join(', ')} — ใบเช็คที่ได้ของแต่ละวันเป็นไฟล์ตั้งต้นของวันถัดไป`,
+    ...cutTxt(),
   ];
   try {
     for (let k = 0; k < nD; k++) {
@@ -26638,8 +26698,10 @@ const ACT = {
       note = 'ยังไม่ได้ใส่ Playlist ของวันนี้ — ใส่ไฟล์ที่ขั้นที่ 1 ก่อน';
       return;
     }
-    const MD = plDays();
-    if (BASEERR && !MD) {
+    let MD = plDays();
+    const CUT = plCut(MD);
+    if (CUT) MD = CUT.G;
+    /* 5.9.0 */ if (BASEERR && !MD) {
       note = 'แก้วันที่ทำงานให้ถูกต้องก่อน';
       return;
     }
@@ -26707,11 +26769,22 @@ const ACT = {
         LOC0 = null;
       } /* 5.5.91: ชื่อสถานที่ช่องที่ยังว่าง */
       if (MD) {
-        await fillDays(MD, list);
+        CUT0 = CUT;
+        try {
+          await fillDays(MD, list);
+        } finally {
+          CUT0 = null;
+        }
         if (last) {
           last.amv = AMV0;
           last.shx = SHX0;
           last.loc = LOC0;
+          if (CUT) {
+            last.cut = CUT.skip.map(g => g.d);
+            note =
+              (note ? note + ' • ' : '') +
+              `ยังไม่เติม Playlist ${rngTxt(CUT.skip)} (คนละเดือนกับใบเช็ค — ทำใบเปล่าเดือนใหม่ก่อน)`;
+          }
         }
         return;
       } /* 4.3: Playlist หลายวัน → เติมต่อกันทีละวัน */
