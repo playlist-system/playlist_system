@@ -235,6 +235,7 @@
  *   เวอร์ชัน 5.9.0: Playlist ข้ามเดือน เติมเฉพาะเดือนของใบเช็ค • อ่านย้อนหลัง 20 วัน
  *   เวอร์ชัน 5.9.1: ใส่วันที่ถ่าย — โฟลเดอร์หนังที่ชื่อต่างแค่จุด ช่องว่าง ขีด ถือเป็นเรื่องเดียวกัน
  *   เวอร์ชัน 5.9.2: หน้าใหม่ จอคะแนนน้อย
+ *   เวอร์ชัน 5.9.3: จอคะแนนน้อยแสดงชื่อจอต่อท้ายรหัส
  * ======================================================================
  */
 
@@ -14682,7 +14683,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.2 (25 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.3 (25 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -18361,20 +18362,36 @@ const lwThr = () => {
   const v = parseFloat(store.get('ps_lowth'));
   return isFinite(v) && v >= 0 && v <= 100 ? v : 70;
 };
+/* 5.9.3: [รหัสจอ, ชื่อจอ (สถานที่)] — ชื่อจอแบบเดียวกับชื่อโฟลเดอร์จอ (pzScr): DGT / ID = แถวถัดจาก Format (ไม่มีในใบ → ฐานข้อมูลจอ) • BKJ / METRO = แถว 11 */
 const lwName = (ws, sn, c, lc) => {
   const g = a => cl((ws[a] || {}).v).trim(),
     L = n2col(c),
-    R = [10, 11, 12, 13].map(r => g(L + r));
+    R = [10, 11, 12, 13].map(r => g(L + r)),
+    same = (a, b) => nrm(a) === nrm(b);
   const i = R.slice(0, 3).findIndex(v => codeOf(v));
-  if (i >= 0) return /\d/.test(R[i]) ? R[i] : R[3] || R[i];
+  if (i >= 0) {
+    const code = codeOf(R[i]);
+    if (!/\d/.test(R[i])) return [R[3] || R[i], ''];
+    let d = null;
+    try {
+      d = pzDb(code);
+    } catch (_) {}
+    const l1 = pzT(R[i + 1]) ? R[i + 2] : R[i + 3],
+      loc = pzT(l1) || pzT(d && d.loc) || (i === 1 && !pzT(R[2]) ? pzT(R[3]) : '');
+    return [R[i], loc && !same(loc, R[i]) ? loc : ''];
+  }
   let id = null;
   try {
     id = picId(ws, sn, lc);
   } catch (_) {}
-  const n = scrNum(R[0] || R[1]);
-  if (id && id.jam && n != null) return 'BKJ' + id.jam + '_' + p2(n);
-  if (id && id.metro && n != null) return 'METRO_' + p2(n);
-  return R[3] || (R[2] && !/^\(.*\)$/.test(R[2]) ? R[2] : '') || R[1] || g(lc + '10') || String(sn).trim();
+  const n = scrNum(R[0] || R[1]),
+    lb = R[0] && scrNum(R[0]) != null ? R[1] : '';
+  if (id && id.jam && n != null) return ['BKJ' + id.jam + '_' + p2(n), pzT(lb)];
+  if (id && id.metro && n != null) return ['METRO_' + p2(n), pzT(lb)];
+  return [
+    R[3] || (R[2] && !/^\(.*\)$/.test(R[2]) ? R[2] : '') || R[1] || g(lc + '10') || String(sn).trim(),
+    '',
+  ];
 };
 function lwScore(buf) {
   if (LWC.has(buf)) return LWC.get(buf);
@@ -18415,14 +18432,8 @@ function lwScore(buf) {
           const n = cnt(m1);
           if (!n) continue;
           const ph = cnt(m2);
-          out.push({
-            sn: String(sn).trim(),
-            col: n2col(c),
-            nm: lwName(ws, sn, c, m1[2].toUpperCase()),
-            n,
-            ph,
-            pct: (ph * 100) / n,
-          });
+          const [nm, loc] = lwName(ws, sn, c, m1[2].toUpperCase());
+          out.push({ sn: String(sn).trim(), col: n2col(c), nm, loc, n, ph, pct: (ph * 100) / n });
         }
     });
   } catch (_) {
@@ -18440,7 +18451,9 @@ const lwTxt = (g, th) =>
   [
     `จอคะแนนไม่เกิน ${th}% • ${g.who} (${g.low.length} จอ)`,
     `ข้อมูล ${lwNow()}`,
-    ...g.low.map((x, i) => `${i + 1}. ${x.nm} ${lwPc(x.pct)}% (ถ่ายแล้ว ${x.ph} จาก ${x.n})`),
+    ...g.low.map(
+      (x, i) => `${i + 1}. ${x.nm}${x.loc ? ' ' + x.loc : ''} ${lwPc(x.pct)}% (ถ่ายแล้ว ${x.ph} จาก ${x.n})`,
+    ),
   ].join('\n');
 function vLow() {
   const th = lwThr(),
@@ -18485,7 +18498,7 @@ function vLow() {
     g,
     i,
   ) => `<section class="lw-card" aria-labelledby="lwh${i}"><div class="lw-hd"><h2 id="lwh${i}">${esc(g.who)}<small>${g.low.length} จอ จากทั้งหมด ${g.all} จอ</small></h2><button class="btn quiet" data-a="lwcopy" data-k="${i}">${IC.clip}คัดลอกข้อความส่งไลน์</button></div>
-  <ol class="lw-ol">${g.low.map(x => `<li class="${x.pct < 50 ? 'lo' : ''}"><span class="lw-nm"><b>${esc(x.nm)}</b><small>${esc(x.sn)}</small></span><span class="lw-br" role="img" aria-label="คะแนน ${lwPc(x.pct)}%"><i style="width:${Math.max(2, Math.min(100, x.pct)).toFixed(1)}%"></i></span><span class="lw-pc">${lwPc(x.pct)}%</span><span class="lw-ct">ถ่ายแล้ว ${x.ph.toLocaleString()} จาก ${x.n.toLocaleString()} • ยังไม่มีรูป ${(x.n - x.ph).toLocaleString()}</span></li>`).join('')}</ol></section>`;
+  <ol class="lw-ol">${g.low.map(x => `<li class="${x.pct < 50 ? 'lo' : ''}"><span class="lw-nm"><b>${esc(x.nm)}${x.loc ? ` <span class="lw-loc">${esc(x.loc)}</span>` : ''}</b><small>${esc(x.sn)}</small></span><span class="lw-br" role="img" aria-label="คะแนน ${lwPc(x.pct)}%"><i style="width:${Math.max(2, Math.min(100, x.pct)).toFixed(1)}%"></i></span><span class="lw-pc">${lwPc(x.pct)}%</span><span class="lw-ct">ถ่ายแล้ว ${x.ph.toLocaleString()} จาก ${x.n.toLocaleString()} • ยังไม่มีรูป ${(x.n - x.ph).toLocaleString()}</span></li>`).join('')}</ol></section>`;
   return `<div class="b5fp lw-p">${head}
  <div class="lw-ctl"><label class="lw-th" for="lw_th">เกณฑ์คะแนน ไม่เกิน <input id="lw_th" type="number" min="0" max="100" step="1" inputmode="decimal" value="${th}"> %</label><p class="lw-src">ใช้ <b>${lab}</b> (${S.L.length} ไฟล์) • คำนวณใหม่เองหลังเติมใบเช็ค และหลังใส่วันที่ถ่าย</p></div>
  <p class="lw-sum"><b>${nLow.toLocaleString()}</b> จอ คะแนนไม่เกิน ${th}% จากทั้งหมด ${nAll.toLocaleString()} จอ (${G.length} ไฟล์)</p>

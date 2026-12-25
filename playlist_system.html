@@ -1696,6 +1696,7 @@ button.b5emp{width:100%;cursor:pointer;font:inherit;color:var(--tx2)}
 .lw-ol li+li{border-top:1px solid var(--ln)}
 .lw-nm b{display:block;font-size:16px;overflow-wrap:anywhere}
 .lw-nm small{color:var(--mu);font-size:13px}
+.lw-loc{font-weight:500;color:var(--tx2)}
 .lw-br{height:10px;border-radius:5px;background:var(--sf3);overflow:hidden}
 .lw-br i{display:block;height:100%;border-radius:5px;background:var(--amber)}
 .lw-ol li.lo .lw-br i{background:var(--er)}
@@ -5604,7 +5605,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.2 (25 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.3 (25 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
@@ -6490,11 +6491,13 @@ const lwSets=()=>[['c',C.map(f=>({name:f.name,buf:f.buf}))],['last',last&&last.r
 const lwTick=()=>{for(const[,L]of lwSets())for(const f of L)lwSeq(f.buf)}; /* เรียกทุกครั้งที่วาดหน้า → ไฟล์ที่เพิ่งได้มา (เติม / ใส่วันที่ถ่าย / ใส่ใบเช็ค) เป็นชุดใหม่สุด */
 function lwSrc(){lwTick();let best=null,bt=-1;for(const[k,L]of lwSets()){if(!L.length)continue;const t=Math.max(...L.map(f=>lwSeq(f.buf)));if(t>bt){bt=t;best={k,L}}}return best}
 const lwThr=()=>{const v=parseFloat(store.get('ps_lowth'));return isFinite(v)&&v>=0&&v<=100?v:70};
-const lwName=(ws,sn,c,lc)=>{const g=a=>cl((ws[a]||{}).v).trim(),L=n2col(c),R=[10,11,12,13].map(r=>g(L+r));
- const i=R.slice(0,3).findIndex(v=>codeOf(v));if(i>=0)return/\d/.test(R[i])?R[i]:(R[3]||R[i]);
- let id=null;try{id=picId(ws,sn,lc)}catch(_){}const n=scrNum(R[0]||R[1]);
- if(id&&id.jam&&n!=null)return'BKJ'+id.jam+'_'+p2(n);if(id&&id.metro&&n!=null)return'METRO_'+p2(n);
- return R[3]||(R[2]&&!/^\(.*\)$/.test(R[2])?R[2]:'')||R[1]||g(lc+'10')||String(sn).trim()};
+/* 5.9.3: [รหัสจอ, ชื่อจอ (สถานที่)] — ชื่อจอแบบเดียวกับชื่อโฟลเดอร์จอ (pzScr): DGT / ID = แถวถัดจาก Format (ไม่มีในใบ → ฐานข้อมูลจอ) • BKJ / METRO = แถว 11 */
+const lwName=(ws,sn,c,lc)=>{const g=a=>cl((ws[a]||{}).v).trim(),L=n2col(c),R=[10,11,12,13].map(r=>g(L+r)),same=(a,b)=>nrm(a)===nrm(b);
+ const i=R.slice(0,3).findIndex(v=>codeOf(v));
+ if(i>=0){const code=codeOf(R[i]);if(!/\d/.test(R[i]))return[R[3]||R[i],''];let d=null;try{d=pzDb(code)}catch(_){}const l1=pzT(R[i+1])?R[i+2]:R[i+3],loc=pzT(l1)||pzT(d&&d.loc)||(i===1&&!pzT(R[2])?pzT(R[3]):'');return[R[i],loc&&!same(loc,R[i])?loc:'']}
+ let id=null;try{id=picId(ws,sn,lc)}catch(_){}const n=scrNum(R[0]||R[1]),lb=R[0]&&scrNum(R[0])!=null?R[1]:'';
+ if(id&&id.jam&&n!=null)return['BKJ'+id.jam+'_'+p2(n),pzT(lb)];if(id&&id.metro&&n!=null)return['METRO_'+p2(n),pzT(lb)];
+ return[R[3]||(R[2]&&!/^\(.*\)$/.test(R[2])?R[2]:'')||R[1]||g(lc+'10')||String(sn).trim(),'']};
 function lwScore(buf){if(LWC.has(buf))return LWC.get(buf);let out=[];
  try{const wb=XLSX.read(buf,{type:'array',cellFormula:true}),WS=(wb.Workbook&&wb.Workbook.Sheets)||[];
   wb.SheetNames.forEach((sn,si)=>{if(notChk(sn)||(WS[si]||{}).Hidden)return;const ws=wb.Sheets[sn];if(!ws||!ws['!ref'])return;const rg=XLSX.utils.decode_range(ws['!ref']);
@@ -6502,12 +6505,12 @@ function lwScore(buf){if(LWC.has(buf))return LWC.get(buf);let out=[];
     for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){const x=ws[n2col(c)+r];if(!x)continue;if(fa){if(x.f||(x.v!=null&&x.v!==''))n++}else if(x.t==='n'||x.t==='d')n++}return n}; /* เหมือน COUNTA / COUNT ของ Excel */
    for(let r=1;r<=14;r++)for(let c=1;c<=rg.e.c+1;c++){const a=ws[n2col(c)+r],b=ws[n2col(c)+(r+1)];if(!a||!b||!a.f||!b.f)continue;
     const m1=String(a.f).match(LWF),m2=String(b.f).match(LWF);if(!m1||!m2||m1[1].toUpperCase()!=='COUNTA'||m2[1].toUpperCase()!=='COUNT')continue;
-    const n=cnt(m1);if(!n)continue;const ph=cnt(m2);out.push({sn:String(sn).trim(),col:n2col(c),nm:lwName(ws,sn,c,m1[2].toUpperCase()),n,ph,pct:ph*100/n})}})}
+    const n=cnt(m1);if(!n)continue;const ph=cnt(m2);const[nm,loc]=lwName(ws,sn,c,m1[2].toUpperCase());out.push({sn:String(sn).trim(),col:n2col(c),nm,loc,n,ph,pct:ph*100/n})}})}
  catch(_){out=null}
  LWC.set(buf,out);return out}
 const lwPc=v=>(Math.round(v*10)/10).toFixed(1);
 const lwNow=()=>{const d=new Date();return`${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()+543} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')} น.`};
-const lwTxt=(g,th)=>[`จอคะแนนไม่เกิน ${th}% • ${g.who} (${g.low.length} จอ)`,`ข้อมูล ${lwNow()}`,...g.low.map((x,i)=>`${i+1}. ${x.nm} ${lwPc(x.pct)}% (ถ่ายแล้ว ${x.ph} จาก ${x.n})`)].join('\n');
+const lwTxt=(g,th)=>[`จอคะแนนไม่เกิน ${th}% • ${g.who} (${g.low.length} จอ)`,`ข้อมูล ${lwNow()}`,...g.low.map((x,i)=>`${i+1}. ${x.nm}${x.loc?' '+x.loc:''} ${lwPc(x.pct)}% (ถ่ายแล้ว ${x.ph} จาก ${x.n})`)].join('\n');
 function vLow(){const th=lwThr(),S=lwSrc();
  const head=`<div class="b5head"><div><h1>${IC.lowI}จอคะแนนน้อย</h1><p>จอที่คะแนนรวมไม่เกินเกณฑ์ แยกตามคน เรียงจากน้อยไปมาก • คะแนน = ช่องวันที่ถ่ายที่มีเลข ÷ จำนวนสินค้าของจอ × 100 นับจากช่องจริงในใบเช็ค</p></div></div>`;
  if(!S){LWG=[];return`<div class="b5fp lw-p">${head}${alertHTML('wr','ยังไม่มีใบเช็ค','<p>ใส่ใบเช็ครูปในหน้าเติมใบเช็ค หรือเปิดใบเช็คในหน้าโฟลเดอร์และรูป แล้วกลับมาที่หน้านี้</p>')}<div class="tsb"><button class="btn secondary" data-a="fillsec">${IC.fillI}ไปหน้าเติมใบเช็ค</button><button class="btn quiet" data-a="b5fold">${IC.folder}ไปหน้าโฟลเดอร์และรูป</button></div></div>`}
@@ -6517,7 +6520,7 @@ function vLow(){const th=lwThr(),S=lwSrc();
  G.sort((a,b)=>a.who.localeCompare(b.who,'th'));const H=G.filter(g=>g.low.length),N=G.filter(g=>!g.low.length);LWG=H;
  const nAll=G.reduce((t,g)=>t+g.all,0),nLow=H.reduce((t,g)=>t+g.low.length,0);
  const card=(g,i)=>`<section class="lw-card" aria-labelledby="lwh${i}"><div class="lw-hd"><h2 id="lwh${i}">${esc(g.who)}<small>${g.low.length} จอ จากทั้งหมด ${g.all} จอ</small></h2><button class="btn quiet" data-a="lwcopy" data-k="${i}">${IC.clip}คัดลอกข้อความส่งไลน์</button></div>
-  <ol class="lw-ol">${g.low.map(x=>`<li class="${x.pct<50?'lo':''}"><span class="lw-nm"><b>${esc(x.nm)}</b><small>${esc(x.sn)}</small></span><span class="lw-br" role="img" aria-label="คะแนน ${lwPc(x.pct)}%"><i style="width:${Math.max(2,Math.min(100,x.pct)).toFixed(1)}%"></i></span><span class="lw-pc">${lwPc(x.pct)}%</span><span class="lw-ct">ถ่ายแล้ว ${x.ph.toLocaleString()} จาก ${x.n.toLocaleString()} • ยังไม่มีรูป ${(x.n-x.ph).toLocaleString()}</span></li>`).join('')}</ol></section>`;
+  <ol class="lw-ol">${g.low.map(x=>`<li class="${x.pct<50?'lo':''}"><span class="lw-nm"><b>${esc(x.nm)}${x.loc?` <span class="lw-loc">${esc(x.loc)}</span>`:''}</b><small>${esc(x.sn)}</small></span><span class="lw-br" role="img" aria-label="คะแนน ${lwPc(x.pct)}%"><i style="width:${Math.max(2,Math.min(100,x.pct)).toFixed(1)}%"></i></span><span class="lw-pc">${lwPc(x.pct)}%</span><span class="lw-ct">ถ่ายแล้ว ${x.ph.toLocaleString()} จาก ${x.n.toLocaleString()} • ยังไม่มีรูป ${(x.n-x.ph).toLocaleString()}</span></li>`).join('')}</ol></section>`;
  return`<div class="b5fp lw-p">${head}
  <div class="lw-ctl"><label class="lw-th" for="lw_th">เกณฑ์คะแนน ไม่เกิน <input id="lw_th" type="number" min="0" max="100" step="1" inputmode="decimal" value="${th}"> %</label><p class="lw-src">ใช้ <b>${lab}</b> (${S.L.length} ไฟล์) • คำนวณใหม่เองหลังเติมใบเช็ค และหลังใส่วันที่ถ่าย</p></div>
  <p class="lw-sum"><b>${nLow.toLocaleString()}</b> จอ คะแนนไม่เกิน ${th}% จากทั้งหมด ${nAll.toLocaleString()} จอ (${G.length} ไฟล์)</p>
