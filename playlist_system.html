@@ -2960,6 +2960,10 @@ async function shotRun(d){SHOTSLOW=false;
   let R;try{R=await shotScan(d,TC,async(i,n,nm)=>{if(typeof busyStep==='function')await busyStep('กำลังดูรูปในโฟลเดอร์แยกรูป',i,n,nm)},wprog)}catch(e){MQN='warn';note='อ่านโฟลเดอร์ “'+d.name+'” ไม่ได้ ('+errN(e)+') — ไดรฟ์เครือข่ายอาจหลุด ลองกดตรวจอีกครั้ง';return}finally{if(typeof busyDone==='function')busyDone()}
   SHOT={sig:ckSig(),d,R,done:null};
   MQN=R.cells&&!(R.has.length+R.diff.length+R.bad.length)?'done':'warn';note=R.cells?(R.n?`ตรวจแล้ว จะใส่วันที่ถ่าย ${R.n.toLocaleString()} ช่อง`:'ตรวจแล้ว ไม่มีช่องที่ต้องใส่'):`ไม่พบจอในใบเช็คที่ตรงกับโฟลเดอร์ “${d.name}” — เลือกโฟลเดอร์แยกรูปที่มีโฟลเดอร์ Pic @ …`}
+/* 5.9.1: โฟลเดอร์หนังที่ชื่อต่างจากชื่อในใบเช็คแค่จุด ช่องว่าง ขีดล่าง ขีด หรือตัวพิมพ์เล็ก-ใหญ่ (เช่น “A_B_15s” กับ “A._B_15s”) = หนังเรื่องเดียวกัน
+   ใช้ตอนใส่วันที่ถ่าย: ดูรูปทั้งโฟลเดอร์ชื่อตรง และโฟลเดอร์ชื่อคล้ายแบบนี้ในจอและรอบเดียวกัน */
+const shLoose=n=>String(n).normalize('NFC').toLowerCase().replace(/[\s._\-\u2013]+/g,''),
+ shLzOf=v=>{if(v&&!v.lz){v.lz=new Map();for(const[f,h]of v){const z=shLoose(f);if(!v.lz.has(z))v.lz.set(z,[]);v.lz.get(z).push(h)}}return v};
 async function shotScan(root,files,prog,wprog){
  const{S,shut,RF}=await picScreens(root,wprog),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  /* 5.5.73: แพคที่โครงใน Gallary ไม่เหมือน Plan B TV (Digital MRT / The 20 / Air Traveller / Gateway X / Rama 9 — ดู FXP) หาโฟลเดอร์แบบเดียวกับตอนสร้าง:
@@ -2973,13 +2977,13 @@ async function shotScan(root,files,prog,wprog){
   if(s.fx){for(const r of RF.filter(r=>r.y===y&&r.m===m&&r.hf===(two?2:1)&&fxPk(r,s.fx))){let h=r.h,ok=true;
     for(let j=0;j<s.want.length;j++){const kids=await dirs(h),n=fxPick(s.fx,j,kids,s.want[j]);if(!n){ok=false;break}h=kids.find(q=>q[0]===n)[1]}
     if(ok){if(!v)v=new Map();for(const[f,zz]of await dirs(h))if(!v.has(f.toLowerCase()))v.set(f.toLowerCase(),zz)}}
-   CM.set(k,v);return v}
+   CM.set(k,shLzOf(v));return v}
   for(const z of[s,...S.filter(q=>q!==s&&(q.g||s.g)&&sameK(q.k,s.k))]){let rd=null;
    if(z.g){const q=z.rounds.get(rndK(y,m,two?2:1));if(q)rd=q.h}
    else{const mon=z.kids.find(([n])=>{const q=String(n).trim().match(/^(\d{1,2})\s*([A-Za-z]{3})[A-Za-z]*\s*(\d{2,4})$/);return q&&PMON.indexOf(q[2].toUpperCase())===m&&+q[3]%100===y%100});
     if(mon)for(const[n,x]of await picDirs(mon[1]))if(two?RND2(n):RND1(n)){rd=x;break}}
    if(rd){if(!v)v=new Map();for(const[f,zz]of await picDirs(rd))if(!v.has(f.toLowerCase()))v.set(f.toLowerCase(),zz)}}
-  CM.set(k,v);return v};
+  CM.set(k,shLzOf(v));return v};
  const pics=async(dh,k)=>{if(CF.has(k))return CF.get(k);const fs=[];for await(const[n,x]of dh.entries())if(x.kind==='file'&&IMGX.test(n)&&!n.startsWith('.'))fs.push(x);
   fs.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));const ix=[...new Set(fs.length<=6?fs.map((_,i)=>i):[0,1,Math.floor(fs.length/3),Math.floor(fs.length*2/3),fs.length-2,fs.length-1])];
   const days=[],fdays=[],pd=[];for(const i of ix){try{const f=await fs[i].getFile(),e=await exifDay(f);if(e){days.push(e);pd.push([e,fs[i]])}else{const d=new Date(f.lastModified);fdays.push(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))}}catch(_){}}
@@ -3004,7 +3008,9 @@ async function shotScan(root,files,prog,wprog){
    for(const[nm,g,r,ed]of b.items){if(g<m0||g>=m1)continue;const two=g>=cut,rn=two?'16-'+ld:'1-15',fk=fsafe(nm).toLowerCase(),late=!two,isRen=ren.has(String(nm).trim().toLowerCase());
     for(const C of cols){R.cells++;const xv=x.ws[C.c+r],e=x.sh&&x.sh.cell(C.c,r,false),hasF=!!(e&&e.getElementsByTagNameNS(NS,'f').length),val=xv&&xv.v!=null&&String(xv.v).trim()!==''?xv.v:null;
      if(hasF||val===0)continue; /* 5.5.97: 0 = จอนี้ไม่ออนหนังเรื่องนี้ ไม่ต้องหารูป */
-     const look=async t=>{const rd=await rdir(C.s,y,m,t),fh=rd&&rd.get(fk);return{rd,fh,P:fh?await pics(fh,C.s.path.join('/')+'|'+t+'|'+fk):{n:0,days:[],fdays:[]}}};
+     const look=async t=>{const rd=await rdir(C.s,y,m,t),f0=rd&&rd.get(fk),alt=rd&&rd.lz?(rd.lz.get(shLoose(fk))||[]).filter(h=>h!==f0):[],hs=f0?[f0,...alt]:alt,fh=hs[0]||null; /* 5.9.1: รวมรูปจากโฟลเดอร์ชื่อคล้าย */
+      if(!hs.length)return{rd,fh,P:{n:0,days:[],fdays:[]}};const PS=[];for(const h of hs)PS.push(await pics(h,C.s.path.join('/')+'|'+t+'|'+(h===f0?fk:'~'+String(h.name).toLowerCase())));
+      return{rd,fh,P:PS.length===1?PS[0]:{n:PS.reduce((a,q)=>a+q.n,0),days:PS.flatMap(q=>q.days),fdays:PS.flatMap(q=>q.fdays),pd:PS.flatMap(q=>q.pd||[])}}};
      const okD=(P,ie)=>P.days.filter(d=>d>=g&&d<m1&&(ie||!ed||d<=ed)); /* ie: หนังชื่อซ้ำ (ต่อสัญญา) — “ออก 16” ของแถวเดิมเป็นวันจบสัญญาเดิม ไม่ใช้ตัดรูปรอบ 16 */
      const A=await look(two);let B=null;if(late&&!okD(A.P).length)B=await look(true); /* หนังรอบ 1–15 ที่ถ่ายตอนรอบ 16 (รวมหนังชื่อซ้ำที่ต่อสัญญา) → รูปอยู่โฟลเดอร์ 16-30 / 16-31 */
      const okA=okD(A.P),okB=B?okD(B.P,isRen):[],src=okA.length?'':okB.length?'16-'+ld:'',ok=okA.length?okA:okB,day=ok.length?new Date(Math.max(...ok)).getUTCDate():0;
@@ -5570,7 +5576,7 @@ async function addFiles(kind,files){const arr=[],rb=[];if(kind==='pl')for(const 
  MQN=skip.length||emp.length?'warn':'catch';note=`นำเข้า ${new Set(got.flatMap(x=>x.p.map(s=>s.m+'|'+s.c))).size} จอ`+(skip.length?` • ข้าม ${skip.length} ไฟล์ที่ไม่รู้จัก`:'')+(info.length?` • ข้ามไฟล์ที่ไม่ได้ใช้ ${info.length} ไฟล์`:'')+(emp.length?` • ${emp.join(', ')}: อ่านได้แต่ไม่พบรายการหนัง (รูปแบบไฟล์อาจเปลี่ยน) จึงใช้ข้อมูลเดิมไว้ก่อน`:'');if(typeof busyDone==='function')busyDone();view()}
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.0 (25 ธ.ค. 2569)';
+const VERTXT='PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.1 (25 ธ.ค. 2569)';
 const IC={
  up:'<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
  folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
