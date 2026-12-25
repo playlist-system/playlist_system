@@ -5,7 +5,9 @@
  * ทำงานในบัญชี Google ของคุณเอง (ไม่ผ่านบริการภายนอก ไม่มีค่าใช้จ่าย)
  *   - ทุกชั่วโมง 7:00–18:00 (เวลาไทย) ค้นอีเมลที่มีไฟล์ Excel แนบ
  *   - เก็บ Playlist ของวันนี้ลงโฟลเดอร์ Google Drive "Playlist_ปปปป-ดด-วว"
- *   - Playlist ที่ส่งมาก่อนวันฉาย (เช่น รอบเสาร์–อาทิตย์ส่งวันศุกร์) เก็บเข้าโฟลเดอร์ของวันนั้นทันที
+ *   - Playlist ที่ส่งมาก่อนวันฉาย (เช่น รอบเสาร์–อาทิตย์ส่งวันศุกร์ / หยุดยาว) เก็บเข้าโฟลเดอร์ของวันนั้นทันที (ล่วงหน้าได้ไม่เกิน aheadDays วัน)
+ *   - Playlist ที่มาช้า (อีเมลเข้าหลังรอบสุดท้ายของวันนั้น / รอบดึงไม่ได้ทำงาน) เก็บเข้าโฟลเดอร์ของวันนั้นย้อนหลังได้ behindDays วัน
+ *   - ชื่อไฟล์ไม่มีวันที่ (หรือเขียนไม่ครบ เช่น “รอบ_2026122”) ใช้วันที่จากไฟล์อื่นที่แนบมาในอีเมลเดียวกัน (เช่น PDF) หรือหัวเรื่องอีเมล ก่อนใช้วันที่ส่งอีเมล
  *   - ฉบับแก้ไข (แบบเดียวกัน วันเดียวกัน ส่งมาใหม่ในอีเมลฉบับหลัง) ใช้ฉบับใหม่ ฉบับเก่าย้ายไปถังขยะของ Drive (กู้คืนได้ 30 วัน)
  *   - ส่งอีเมลสรุปว่าได้กี่แบบแล้ว ขาดแบบไหน (ส่งเฉพาะรอบที่มีไฟล์ใหม่)
  *
@@ -26,13 +28,17 @@ const CONFIG = {
   fromFilter: '',
   // ช่วงเวลาที่ทำงาน (ชั่วโมง เวลาไทย)
   startHour: 7,
-  endHour: 18,
+  endHour: 21, // ธ.ค. 2569: เดิม 18 — ฉบับแก้ไขที่ส่งตอนเย็นเข้าโฟลเดอร์วันเดียวกันเลย
   // แบบที่ไม่ได้ส่งทุกวัน (latest: true) ค้นอีเมลย้อนหลังกี่วัน และใช้คำค้นอะไร
   latestDays: 14,
   latestSearch: 'showdc OR "show dc" OR "LA PlanB" OR LA_PlanB',
   // Playlist ที่ส่งมาก่อนวันฉาย (วันที่ในชื่อไฟล์เป็นวันข้างหน้า เช่น รอบเสาร์–อาทิตย์ที่ส่งวันศุกร์):
   //   เก็บเข้าโฟลเดอร์ของวันนั้นทันทีที่อีเมลมา ไม่ต้องรอถึงวัน — รับล่วงหน้าได้ไม่เกินกี่วัน (0 = ไม่เก็บล่วงหน้า)
-  aheadDays: 4,
+  aheadDays: 14, // ธ.ค. 2569: เดิม 4 — ช่วงหยุดยาวมีส่งล่วงหน้าหลายวัน (ไฟล์ที่ไกลกว่านี้เดิมหายไปเลย เพราะถึงวันนั้นอีเมลเก่าเกิน 2 วันแล้ว)
+  // Playlist ที่มาช้า: เก็บเข้าโฟลเดอร์ของวันก่อน ๆ ได้ย้อนหลังกี่วัน (0 = ไม่เก็บ) — เดิมไฟล์ของเมื่อวานที่อีเมลมาหลังรอบสุดท้ายหายไปเลย
+  behindDays: 2,
+  // กล่อง “ตามงานวันหยุด” ในหน้า PLAYLIST INBOX ดูย้อนหลังกี่วัน (เดิม 10)
+  catchupDays: 16,
   // เก็บ Playlist ทุกไฟล์ของวันนี้ แม้ไม่อยู่ในรายการ kinds ด้านล่าง (ชื่อไฟล์ต้องมีคำใน playlistWords)
   //   false = เก็บเฉพาะแบบที่อยู่ในรายการ • ไฟล์ Excel ที่ชื่อไม่มีคำเหล่านี้ (เช่น ใบแจ้งหนี้) ไม่เก็บ แค่แจ้งในอีเมลสรุป
   collectAll: true,
@@ -221,7 +227,7 @@ function pick_(atts, today, ahead) {
     const name = String(a.name || '').normalize('NFC');
     if (!/\.xlsx?$/i.test(name)) continue;
     if (skip && skip.test(name)) continue; // ไม่ดึงไฟล์ที่ตั้งไว้ใน skipPattern
-    const day = nameDate_(name, thisYear) || a.day;
+    const day = nameDate_(name, thisYear) || a.nd || a.day;
     if (!day || day > today) continue; // ไฟล์ของวันข้างหน้า รอวันนั้น
     const kind = kinds.find(k => k.re.test(name));
     if (!kind) {
@@ -257,7 +263,8 @@ function pick_(atts, today, ahead) {
 }
 
 /** ไฟล์แนบ Excel จาก Gmail (ย้อนหลัง 2 วัน + แบบที่ไม่ได้ส่งทุกวันย้อนหลัง latestDays วัน)
- *  ไฟล์ของวันข้างหน้าในอีเมลชุดนี้ เก็บล่วงหน้าไว้แล้ว (collectAhead_) จึงไม่ต้องค้นย้อนหลังนานกว่านี้ */
+ *  ไฟล์ของวันข้างหน้าในอีเมลชุดนี้ เก็บล่วงหน้าไว้แล้ว (collectAhead_) จึงไม่ต้องค้นย้อนหลังนานกว่านี้
+ *  nd = วันที่ของอีเมลจากไฟล์แนบอื่น / หัวเรื่อง (msgDay_) ใช้แทนเมื่อชื่อไฟล์ Excel ไม่มีวันที่ */
 function attachments_() {
   const from = CONFIG.fromFilter ? ' from:(' + CONFIG.fromFilter + ')' : '';
   const qs = ['has:attachment newer_than:2d {filename:xlsx filename:xls}' + from];
@@ -270,13 +277,32 @@ function attachments_() {
         if (seen[msg.getId()]) continue;
         seen[msg.getId()] = 1;
         const d = msg.getDate();
-        for (const at of msg.getAttachments({ includeInlineImages: false })) {
+        const day = Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
+        const all = msg.getAttachments({ includeInlineImages: false });
+        let nd = null;
+        for (const at of all) {
           const name = at.getName();
           if (!/\.xlsx?$/i.test(name || '')) continue;
-          out.push({ name: name, size: at.getSize(), day: Utilities.formatDate(d, TZ, 'yyyy-MM-dd'), when: d.getTime(), msg: msg.getId(), blob: at });
+          if (nd === null) nd = msgDay_(all.map(a => a.getName()), msg.getSubject(), +day.slice(0, 4)) || '';
+          out.push({ name: name, size: at.getSize(), day: day, nd: nd || null, when: d.getTime(), msg: msg.getId(), blob: at });
         }
       }
   return out;
+}
+
+/** วันที่ของอีเมลหนึ่งฉบับ จากชื่อไฟล์แนบ (ทุกชนิด เช่น PDF ที่ส่งคู่กัน) — ถ้าทุกไฟล์ที่อ่านวันที่ได้ตรงกันวันเดียว ใช้วันนั้น
+ *  ไม่ได้ / ไม่ตรงกัน → ใช้วันที่ในหัวเรื่องอีเมล • ไม่ได้อีก → null (ใช้วันที่ส่งอีเมลเหมือนเดิม)
+ *  เช่น “รายการหนังสื่อ Air Traveller_รอบ_2026122.xlsx” (วันที่ไม่ครบ) + “PlaylistAir Traveller Series 22-12-2026 (In-Out).pdf” → 2026-12-22 */
+function msgDay_(names, subject, thisYear) {
+  const D = {};
+  (names || []).forEach(n => {
+    const x = nameDate_(String(n || '').replace(/\.[a-z0-9]{2,5}$/i, ''), thisYear);
+    if (x) D[x] = 1;
+  });
+  const L = Object.keys(D);
+  if (L.length === 1) return L[0];
+  if (L.length > 1) return null;
+  return subject ? nameDate_(String(subject), thisYear) : null;
 }
 
 function run_(force) {
@@ -302,34 +328,18 @@ function collect_() {
   const added = S.added;
   const revs = S.revs;
   // แบบที่ไม่ได้ส่งทุกวัน (เช่น Show DC): ได้ฉบับของวันนี้แล้ว → ฉบับเก่าที่ใช้แทนไว้ก่อนหน้า ย้ายไปถังขยะของ Drive (กู้คืนได้)
-  const trashed = [];
-  if (folder && added.length) {
-    const thisYear = +today.slice(0, 4);
-    for (const k of CONFIG.kinds.filter(x => x.latest)) {
-      const re = new RegExp(k.pattern, 'i');
-      const L = [];
-      const it = files_(folder);
-      while (it.hasNext()) {
-        const f = it.next();
-        const n = f.getName().normalize('NFC');
-        if (re.test(n)) L.push({ f: f, n: n, day: nameDate_(n, thisYear) });
-      }
-      if (!L.some(x => x.day === today)) continue;
-      for (const x of L)
-        if (x.day && x.day < today) {
-          x.f.setTrashed(true);
-          trashed.push(x.n);
-        }
-    }
-  }
+  const trashed = folder && added.length ? trashOldLatest_(folder, today) : [];
   const A = collectAhead_(parent, atts, today);
   const ahead = A.added;
-  const allRevs = revs.map(r => Object.assign({ day: today }, r)).concat(A.revs);
-  const sum = summary_(folder, today, added, P.others, trashed, ahead, allRevs);
-  if (added.length || ahead.length) MailApp.sendEmail({ to: CONFIG.notifyEmail || Session.getEffectiveUser().getEmail(), subject: sum.subject, htmlBody: sum.html, name: 'Playlist อัตโนมัติ' });
+  const B = collectBehind_(parent, atts, today);
+  const late = B.added;
+  const allRevs = revs.map(r => Object.assign({ day: today }, r)).concat(A.revs, B.revs);
+  const sum = summary_(folder, today, added, P.others, trashed, ahead, allRevs, late);
+  if (added.length || ahead.length || late.length) MailApp.sendEmail({ to: CONFIG.notifyEmail || Session.getEffectiveUser().getEmail(), subject: sum.subject, htmlBody: sum.html, name: 'Playlist อัตโนมัติ' });
   const aheadTxt = ahead.length ? ' • เก็บล่วงหน้า ' + ahead.length + ' ไฟล์ (' + aheadDays_(ahead).join(', ') + ')' : '';
   const revTxt = allRevs.length ? ' • ฉบับแก้ไข ' + allRevs.map(r => r.k).join(', ') + ' (ใช้ฉบับใหม่แทนแล้ว)' : '';
-  return { added: added.map(f => f.name), ahead: ahead.map(f => f.name), revs: allRevs.length, subject: sum.subject, text: sum.subject + (added.length ? ' — เพิ่ม ' + added.length + ' ไฟล์' : ' — ไม่มีไฟล์ใหม่ของวันนี้') + aheadTxt + revTxt + (added.length || ahead.length ? ' ส่งอีเมลสรุปแล้ว' : '') };
+  const lateTxt = late.length ? ' • มาช้า ' + late.length + ' ไฟล์ (' + aheadDays_(late).join(', ') + ')' : '';
+  return { added: added.map(f => f.name), ahead: ahead.map(f => f.name), late: late.map(f => f.name), revs: allRevs.length, subject: sum.subject, text: sum.subject + (added.length ? ' — เพิ่ม ' + added.length + ' ไฟล์' : ' — ไม่มีไฟล์ใหม่ของวันนี้') + aheadTxt + lateTxt + revTxt + (added.length || ahead.length || late.length ? ' ส่งอีเมลสรุปแล้ว' : '') };
 }
 
 /** ข้อความเก็บไว้ในรายละเอียดไฟล์ใน Drive: อีเมลไหน เข้ากี่โมง (ใช้แยกฉบับแก้ไขจากอีเมลฉบับหลัง) */
@@ -506,7 +516,48 @@ function collectAhead_(parent, atts, today) {
   return { added: out, revs: revs };
 }
 
-function summary_(folder, today, added, others, trashed, ahead, revs) {
+/** แบบที่ไม่ได้ส่งทุกวัน (latest เช่น Show DC): โฟลเดอร์ของวันนั้นได้ฉบับที่ระบุวันนั้นแล้ว → ฉบับของวันก่อน ๆ ที่ใช้แทนไว้ ย้ายไปถังขยะของ Drive */
+function trashOldLatest_(folder, day) {
+  const trashed = [];
+  const thisYear = +day.slice(0, 4);
+  for (const k of CONFIG.kinds.filter(x => x.latest)) {
+    const re = new RegExp(k.pattern, 'i');
+    const L = [];
+    const it = files_(folder);
+    while (it.hasNext()) {
+      const f = it.next();
+      const n = f.getName().normalize('NFC');
+      if (re.test(n)) L.push({ f: f, n: n, day: nameDate_(n, thisYear) });
+    }
+    if (!L.some(x => x.day === day)) continue;
+    for (const x of L)
+      if (x.day && x.day < day) {
+        x.f.setTrashed(true);
+        trashed.push(x.n);
+      }
+  }
+  return trashed;
+}
+
+/** Playlist ที่มาช้า: ไฟล์ของวันก่อน ๆ (ไม่เกิน CONFIG.behindDays วัน) ที่ยังไม่อยู่ในโฟลเดอร์ของวันนั้น → เก็บเข้าโฟลเดอร์ของวันนั้น
+ *  เช่น ฉบับแก้ไขที่ส่งหลังรอบสุดท้ายของวัน หรือชั่วโมงที่สคริปต์ไม่ได้ทำงาน — เดิมถึงวันใหม่แล้วไฟล์ของเมื่อวานไม่ถูกเก็บอีกเลย
+ *  ฉบับแก้ไขใช้กติกาเดียวกับวันนี้ (saveDay_) • วันนั้นดึงเข้าระบบไปแล้ว → ฉบับแก้ไขติดป้ายให้ดึงใหม่ (revAdd_) ไฟล์ที่มาเพิ่มบอกในอีเมลสรุป */
+function collectBehind_(parent, atts, today) {
+  const out = [];
+  const revs = [];
+  for (let i = 1; i <= (CONFIG.behindDays | 0); i++) {
+    const day = addDays_(today, -i);
+    const P = pick_(atts, day, true);
+    if (!P.chosen.length) continue;
+    const S = saveDay_(parent, day, P.chosen);
+    if (S.folder && S.added.length) trashOldLatest_(S.folder, day);
+    S.added.forEach(f => out.push(Object.assign({}, f, { day: day })));
+    S.revs.forEach(r => revs.push(Object.assign({ day: day }, r)));
+  }
+  return { added: out, revs: revs };
+}
+
+function summary_(folder, today, added, others, trashed, ahead, revs, late) {
   const TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const thDay = s => +s.slice(8, 10) + ' ' + TH[+s.slice(5, 7) - 1];
   const day = thDay(today) + ' ' + (+today.slice(0, 4) + 543);
@@ -559,6 +610,12 @@ function summary_(folder, today, added, others, trashed, ahead, revs) {
     (multi.length ? '<p style="color:#b35a14"><b>บางแบบมีมากกว่า 1 ไฟล์:</b> ' + multi.map(k => esc(k) + ' (' + counts[k] + ' ไฟล์)').join(', ') + ' — ตรวจว่าต้องใช้ฉบับไหนก่อนลากลงระบบ</p>' : '') +
     (ahead && ahead.length
       ? '<p style="color:#1d4f91"><b>Playlist ล่วงหน้า (ส่งมาก่อนวันฉาย)</b> — เก็บเข้าโฟลเดอร์ของวันนั้นแล้ว ถึงวันเปิด PLAYLIST INBOX ได้ตามปกติ: ' + aheadDays_(ahead).map(esc).join(' • ') + '</p>'
+      : '') +
+    (late && late.length
+      ? '<p style="color:#b35a14"><b>Playlist ที่มาช้า (ของวันก่อน)</b> — เก็บเข้าโฟลเดอร์ของวันนั้นแล้ว: ' +
+        late.map(f => esc(f.kind) + ' (Playlist ' + esc(thDay(f.day)) + ')').join(', ') +
+        (late.some(f => dlGet_()[f.day]) ? ' • <b>วันนั้นดึงเข้าระบบไปแล้ว ให้ดึงวันนั้นใหม่อีกครั้ง</b>' : '') +
+        '</p>'
       : '') +
     (trashed && trashed.length ? '<p style="color:#586274">ได้ฉบับของวันนี้แล้ว ย้ายฉบับเก่าไปถังขยะของ Drive: ' + trashed.map(esc).join(', ') + '</p>' : '') +
     (others.length ? '<p style="color:#586274">ไฟล์ Excel อื่นของวันนี้ (ไม่ได้เก็บ เพราะชื่อไม่เหมือน Playlist):</p><ul style="color:#586274">' + others.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '') +
@@ -707,21 +764,22 @@ function webMark(days, how) {
   return true;
 }
 
-/** วันก่อนหน้าที่ยังไม่ได้ดึง (วันหยุด / ลา / วันที่ไม่ได้เปิดระบบ) ย้อนจากเมื่อวาน จนถึงวันที่ดึงแล้ว (ไม่เกิน 10 วัน)
+/** วันก่อนหน้าที่ยังไม่ได้ดึง (วันหยุด / ลา / วันที่ไม่ได้เปิดระบบ) ย้อนจากเมื่อวาน จนถึงวันที่ดึงแล้ว (ไม่เกิน CONFIG.catchupDays วัน — เดิม 10)
  *  วันที่ไม่มีโฟลเดอร์ (ไม่มี Playlist ส่งมา) ข้ามไปดูวันก่อนหน้าต่อ */
 function catchup_(parent, today) {
   const dl = dlGet_();
   const since = dlSince_(today);
   const R = revGet_();
   const days = [];
-  for (let i = 1; i <= 10; i++) {
+  const N = CONFIG.catchupDays | 0 || 10;
+  for (let i = 1; i <= N; i++) {
     const d = addDays_(today, -i);
     if (d < since || dl[d]) break;
     days.push(d);
   }
   // วันที่ดึงไปแล้ว แต่มีฉบับแก้ไขส่งมาทีหลัง → กลับมาในกล่องนี้ให้ดึงใหม่
   Object.keys(R).forEach(d => {
-    if (d < today && d >= addDays_(today, -10) && days.indexOf(d) < 0 && R[d].some(r => r.a)) days.push(d);
+    if (d < today && d >= addDays_(today, -N) && days.indexOf(d) < 0 && R[d].some(r => r.a)) days.push(d);
   });
   days.sort();
   const out = [];
