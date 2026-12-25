@@ -233,6 +233,7 @@
  *   เวอร์ชัน 5.8.8: โฮโลแกรมและอนิเมชั่น 3D (ปุ่มเปิด/ปิดบนแถบบน)
  *   เวอร์ชัน 5.8.9: ฉากโฮโลแกรมตอนอ่าน Playlist และตอนใช้เครื่องมือ
  *   เวอร์ชัน 5.9.0: Playlist ข้ามเดือน เติมเฉพาะเดือนของใบเช็ค • อ่านย้อนหลัง 20 วัน
+ *   เวอร์ชัน 5.9.1: ใส่วันที่ถ่าย — โฟลเดอร์หนังที่ชื่อต่างแค่จุด ช่องว่าง ขีด ถือเป็นเรื่องเดียวกัน
  * ======================================================================
  */
 
@@ -4438,6 +4439,24 @@ async function shotRun(d) {
       : 'ตรวจแล้ว ไม่มีช่องที่ต้องใส่'
     : `ไม่พบจอในใบเช็คที่ตรงกับโฟลเดอร์ “${d.name}” — เลือกโฟลเดอร์แยกรูปที่มีโฟลเดอร์ Pic @ …`;
 }
+/* 5.9.1: โฟลเดอร์หนังที่ชื่อต่างจากชื่อในใบเช็คแค่จุด ช่องว่าง ขีดล่าง ขีด หรือตัวพิมพ์เล็ก-ใหญ่ (เช่น “A_B_15s” กับ “A._B_15s”) = หนังเรื่องเดียวกัน
+   ใช้ตอนใส่วันที่ถ่าย: ดูรูปทั้งโฟลเดอร์ชื่อตรง และโฟลเดอร์ชื่อคล้ายแบบนี้ในจอและรอบเดียวกัน */
+const shLoose = n =>
+    String(n)
+      .normalize('NFC')
+      .toLowerCase()
+      .replace(/[\s._\-\u2013]+/g, ''),
+  shLzOf = v => {
+    if (v && !v.lz) {
+      v.lz = new Map();
+      for (const [f, h] of v) {
+        const z = shLoose(f);
+        if (!v.lz.has(z)) v.lz.set(z, []);
+        v.lz.get(z).push(h);
+      }
+    }
+    return v;
+  };
 async function shotScan(root, files, prog, wprog) {
   const { S, shut, RF } = await picScreens(root, wprog),
     same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -4489,7 +4508,7 @@ async function shotScan(root, files, prog, wprog) {
           for (const [f, zz] of await dirs(h)) if (!v.has(f.toLowerCase())) v.set(f.toLowerCase(), zz);
         }
       }
-      CM.set(k, v);
+      CM.set(k, shLzOf(v));
       return v;
     }
     for (const z of [s, ...S.filter(q => q !== s && (q.g || s.g) && sameK(q.k, s.k))]) {
@@ -4516,7 +4535,7 @@ async function shotScan(root, files, prog, wprog) {
         for (const [f, zz] of await picDirs(rd)) if (!v.has(f.toLowerCase())) v.set(f.toLowerCase(), zz);
       }
     }
-    CM.set(k, v);
+    CM.set(k, shLzOf(v));
     return v;
   };
   const pics = async (dh, k) => {
@@ -4694,13 +4713,31 @@ async function shotScan(root, files, prog, wprog) {
             if (hasF || val === 0) continue; /* 5.5.97: 0 = จอนี้ไม่ออนหนังเรื่องนี้ ไม่ต้องหารูป */
             const look = async t => {
               const rd = await rdir(C.s, y, m, t),
-                fh = rd && rd.get(fk);
+                f0 = rd && rd.get(fk),
+                alt = rd && rd.lz ? (rd.lz.get(shLoose(fk)) || []).filter(h => h !== f0) : [],
+                hs = f0 ? [f0, ...alt] : alt,
+                fh = hs[0] || null; /* 5.9.1: รวมรูปจากโฟลเดอร์ชื่อคล้าย */
+              if (!hs.length) return { rd, fh, P: { n: 0, days: [], fdays: [] } };
+              const PS = [];
+              for (const h of hs)
+                PS.push(
+                  await pics(
+                    h,
+                    C.s.path.join('/') + '|' + t + '|' + (h === f0 ? fk : '~' + String(h.name).toLowerCase()),
+                  ),
+                );
               return {
                 rd,
                 fh,
-                P: fh
-                  ? await pics(fh, C.s.path.join('/') + '|' + t + '|' + fk)
-                  : { n: 0, days: [], fdays: [] },
+                P:
+                  PS.length === 1
+                    ? PS[0]
+                    : {
+                        n: PS.reduce((a, q) => a + q.n, 0),
+                        days: PS.flatMap(q => q.days),
+                        fdays: PS.flatMap(q => q.fdays),
+                        pd: PS.flatMap(q => q.pd || []),
+                      },
               };
             };
             const okD = (P, ie) =>
@@ -14644,7 +14681,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.0 (25 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.1 (25 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
