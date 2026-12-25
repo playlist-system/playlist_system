@@ -234,6 +234,7 @@
  *   เวอร์ชัน 5.8.9: ฉากโฮโลแกรมตอนอ่าน Playlist และตอนใช้เครื่องมือ
  *   เวอร์ชัน 5.9.0: Playlist ข้ามเดือน เติมเฉพาะเดือนของใบเช็ค • อ่านย้อนหลัง 20 วัน
  *   เวอร์ชัน 5.9.1: ใส่วันที่ถ่าย — โฟลเดอร์หนังที่ชื่อต่างแค่จุด ช่องว่าง ขีด ถือเป็นเรื่องเดียวกัน
+ *   เวอร์ชัน 5.9.2: หน้าใหม่ จอคะแนนน้อย
  * ======================================================================
  */
 
@@ -14681,7 +14682,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.1 (25 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.2 (25 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -15363,7 +15364,7 @@ const vNav = () => {
     wd = DB.length ? workDate() : null; /* 5.5.98: 3 เมนู + ช่วยเหลือ */
   const nb = (on, a, tx, ic) =>
     `<button class="${on ? 'on' : ''}" data-a="${a}" ${on ? 'aria-current="page"' : ''}>${ic || ''}<span>${tx}</span></button>`; /* 5.6.2: ไอคอนหน้าเมนู */
-  return `<div class="b5nav" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect">${nb(!t, 'fillsec', 'เติมใบเช็ค', IC.fillI)}${nb(t && !tk, 'b5fold', 'โฟลเดอร์และรูป', IC.folder)}${nb(tk, 'b5tool', 'เครื่องมือ', IC.wrench)}</div>
+  return `<div class="b5nav" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect">${nb(!t && tab !== 'low', 'fillsec', 'เติมใบเช็ค', IC.fillI)}${nb(t && !tk, 'b5fold', 'โฟลเดอร์และรูป', IC.folder)}${nb(tk, 'b5tool', 'เครื่องมือ', IC.wrench)}${nb(tab === 'low', 'b5low', 'จอคะแนนน้อย', IC.lowI)}</div>
  <div class="b5hr" data-tour="hdr">${wd && !BASEERR ? (G => `<span class="b5dc">Playlist <b>${G ? rngTxt(G) : thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()) : ''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button>${(o => `<button class="b5hb ic${o ? '' : ' off'}" data-a="mqtoggle" aria-pressed="${o}" aria-label="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.smile}</button>`)(mqOn())}<button class="b5hb ic${HOLO ? '' : ' off'}" data-a="holo" aria-pressed="${HOLO}" aria-label="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.holo}</button><button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
 };
 const shead = (t, p, extra = '') =>
@@ -18319,6 +18320,179 @@ function vTools() {
   return `<div class="b5fp"><div class="b5head"><div><h1>${IC.folder}งานโฟลเดอร์และรูป</h1><p>หลังเติมใบเช็คแต่ละวัน ทำ 4 ขั้นนี้ตามลำดับ • ใช้ใบเช็คที่เติมแล้ว ไม่ต้องใส่ Playlist • ทุกขั้นให้ดูรายการก่อน แล้วค่อยกดยืนยัน</p></div></div>${fsa}
  ${steps}${K !== 'src' && qb ? `<div class="tv-qb"><span>มีใบเช็คชุดอื่นให้เลือก</span>${qb}</div>` : ''}${mqSlot(hint)}${pnl}${safe}</div>`;
 }
+/* ===== 5.9.2: หน้า “จอคะแนนน้อย” — จอที่คะแนนรวมไม่เกินเกณฑ์ (ค่าเริ่มต้น 70% ปรับเองได้ ps_lowth) แยกตามคน (ชื่อไฟล์ใบเช็ค) เรียงจากน้อยไปมาก
+   คะแนน = จำนวนภาพถ่าย ÷ จำนวนสินค้า × 100 ตามสูตรในใบเช็ค: ช่องสูตร COUNTA (จำนวนสินค้า) ที่มีสูตร COUNT (จำนวนภาพถ่าย) อยู่ใต้ = จอหนึ่งจอ
+   นับจากช่องจริงในช่วงของสูตรนั้นทุกครั้ง ไม่ใช้เลขคะแนนที่บันทึกค้างในไฟล์ (ไฟล์ที่ระบบเขียนให้ Excel คำนวณใหม่ตอนเปิด เลขที่เก็บไว้จึงอาจเก่า)
+   จอที่ยังไม่มีสินค้า (จำนวนสินค้า 0) ไม่แสดง • ไม่อ่านชีตที่ซ่อนไว้ และชีตสรุป (Analysis / XXX)
+   ใบเช็คที่ใช้ = ชุดล่าสุด (ไฟล์ที่ระบบเห็นใหม่สุด): ใบที่เพิ่งใส่วันที่ถ่าย / ผลการเติมล่าสุด / ใบที่ใส่ไว้ในหน้าเติมใบเช็ค → อัปเดตเองหลังเติม และหลังใส่วันที่ถ่าย ===== */
+const LWF = /^\s*=?\s*(COUNTA|COUNT)\(\s*\$?([A-Z]{1,3})\$?(\d+)\s*:\s*\$?([A-Z]{1,3})\$?(\d+)\s*\)\s*$/i;
+const LWSEQ = new WeakMap(),
+  LWC = new WeakMap();
+let LWN = 0,
+  LWG = [];
+const lwSeq = o => {
+  if (!o || typeof o !== 'object') return 0;
+  if (!LWSEQ.has(o)) LWSEQ.set(o, ++LWN);
+  return LWSEQ.get(o);
+};
+const lwSets = () => [
+  ['c', C.map(f => ({ name: f.name, buf: f.buf }))],
+  ['last', last && last.res ? last.res.filter(r => r.blob).map(r => ({ name: r.name, buf: r.blob })) : []],
+  ['tc', TC.map(f => ({ name: f.name, buf: f.buf }))],
+];
+const lwTick = () => {
+  for (const [, L] of lwSets()) for (const f of L) lwSeq(f.buf);
+}; /* เรียกทุกครั้งที่วาดหน้า → ไฟล์ที่เพิ่งได้มา (เติม / ใส่วันที่ถ่าย / ใส่ใบเช็ค) เป็นชุดใหม่สุด */
+function lwSrc() {
+  lwTick();
+  let best = null,
+    bt = -1;
+  for (const [k, L] of lwSets()) {
+    if (!L.length) continue;
+    const t = Math.max(...L.map(f => lwSeq(f.buf)));
+    if (t > bt) {
+      bt = t;
+      best = { k, L };
+    }
+  }
+  return best;
+}
+const lwThr = () => {
+  const v = parseFloat(store.get('ps_lowth'));
+  return isFinite(v) && v >= 0 && v <= 100 ? v : 70;
+};
+const lwName = (ws, sn, c, lc) => {
+  const g = a => cl((ws[a] || {}).v).trim(),
+    L = n2col(c),
+    R = [10, 11, 12, 13].map(r => g(L + r));
+  const i = R.slice(0, 3).findIndex(v => codeOf(v));
+  if (i >= 0) return /\d/.test(R[i]) ? R[i] : R[3] || R[i];
+  let id = null;
+  try {
+    id = picId(ws, sn, lc);
+  } catch (_) {}
+  const n = scrNum(R[0] || R[1]);
+  if (id && id.jam && n != null) return 'BKJ' + id.jam + '_' + p2(n);
+  if (id && id.metro && n != null) return 'METRO_' + p2(n);
+  return R[3] || (R[2] && !/^\(.*\)$/.test(R[2]) ? R[2] : '') || R[1] || g(lc + '10') || String(sn).trim();
+};
+function lwScore(buf) {
+  if (LWC.has(buf)) return LWC.get(buf);
+  let out = [];
+  try {
+    const wb = XLSX.read(buf, { type: 'array', cellFormula: true }),
+      WS = (wb.Workbook && wb.Workbook.Sheets) || [];
+    wb.SheetNames.forEach((sn, si) => {
+      if (notChk(sn) || (WS[si] || {}).Hidden) return;
+      const ws = wb.Sheets[sn];
+      if (!ws || !ws['!ref']) return;
+      const rg = XLSX.utils.decode_range(ws['!ref']);
+      const cnt = m => {
+        const fa = m[1].toUpperCase() === 'COUNTA',
+          c1 = col2n(m[2].toUpperCase()),
+          c2 = col2n(m[4].toUpperCase()),
+          r1 = +m[3],
+          r2 = Math.min(+m[5], rg.e.r + 1);
+        let n = 0;
+        for (let r = r1; r <= r2; r++)
+          for (let c = c1; c <= c2; c++) {
+            const x = ws[n2col(c) + r];
+            if (!x) continue;
+            if (fa) {
+              if (x.f || (x.v != null && x.v !== '')) n++;
+            } else if (x.t === 'n' || x.t === 'd') n++;
+          }
+        return n;
+      }; /* เหมือน COUNTA / COUNT ของ Excel */
+      for (let r = 1; r <= 14; r++)
+        for (let c = 1; c <= rg.e.c + 1; c++) {
+          const a = ws[n2col(c) + r],
+            b = ws[n2col(c) + (r + 1)];
+          if (!a || !b || !a.f || !b.f) continue;
+          const m1 = String(a.f).match(LWF),
+            m2 = String(b.f).match(LWF);
+          if (!m1 || !m2 || m1[1].toUpperCase() !== 'COUNTA' || m2[1].toUpperCase() !== 'COUNT') continue;
+          const n = cnt(m1);
+          if (!n) continue;
+          const ph = cnt(m2);
+          out.push({
+            sn: String(sn).trim(),
+            col: n2col(c),
+            nm: lwName(ws, sn, c, m1[2].toUpperCase()),
+            n,
+            ph,
+            pct: (ph * 100) / n,
+          });
+        }
+    });
+  } catch (_) {
+    out = null;
+  }
+  LWC.set(buf, out);
+  return out;
+}
+const lwPc = v => (Math.round(v * 10) / 10).toFixed(1);
+const lwNow = () => {
+  const d = new Date();
+  return `${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear() + 543} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')} น.`;
+};
+const lwTxt = (g, th) =>
+  [
+    `จอคะแนนไม่เกิน ${th}% • ${g.who} (${g.low.length} จอ)`,
+    `ข้อมูล ${lwNow()}`,
+    ...g.low.map((x, i) => `${i + 1}. ${x.nm} ${lwPc(x.pct)}% (ถ่ายแล้ว ${x.ph} จาก ${x.n})`),
+  ].join('\n');
+function vLow() {
+  const th = lwThr(),
+    S = lwSrc();
+  const head = `<div class="b5head"><div><h1>${IC.lowI}จอคะแนนน้อย</h1><p>จอที่คะแนนรวมไม่เกินเกณฑ์ แยกตามคน เรียงจากน้อยไปมาก • คะแนน = ช่องวันที่ถ่ายที่มีเลข ÷ จำนวนสินค้าของจอ × 100 นับจากช่องจริงในใบเช็ค</p></div></div>`;
+  if (!S) {
+    LWG = [];
+    return `<div class="b5fp lw-p">${head}${alertHTML('wr', 'ยังไม่มีใบเช็ค', '<p>ใส่ใบเช็ครูปในหน้าเติมใบเช็ค หรือเปิดใบเช็คในหน้าโฟลเดอร์และรูป แล้วกลับมาที่หน้านี้</p>')}<div class="tsb"><button class="btn secondary" data-a="fillsec">${IC.fillI}ไปหน้าเติมใบเช็ค</button><button class="btn quiet" data-a="b5fold">${IC.folder}ไปหน้าโฟลเดอร์และรูป</button></div></div>`;
+  }
+  const lab =
+    S.k === 'last'
+      ? 'ผลการเติมล่าสุด'
+      : S.k === 'tc'
+        ? SHOT && SHOT.done
+          ? 'ใบเช็คที่ใส่วันที่ถ่ายแล้ว'
+          : 'ใบเช็คในหน้าโฟลเดอร์และรูป'
+        : 'ใบเช็คที่ใส่ไว้ในหน้าเติมใบเช็ค';
+  const G = [],
+    bad = [];
+  for (const f of S.L) {
+    const R = lwScore(f.buf),
+      who = String(f.name)
+        .replace(/\.xls[xm]?$/i, '')
+        .trim();
+    if (!R) {
+      bad.push(who);
+      continue;
+    }
+    G.push({
+      who,
+      all: R.length,
+      low: R.filter(x => x.pct <= th + 1e-9).sort((a, b) => a.pct - b.pct || a.nm.localeCompare(b.nm, 'th')),
+    });
+  }
+  G.sort((a, b) => a.who.localeCompare(b.who, 'th'));
+  const H = G.filter(g => g.low.length),
+    N = G.filter(g => !g.low.length);
+  LWG = H;
+  const nAll = G.reduce((t, g) => t + g.all, 0),
+    nLow = H.reduce((t, g) => t + g.low.length, 0);
+  const card = (
+    g,
+    i,
+  ) => `<section class="lw-card" aria-labelledby="lwh${i}"><div class="lw-hd"><h2 id="lwh${i}">${esc(g.who)}<small>${g.low.length} จอ จากทั้งหมด ${g.all} จอ</small></h2><button class="btn quiet" data-a="lwcopy" data-k="${i}">${IC.clip}คัดลอกข้อความส่งไลน์</button></div>
+  <ol class="lw-ol">${g.low.map(x => `<li class="${x.pct < 50 ? 'lo' : ''}"><span class="lw-nm"><b>${esc(x.nm)}</b><small>${esc(x.sn)}</small></span><span class="lw-br" role="img" aria-label="คะแนน ${lwPc(x.pct)}%"><i style="width:${Math.max(2, Math.min(100, x.pct)).toFixed(1)}%"></i></span><span class="lw-pc">${lwPc(x.pct)}%</span><span class="lw-ct">ถ่ายแล้ว ${x.ph.toLocaleString()} จาก ${x.n.toLocaleString()} • ยังไม่มีรูป ${(x.n - x.ph).toLocaleString()}</span></li>`).join('')}</ol></section>`;
+  return `<div class="b5fp lw-p">${head}
+ <div class="lw-ctl"><label class="lw-th" for="lw_th">เกณฑ์คะแนน ไม่เกิน <input id="lw_th" type="number" min="0" max="100" step="1" inputmode="decimal" value="${th}"> %</label><p class="lw-src">ใช้ <b>${lab}</b> (${S.L.length} ไฟล์) • คำนวณใหม่เองหลังเติมใบเช็ค และหลังใส่วันที่ถ่าย</p></div>
+ <p class="lw-sum"><b>${nLow.toLocaleString()}</b> จอ คะแนนไม่เกิน ${th}% จากทั้งหมด ${nAll.toLocaleString()} จอ (${G.length} ไฟล์)</p>
+ ${H.length ? `<div class="lw-grid">${H.map(card).join('')}</div>` : alertHTML('ok', 'ไม่มีจอที่คะแนนไม่เกิน ' + th + '%', '<p>ทุกจอในใบเช็คชุดนี้คะแนนเกินเกณฑ์แล้ว</p>')}
+ ${N.length && H.length ? `<p class="lw-none">ไม่มีจอคะแนนไม่เกิน ${th}%: ${N.map(g => esc(g.who)).join(' • ')}</p>` : ''}
+ ${bad.length ? `<p class="lw-none">อ่านไฟล์ไม่ได้: ${bad.map(esc).join(' • ')}</p>` : ''}</div>`;
+}
 /* ===== น้องโฟกัส (3.14): ผู้ช่วยตัวการ์ตูน (ออกแบบใหม่สำหรับระบบนี้) — โผล่มุมขวาล่างตอนรับไฟล์ ตอนเสร็จ และตอนมีเรื่องต้องดู แล้วหายเอง
    อยู่ในกล่องรอระหว่างทำงาน และในกล่องลากไฟล์ตอนยังว่าง • ปิด / เปิดได้ที่ปุ่มหน้ายิ้มมุมขวาบน (ps_mascot) • เครื่องที่ตั้งค่าลดการเคลื่อนไหว ตัวการ์ตูนไม่ขยับ ===== */
 const mqOn = () => store.get('ps_mascot') !== 'off';
@@ -18423,6 +18597,8 @@ IC.eye =
   '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; /* 5.6.2 */
 IC.cog =
   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.4"/></svg>'; /* 5.6.2 */
+IC.lowI =
+  '<svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V8M17 16v-2"/><path d="M15.5 5.5 18 8l2.5-2.5"/><path d="M18 3v5"/></svg>'; /* 5.9.2 */
 IC.wrench =
   '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>'; /* 5.6.2 */
 IC.smile =
@@ -20429,11 +20605,14 @@ function view() {
     if (sh) sh.classList.add('b5w');
   }
   /* 5.6.2: หน้าโฟลเดอร์และรูป / เครื่องมือ ก็ไม่มีเมนูซ้าย */ $('#steps').innerHTML = vSteps();
-  $('#steps').style.display = tab === 'tools' ? 'none' : '';
+  $('#steps').style.display = tab === 'tools' || tab === 'low' ? 'none' : '';
   $('#ver').textContent = VERTXT;
+  lwTick();
   {
-    const h = { home: vHome, dat: vData, pl: vPl, tl: vTl, fl: vFl, res: vRes, tools: vTools }[tab]();
-    $('#app').innerHTML = tab === 'tools' && !h.includes('id="mqslot"') ? mqSlot() + h : h;
+    const h = { home: vHome, dat: vData, pl: vPl, tl: vTl, fl: vFl, res: vRes, tools: vTools, low: vLow }[
+      tab
+    ]();
+    $('#app').innerHTML = (tab === 'tools' || tab === 'low') && !h.includes('id="mqslot"') ? mqSlot() + h : h;
   }
   if (tab === 'fl') {
     $('#o_media').value = OP.media;
@@ -26213,7 +26392,7 @@ const ACT = {
     if (BUSY || FILLING) return;
     HELP = HOW = false;
     if (tab !== 'tools') {
-      FTAB = tab;
+      if (tab !== 'low') FTAB = tab;
       tab = 'tools';
       cs = null;
       window.scrollTo(0, 0);
@@ -26232,11 +26411,34 @@ const ACT = {
   },
   fillsec: () => {
     if (BUSY || FILLING) return;
-    if (tab !== 'tools') {
+    if (tab !== 'tools' && tab !== 'low') {
       tab = 'home';
     } else tab = FTAB === 'res' && !last ? 'fl' : FTAB || 'home';
     cs = null;
     window.scrollTo(0, 0);
+  },
+  b5low: () => {
+    if (BUSY || FILLING) return;
+    HELP = HOW = false;
+    FIND = false;
+    if (tab !== 'low') {
+      if (tab !== 'tools') FTAB = tab;
+      tab = 'low';
+      cs = null;
+      window.scrollTo(0, 0);
+    }
+  } /* 5.9.2 */,
+  lwcopy: async k => {
+    const g = LWG[+k];
+    if (!g) return;
+    try {
+      await navigator.clipboard.writeText(lwTxt(g, lwThr()));
+      MQN = 'done';
+      note = `คัดลอกข้อความของ ${g.who} แล้ว (${g.low.length} จอ) — วางใน LINE ได้เลย`;
+    } catch (_) {
+      MQN = 'warn';
+      note = 'คัดลอกไม่ได้ — เบราว์เซอร์ไม่อนุญาตให้ใช้คลิปบอร์ด ลองกดอีกครั้ง';
+    }
   },
   refill: async () => {
     if (BUSY || FILLING || !C.length) return;
@@ -26946,6 +27148,12 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'lw_th') {
+    const v = parseFloat(String(t.value).replace(',', '.'));
+    if (isFinite(v) && v >= 0 && v <= 100) store.set('ps_lowth', String(Math.round(v * 10) / 10));
+    view();
+    return;
+  } /* 5.9.2 */
   if (t.classList && t.classList.contains('nw-loc')) {
     NWS.loc[t.dataset.k] = t.value.trim();
     return;
