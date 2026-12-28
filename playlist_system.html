@@ -1700,6 +1700,27 @@ button.b5emp{width:100%;cursor:pointer;font:inherit;color:var(--tx2)}
 .lw-nm b{display:block;font-size:16px;overflow-wrap:anywhere}
 .lw-nm small{color:var(--mu);font-size:13px}
 .lw-loc{font-weight:500;color:var(--tx2)}
+.nr-ban .linkb{font-weight:700}
+.nr-ctl{justify-content:space-between}.nr-stat{margin:0;color:var(--tx2);font-size:14.5px;flex:1 1 360px}.nr-stat b{color:var(--tx)}
+.nr-wl{display:inline-flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}.nr-wl input{min-height:40px;padding:6px 12px;border:1px solid var(--ln2);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit;width:min(220px,100%)}
+.nr-step{margin:0 0 14px;padding:14px 16px;border:1px solid var(--ln);border-radius:8px;background:var(--sf)}.nr-step h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:17px}.nr-step>p{margin:0 0 10px;color:var(--tx2);font-size:14.5px}
+.nr-n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--band);color:var(--bandtx);font-size:14px;font-weight:700}
+.nr-ta{width:100%;box-sizing:border-box;min-height:120px;padding:10px 13px;border:1px solid var(--ln2);border-radius:10px;background:var(--sf);color:var(--tx);font:14px/1.5 var(--f-mono,ui-monospace,monospace);resize:vertical;margin-bottom:10px}
+.nr-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.nr-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-size:14px;font-weight:600}
+.nr-chip i{width:9px;height:9px;border-radius:50%;display:inline-block}.nr-g{background:var(--ok)}.nr-a{background:var(--amber)}.nr-b{background:var(--blue)}.nr-d{background:var(--slate)}
+.nr-list{display:grid;gap:14px;margin:0 0 14px}
+.nr-it{border:1px solid var(--ln);border-radius:8px;background:var(--sf);overflow:hidden}.nr-it.warn{border-left:5px solid var(--amber)}.nr-it.ok{border-left:5px solid var(--ok)}.nr-it.inf{border-left:5px solid var(--blue)}
+.nr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ln);background:var(--sf2)}
+.nr-top h3{margin:0;font-size:16px;line-height:1.4;overflow-wrap:anywhere}.nr-top h3 small{display:block;font-weight:500;color:var(--tx2);font-size:13px;margin-top:2px}
+.nr-st{flex:none;font-weight:700;font-size:13.5px;padding:3px 10px;border-radius:6px;white-space:nowrap}.nr-st.warn{background:var(--wrsoft);color:var(--wr)}.nr-st.ok{background:var(--oksoft);color:var(--ok)}.nr-st.inf{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.nr-body{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 14px;margin:0;padding:12px 16px;font-size:14.5px;line-height:1.55}.nr-body dt{color:var(--tx2);font-weight:600}.nr-body dd{margin:0;overflow-wrap:anywhere}
+.nr-q{background:var(--sf3);border-radius:6px;padding:2px 8px}.nr-ul{margin:0;padding-left:18px}
+.nr-res{grid-column:1/-1;padding:8px 12px;border-radius:6px;background:var(--sf2);font-weight:600}
+.nr-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 16px 14px}.nr-who{margin-left:auto;color:var(--tx2);font-size:13px}
+.nr-det{margin:0 0 14px;border:1px solid var(--ln);border-radius:8px;background:var(--sf)}.nr-det>summary{cursor:pointer;padding:12px 16px;font-weight:700}.nr-det>.nr-list{padding:0 12px 12px;margin:0}
+.nr-okl{list-style:none;margin:0;padding:0 16px 12px;display:grid;gap:8px}.nr-okl li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--ln);font-size:14px;overflow-wrap:anywhere}.nr-okl small,.nr-th{color:var(--tx2)}
+@media (max-width:620px){.nr-body{grid-template-columns:1fr}.nr-body dt{margin-top:4px}.nr-who{margin-left:0;flex-basis:100%}}
+
 .lw-br{height:10px;border-radius:5px;background:var(--sf3);overflow:hidden}
 .lw-br i{display:block;height:100%;border-radius:5px;background:var(--amber)}
 .lw-ol li.lo .lw-br i{background:var(--er)}
@@ -4337,7 +4358,9 @@ async function fillWb(f,on,metro,o){const rep=[],FOLD=[];const buf=f.buf.slice(0
    for(const[c,l]of L.axL||[])rep.push([sn,c,'ตรวจ: ใส่ “ออกวันที่” ให้เอง — หนังไม่มีใน Playlist ของจอนี้แล้ว (ไม่อยู่ทั้งรายการออนและรายการปลด) ใช้วันแรกที่หนังหายจาก Playlist (ดูจาก Playlist วันก่อน ๆ ในโฟลเดอร์ ไม่มีให้ดูใช้วันที่เติม) ถ้ารู้วันออกจริงแก้ได้ ถ้ายังออนอยู่ลบออก → '+l.join(', '),0]); /* 5.5.61 */
    for(const[c,l]of L.mergedL||[])rep.push([sn,c,'ข้อมูล: ขึ้นซ้ำ / ต่อสัญญา — มีในใบเช็คแล้ว ใช้แถวเดิม ไม่เพิ่มแถวใหม่ → '+l.join(', '),0]); /* 4.2.1: บอกเฉย ๆ ไม่นับเป็นควรตรวจ */
    for(const[c,l]of L.ratioL||[])rep.push([sn,c,'ตรวจ: หนังใหม่วันนี้มีหมายเหตุระบุชนิดจอ (16:9 / 4:3) ระบบไม่รู้ว่าจอนี้เป็นแบบไหน จึงใส่ไว้ก่อน → '+l.join(', '),0]);
-   for(const j of by[sn]){const sig=!!SIGAL[j[3].c],z=[...new Set(j[3].rows.filter(r=>!r.off&&(sig?noteSkip(j[3],r):skipRow(j[3],r))&&r.ad&&r.ad!==j[3].c&&!/เมื่อมีไฟล์/.test(r.ad)&&!JUNK.test(r.ad.trim())&&!MTP.test(r.ad.trim())&&!FASTN.test(r.ad)).map(r=>r.ad))];const zt=sig?[]:z.filter(a=>j[3].rows.some(r=>!r.off&&r.ad===a&&isTb(r))),z0=z.filter(a=>!zt.includes(a)); /* 5.7.2 */if(z0.length)rep.push([sn,j[3].c,(sig?'ตรวจ: ไม่ใส่ตามหมายเหตุ “ไม่ออน/ออนเฉพาะ/ยกเว้น” → ':'ตรวจ: ไม่ใส่เพราะจำนวนครั้ง = 0 → ')+z0.join(', ')+(!sig&&j[3].rows.some(r=>!r.off&&isFrz(r)&&z0.includes(r.ad))?' (มีงาน Freeze Screen ที่เอาติ๊กออกไว้ในขั้นที่ 3)':''),0]);if(zt.length)rep.push([sn,j[3].c,'ตรวจ: ไม่ใส่ หนังออนเฉพาะช่วงเวลา (จำนวนครั้ง 0 หมายเหตุบอกเวลาที่ออน) ติ๊กเลือกได้ที่ ตั้งค่าการเติม → '+zt.join(', '),0]);if(sig){const z2=[...new Set(j[3].rows.filter(r=>!r.off&&!noteSkip(j[3],r)&&sigNoCnt(j[3],r)&&r.ad&&r.ad!==j[3].c&&!JUNK.test(r.ad.trim())&&!FASTN.test(r.ad)).map(r=>r.ad))];if(z2.length)rep.push([sn,j[3].c,'ตรวจ: ไม่ใส่เพราะจำนวนครั้งว่าง (จอนี้ไม่ได้ออน) → '+z2.join(', '),0])} /* 5.5.15 */}}}
+   for(const j of by[sn]){const sig=!!SIGAL[j[3].c],z=[...new Set(j[3].rows.filter(r=>!r.off&&(sig?nrOv(j[3],r)==null&&noteSkip(j[3],r):skipRow(j[3],r))&&r.ad&&r.ad!==j[3].c&&!/เมื่อมีไฟล์/.test(r.ad)&&!JUNK.test(r.ad.trim())&&!MTP.test(r.ad.trim())&&!FASTN.test(r.ad)).map(r=>r.ad))];const zt=sig?[]:z.filter(a=>j[3].rows.some(r=>!r.off&&r.ad===a&&isTb(r))),z0=z.filter(a=>!zt.includes(a)); /* 5.7.2 */if(z0.length)rep.push([sn,j[3].c,(sig?'ตรวจ: ไม่ใส่ตามหมายเหตุ “ไม่ออน/ออนเฉพาะ/ยกเว้น” → ':'ตรวจ: ไม่ใส่เพราะจำนวนครั้ง = 0 → ')+z0.join(', ')+(!sig&&j[3].rows.some(r=>!r.off&&isFrz(r)&&z0.includes(r.ad))?' (มีงาน Freeze Screen ที่เอาติ๊กออกไว้ในขั้นที่ 3)':''),0]);if(zt.length)rep.push([sn,j[3].c,'ตรวจ: ไม่ใส่ หนังออนเฉพาะช่วงเวลา (จำนวนครั้ง 0 หมายเหตุบอกเวลาที่ออน) ติ๊กเลือกได้ที่ ตั้งค่าการเติม → '+zt.join(', '),0]);if(sig){const ov=j[3].rows.filter(r=>!r.off&&r.ad&&nrOv(j[3],r)!=null),zs=[...new Set(ov.filter(r=>nrOv(j[3],r)).map(r=>r.ad))],zf=[...new Set(ov.filter(r=>!nrOv(j[3],r)).map(r=>r.ad))]; /* 5.10.0 */
+    if(zs.length)rep.push([sn,j[3].c,'ข้อมูล: ไม่ใส่เพิ่ม ตามคำอ่านหมายเหตุที่มีคนกดยืนยัน “ทำตาม Claude” ในผู้ช่วยอ่านหมายเหตุ (ถ้าลงไว้แล้ว ระบบไม่ลบ) → '+zs.join(', '),0]);if(zf.length)rep.push([sn,j[3].c,'ข้อมูล: ใส่ตามคำอ่านหมายเหตุที่มีคนกดยืนยัน “ทำตาม Claude” ในผู้ช่วยอ่านหมายเหตุ → '+zf.join(', '),0])}
+   if(sig){const z2=[...new Set(j[3].rows.filter(r=>!r.off&&!noteSkip(j[3],r)&&sigNoCnt(j[3],r)&&r.ad&&r.ad!==j[3].c&&!JUNK.test(r.ad.trim())&&!FASTN.test(r.ad)).map(r=>r.ad))];if(z2.length)rep.push([sn,j[3].c,'ตรวจ: ไม่ใส่เพราะจำนวนครั้งว่าง (จอนี้ไม่ได้ออน) → '+z2.join(', '),0])} /* 5.5.15 */}}}
   else for(const[,col,ads]of by[sn]){for(let r=FIRST;r<FIRST+300;r++)sh.clear(col,r);ads.forEach((a,i)=>sh.setText(col,FIRST+i,a))}
   zip.file(path[sn],sh.xml(),{createFolders:false})}
  if(ST)zip.file('xl/styles.xml',ST.xml(),{createFolders:false});
@@ -5284,7 +5307,8 @@ const tbHas=(pk,ad)=>TBIN.has(pk+'|'+ad)||TBIN.has(ad); /* 5.7.3: ติ๊ก�
 const tbOn=(s,r)=>isTb(r)&&tbHas(b5k(s),String(r.ad).trim());
 let TB0=null,FQ=false; /* ค่าที่ติ๊กไว้ตอนกดเติมครั้งล่าสุด (ผลการเติมบอกว่าติ๊กเปลี่ยนหลังเติม) */
 const sigNoCnt=(scr,r)=>!!SIGAL[scr.c]&&r.cnt==null&&!String(r.note||'').trim(); /* 5.5.15 */
-const skipRow=(scr,r)=>SIGAL[scr.c]?(noteSkip(scr,r)||sigNoCnt(scr,r)):(r.cnt===0&&!MTP.test(r.ad.trim())&&!frzOn(r)&&!tbOn(scr,r));
+const skipRow0=(scr,r)=>SIGAL[scr.c]?(noteSkip(scr,r)||sigNoCnt(scr,r)):(r.cnt===0&&!MTP.test(r.ad.trim())&&!frzOn(r)&&!tbOn(scr,r));
+const skipRow=(scr,r)=>{const o=nrOv(scr,r);return o==null?skipRow0(scr,r):o}; /* 5.10.0: คำอ่านหมายเหตุที่มีคนยืนยัน “ทำตาม Claude” แล้ว (ผู้ช่วยอ่านหมายเหตุ) มาก่อนกติกาเดิม */
 /* ไฟล์ Playlist แบบ Signature Max: 1 ชีต = 1 จอ หัวตารางมีคำว่า หนังโฆษณา และ “รายการปลด” แยกส่วนที่ถอดแล้ว */
 const SIGCODE={'Exchange Tower':'Exchange Tower (SM)','Exchange Tower (2)':'Exchange Tower (SM) 2'};
 /* ไฟล์แบบ Signature Max / Show DC / BKJ: 1 ชีต = 1 จอ หัวตารางมีคำว่า หนังโฆษณา และ “รายการปลด” แยกส่วนที่ถอดแล้ว */
@@ -6076,7 +6100,7 @@ function vFl(){const ms=['ทั้งหมด',...new Set(DB.filter(s=>/^(40|8
   :`<p class="b5note in">${IC.info}<span><b>ขาด ${esc(miss.join(', '))}</b> ${ready?'ใบเช็คที่ใส่ไม่ได้ใช้ เติมได้':'ถ้าใบเช็คไม่ได้ใช้ ไม่ต้องใส่'}</span></p>`;
  const lnL=KS.map(K=>{const n=DB.filter(K.has).length,nd=!n&&ready&&need.has(K.k);return`<li class="${n?'':'miss'}${nd?' need':''}" style="--c:${b5c(K.k)}"><span class="b5dot" aria-hidden="true"></span><b>${esc(K.k)}${!n&&K.tip?`<small>${esc(K.tip)}</small>`:''}</b><span class="b5n">${n?n.toLocaleString()+' จอ':nd?'ยังไม่มี • ต้องใช้':'ยังไม่มี'}</span></li>`}).join('');
  const plP=`<section class="b5pn b5pl" data-dz="pl" data-tour="drop-pl" aria-labelledby="b5h1"><h2 id="b5h1">${IC.folder}Playlist ทุกแพค<small>แต่ละแพคมีสีประจำ</small></h2>
- ${has?pnote+`<div class="b5plg">${b5gauge()}<ul class="b5ln">${lnL}</ul></div>`:b5gauge()+`<div class="b5emp">${IC.up}<b>ลาก Playlist มาวางที่นี่</b><span>ไฟล์ .xlsx หรือ .zip ทั้งโฟลเดอร์ก็ได้</span></div>`}
+ ${has?pnote+nrBanner()+`<div class="b5plg">${b5gauge()}<ul class="b5ln">${lnL}</ul></div>`:b5gauge()+`<div class="b5emp">${IC.up}<b>ลาก Playlist มาวางที่นี่</b><span>ไฟล์ .xlsx หรือ .zip ทั้งโฟลเดอร์ก็ได้</span></div>`}
  <div class="b5bt"><button class="btn secondary" data-a="pick" data-k="pl">${IC.up}${has?'เพิ่มไฟล์ Playlist':'เลือกไฟล์ Playlist'}</button>${plpBtn('secondary')}</div>
  ${has?`<div class="b5bt b5lks"><button class="b5lk" data-a="b5pv" aria-haspopup="dialog">ดูทีละจอ</button><button class="b5lk" data-a="b5files">ไฟล์ที่ใส่แล้ว</button></div>`:''}</section>`;
  /* แผง 2: ใบเช็ครูป */
@@ -6530,6 +6554,90 @@ function vLow(){const th=lwThr(),S=lwSrc();
  ${H.length?`<div class="lw-grid">${H.map(card).join('')}</div>`:alertHTML('ok','ไม่มีจอที่คะแนนไม่เกิน '+th+'%','<p>ทุกจอในใบเช็คชุดนี้คะแนนเกินเกณฑ์แล้ว</p>')}
  ${N.length&&H.length?`<p class="lw-none">ไม่มีจอคะแนนไม่เกิน ${th}%: ${N.map(g=>esc(g.who)).join(' • ')}</p>`:''}
  ${bad.length?`<p class="lw-none">อ่านไฟล์ไม่ได้: ${bad.map(esc).join(' • ')}</p>`:''}</div>`}
+/* ===== 5.10.0: ผู้ช่วยอ่านหมายเหตุ — ระบบไม่ได้เรียก AI เอง: เตรียมข้อความให้คนนำไปถาม Claude ในแชต แล้ววางคำตอบกลับมา
+   ขอบเขต: หมายเหตุของจอ Signature Max / Show DC (SIGAL) ซึ่งระบบใช้ตัดสินว่าหนังลงจอไหน • แถวที่ยังออน (ไม่อยู่ในรายการปลด ยังไม่หมดอายุ)
+   เทียบเฉพาะจอที่แถวของจอนั้นมีหมายเหตุนี้: ระบบลง / ไม่ลง (skipRow0 = กติกาเดิม) กับที่ Claude อ่าน • วันออนแอร์ในหมายเหตุกับวันใน Playlist
+   ไม่ตรงกัน = ระบบลงตามเดิม จนกว่าจะมีคนกด “ทำตาม Claude” (บันทึกชื่อคนยืนยัน) — คำอ่านที่ยืนยันแล้วใช้ตอนเติมครั้งถัดไปผ่าน nrOv() ใน skipRow
+   เก็บใน localStorage ps_nr { คีย์ = สื่อ|หมายเหตุ : {ai, at, dec:{c:keep|ai|ok, by, at, sig}, ov:[{ad,c,skip}]} } • ps_nrbatch = ชุดที่คัดลอกล่าสุด • ps_nrwho = ชื่อคนยืนยัน */
+var NRS=null,NROV=null,NRIN='',NRL=[];
+function nrSt(){if(!NRS){try{NRS=JSON.parse(store.get('ps_nr')||'{}')||{}}catch(_){NRS={}}if(typeof NRS!=='object'||Array.isArray(NRS))NRS={}}return NRS}
+function nrPut(){store.set('ps_nr',JSON.stringify(NRS||{}));NROV=null}
+function nrN(t){return String(t==null?'':t).replace(/\s+/g,' ').trim()}
+function nrKey(m,n){return m+'|'+nrN(n)}
+function nrWho(){return String(store.get('ps_nrwho')||'').trim()}
+function nrOv(scr,r){if(!SIGAL[scr.c])return null;const S=nrSt();
+ if(!NROV){NROV=new Map();for(const k in S){const d=S[k];if(!d||!d.dec||d.dec.c!=='ai'||!Array.isArray(d.ov))continue;for(const o of d.ov)NROV.set(k+'\u0001'+o.ad+'\u0001'+o.c,!!o.skip)}}
+ if(!NROV.size)return null;const n=nrN(r.note);if(!n)return null;const v=NROV.get(nrKey(scr.m,n)+'\u0001'+String(r.ad).trim()+'\u0001'+scr.c);return v==null?null:v}
+function nrGroups(){if(!DB.length)return[];let wd=null;try{wd=workDate()}catch(_){}
+ const G=new Map();
+ for(const s of DB){if(!SIGAL[s.c])continue;for(const r of s.rows){if(r.off||!r.ad)continue;const n=nrN(r.note);if(!n)continue;
+  let e=null;try{e=parseD(r.e)}catch(_){}if(e&&wd&&e<wd)continue;
+  const ad=String(r.ad).trim();let fill=true;try{fill=!skipRow0(s,r)}catch(_){}
+  const k=nrKey(s.m,n);let g=G.get(k);if(!g)G.set(k,g={k,m:s.m,note:n,F:new Map()});
+  let f=g.F.get(ad);if(!f)g.F.set(ad,f={ad,st:nrN(r.st||r.s),e:nrN(r.e),scr:[]});if(!f.scr.some(x=>x.c===s.c))f.scr.push({c:s.c,fill,cnt:r.cnt})}}
+ return[...G.values()].map(g=>({k:g.k,m:g.m,note:g.note,films:[...g.F.values()]}))}
+function nrScr(nm,scr){const t=ntk(nm);for(const x of scr)if(x.c===nm||ntk(x.c)===t)return x.c;const hit=scr.filter(x=>(SIGAL[x.c]||[]).includes(t));return hit.length?hit[0].c:null}
+function nrFilm(o,ad){if(!o||typeof o!=='object')return[];if(Array.isArray(o[ad]))return o[ad];const z=t=>String(t).toLowerCase().replace(/[^a-z0-9฀-๿]/g,'');const k=Object.keys(o).find(x=>z(x)===z(ad));return k&&Array.isArray(o[k])?o[k]:[]}
+function nrCmp(g,a){const diff=[],dd=[];let wd=null;try{wd=workDate()}catch(_){}
+ for(const f of g.films){const off=new Set();for(const nm of nrFilm(a.off,f.ad)){const c=nrScr(String(nm),f.scr);if(c)off.add(c)}
+  for(const x of f.scr){const ai=!off.has(x.c);if(ai!==x.fill)diff.push({ad:f.ad,c:x.c,sys:x.fill,ai,cnt:x.cnt})}}
+ const f0=g.films[0],pd=t=>{try{return parseD(t)}catch(_){return null}},ps=/ขึ้นใหม่/.test(f0.st)?wd:pd(f0.st),pe=pd(f0.e),as=a.start?pd(String(a.start)):null,ae=a.end?pd(String(a.end)):null;
+ if(as&&ps&&Math.abs(as-ps)>=864e5)dd.push({k:'เริ่ม',ai:as,pl:ps});if(ae&&pe&&Math.abs(ae-pe)>=864e5)dd.push({k:'ออก',ai:ae,pl:pe});
+ const lv=diff.length?'warn':(dd.length||a.sure===false)?'inf':'ok';
+ return{diff,dd,lv,sig:JSON.stringify([diff.map(d=>[d.ad,d.c,d.sys,d.ai]),dd.map(d=>[d.k,+d.ai,+d.pl]),a.sure!==false])}}
+function nrAll(){const S=nrSt();return nrGroups().map(g=>{const d=S[g.k];if(!d||!d.ai)return{...g,st:'new'};const c=nrCmp(g,d.ai),dn=c.lv==='ok'||(d.dec&&d.dec.sig===c.sig);return{...g,d,c,st:dn?(c.lv==='ok'?'ok':'done'):c.lv}})}
+function nrCount(){try{const L=nrAll();return{n:L.length,nw:L.filter(x=>x.st==='new').length,wr:L.filter(x=>x.st==='warn').length,inf:L.filter(x=>x.st==='inf').length,ov:L.reduce((t,x)=>t+(x.st==='done'&&x.d.dec.c==='ai'?(x.d.ov||[]).length:0),0)}}catch(_){return{n:0,nw:0,wr:0,inf:0,ov:0}}}
+const NRMAX=60;
+function nrPrompt(L){let y=new Date().getFullYear();try{y=workDate().getUTCFullYear()}catch(_){}
+ const al=Object.entries(SIGAL).map(([c,a])=>`${c} = ${a.join(', ')}`).join('\n');
+ const D=L.map((g,i)=>({id:'n'+(i+1),file:g.m,note:g.note,films:Object.fromEntries(g.films.map(f=>[f.ad,f.scr.map(x=>x.c)]))}));
+ return['ช่วยอ่าน “หมายเหตุ” ใน Playlist โฆษณาจอดิจิทัล แล้วตอบเป็น JSON',
+  'หมายเหตุพิมพ์ด้วยมือ มีภาษาไทยปนอังกฤษ ชื่อย่อจอ และคำพิมพ์ผิดได้ (เช่น “ออนจกจอ” = ออนทุกจอ, “ยกเว้้น” = ยกเว้น)','',
+  'แต่ละข้อมี id, file (ไฟล์ Playlist), note (หมายเหตุ) และ films = ชื่อหนัง → จอที่หมายเหตุนี้อยู่',
+  'ชื่อจอ = ชื่อย่อที่ใช้ในหมายเหตุ:',al,`ปีของ Playlist: ${y}`,'',
+  'ตอบเป็นรายการ JSON ในกล่อง ```json ให้ครบทุก id แบบนี้:',
+  '[{"id":"n1","off":{"ชื่อหนัง":["ชื่อจอ"]},"start":null,"end":null,"sure":true,"th":"ความหมายสั้น ๆ"}]',
+  '- off: หนังแต่ละเรื่อง “ไม่ออน” จอไหน เลือกจากจอใน films ของข้อนั้นเท่านั้น ใช้ชื่อจอตามที่ให้ (เช่น “ออนเฉพาะ X” = จออื่นทั้งหมดไม่ออน) ถ้าหมายเหตุไม่ได้จำกัดจอ ใส่ {}',
+  '- start, end: วันออนแอร์จริงที่หมายเหตุเขียนไว้ (ปี-เดือน-วัน ค.ศ.) ไม่มีใส่ null',
+  '- sure: false ถ้าอ่านแล้วไม่แน่ใจ หรือหมายเหตุขัดกันเอง',
+  '- th: บอกความหมายเป็นภาษาไทยง่าย ๆ 1 ประโยค','','ข้อมูล:',JSON.stringify(D)].join('\n')}
+function nrParse(t){t=String(t||'');const a=t.indexOf('['),b=t.lastIndexOf(']');if(a<0||b<=a)throw new Error('ไม่พบคำตอบแบบ JSON — คัดลอกคำตอบของ Claude มาทั้งหมดแล้ววางใหม่');
+ const s=t.slice(a,b+1);let v;try{v=JSON.parse(s)}catch(_){try{v=JSON.parse(s.replace(/,\s*([\]}])/g,'$1'))}catch(e){throw new Error('อ่านคำตอบไม่ได้ (JSON ไม่ครบ) — ถ้าคำตอบยาวจนถูกตัด ให้ขอ Claude ตอบต่อ แล้ววางทั้งหมดอีกครั้ง')}}
+ if(!Array.isArray(v))throw new Error('คำตอบไม่ใช่รายการ JSON');return v}
+function nrDate(d){return d?thd(d):'—'}
+function nrBanner(){if(!DB.length)return'';const q=nrCount();if(!q.n)return'';if(!q.nw&&!q.wr&&!q.inf&&!q.ov)return'';
+ return`<p class="b5note in nr-ban">${IC.bot}<span><b>ผู้ช่วยอ่านหมายเหตุ</b> ${[q.nw?`หมายเหตุใหม่ ${q.nw} ข้อ`:'',q.wr?`ต้องให้คนดู ${q.wr} ข้อ`:'',q.inf?`แจ้งให้ทราบ ${q.inf} ข้อ`:'',q.ov?`ใช้คำอ่านที่ยืนยันแล้ว ${q.ov} ช่อง`:''].filter(Boolean).join(' • ')}<button class="linkb" data-a="nropen">เปิด</button></span></p>`}
+function vNr(){const head=`<div class="b5head"><div><h1>${IC.bot}ผู้ช่วยอ่านหมายเหตุ</h1><p>ให้ Claude อ่านหมายเหตุใน Playlist ของจอ Signature Max / Show DC แล้วระบบเทียบกับที่ระบบอ่านเอง • ข้อที่ตรงกันผ่านเอง ข้อที่ไม่ตรงขึ้นให้คนดู • การเติมใบเช็คยังใช้กติกาเดิม จนกว่าจะมีคนกดยืนยัน</p></div></div>`;
+ if(!DB.length){NRL=[];return`<div class="b5fp nr-p">${head}${alertHTML('wr','ยังไม่มี Playlist','<p>ใส่ Playlist ในหน้าเติมใบเช็คก่อน แล้วกลับมาที่หน้านี้</p>')}<div class="tsb"><button class="btn secondary" data-a="fillsec">${IC.fillI}ไปหน้าเติมใบเช็ค</button></div></div>`}
+ const L=nrAll();NRL=L;const nw=L.filter(x=>x.st==='new'),wr=L.filter(x=>x.st==='warn'),inf=L.filter(x=>x.st==='inf'),ok=L.filter(x=>x.st==='ok'),dn=L.filter(x=>x.st==='done');
+ let pd='';try{const G=plDays();pd=G?rngTxt(G):thd(workDate())}catch(_){}
+ const who=nrWho(),nb=Math.min(NRMAX,nw.length);
+ const scrTxt=g=>{const S=[...new Set(g.films.flatMap(f=>f.scr.map(x=>x.c)))];return S.length>3?S.length+' จอ':S.join(', ')};
+ const films=g=>g.films.length>1?`${esc(g.films[0].ad)} <small>และอีก ${g.films.length-1} เรื่อง</small>`:esc(g.films[0].ad);
+ const sysTxt=g=>g.c.diff.map(d=>`<li><b>${esc(d.c)}</b>${g.films.length>1?` • ${esc(d.ad)}`:''}: ระบบ${d.sys?'ลง':'ไม่ลง'}${d.cnt==null?' (Playlist ไม่มีจำนวนครั้ง)':` (Playlist ${d.cnt} ครั้ง)`} • Claude อ่านว่า${d.ai?'ออน':'ไม่ออน'}</li>`).join('');
+ const ddTxt=g=>g.c.dd.map(d=>`<li>วัน${d.k}: หมายเหตุ ${nrDate(d.ai)} • Playlist ${nrDate(d.pl)}</li>`).join('');
+ const card=(g,i)=>{const lv=g.st==='done'?g.c.lv:g.st,dec=g.d&&g.d.dec,lab=lv==='warn'?'ต้องให้คนดู':lv==='inf'?'แจ้งให้ทราบ':'ตรงกับ Playlist',cls=lv==='warn'?'warn':lv==='inf'?'inf':'ok';
+  const res=lv==='warn'?'ไม่ตรงกัน — ระบบลงตามเดิมไว้ก่อน • ดูจำนวนครั้งใน Playlist หรือรูปที่ถ่าย ถ้าแน่ใจว่าหมายเหตุถูก กด “ทำตาม Claude” (มีผลตอนเติมครั้งถัดไป หนังที่ลงไว้แล้วไม่ลบ)':lv==='inf'?(g.c.dd.length?'วันที่ในหมายเหตุไม่ตรงกับ Playlist — ระบบใช้วันของ Playlist':'Claude ไม่แน่ใจ — ลองอ่านหมายเหตุเอง'):'';
+  const by=dec&&g.st==='done'?`<span class="nr-who">${dec.c==='ai'?'ทำตาม Claude':dec.c==='keep'?'ลงตามเดิม':'รับทราบ'} • ยืนยันโดย ${esc(dec.by)} • ${esc(dec.at)}</span><button class="btn quiet" data-a="nrundo" data-k="${i}">${IC.x}ยกเลิกการยืนยัน</button>`:`<span class="nr-who">รอยืนยัน</span>`;
+  const act=g.st==='done'?by:lv==='warn'?`<button class="btn secondary" data-a="nrdec" data-k="${i}|keep">${IC.check}ลงตามเดิม</button><button class="btn quiet" data-a="nrdec" data-k="${i}|ai">${IC.bot}ทำตาม Claude</button>${by}`:lv==='inf'?`<button class="btn secondary" data-a="nrdec" data-k="${i}|ok">${IC.check}รับทราบ</button>${by}`:'';
+  return`<section class="nr-it ${cls}"><div class="nr-top"><h3>${films(g)}<small>${esc(g.m)} • ${esc(scrTxt(g))}</small></h3><span class="nr-st ${cls}">${lab}</span></div>
+  <dl class="nr-body"><dt>หมายเหตุ</dt><dd><q class="nr-q">${esc(g.note)}</q></dd><dt>Claude อ่านว่า</dt><dd>${esc(g.d.ai.th||'—')}</dd>${g.c.diff.length?`<dt>ต่างกันที่</dt><dd><ul class="nr-ul">${sysTxt(g)}</ul></dd>`:''}${g.c.dd.length?`<dt>วันที่</dt><dd><ul class="nr-ul">${ddTxt(g)}</ul></dd>`:''}${res?`<dd class="nr-res">${res}</dd>`:''}</dl>${act?`<div class="nr-act">${act}</div>`:''}</section>`};
+ const idx=g=>L.indexOf(g);
+ const ctl=`<div class="lw-ctl nr-ctl"><p class="nr-stat">Playlist <b>${esc(pd)}</b> • หมายเหตุของ Signature Max / Show DC <b>${L.length}</b> ข้อ${nw.length?` • ยังไม่ได้ถาม Claude <b>${nw.length}</b> ข้อ`:''}</p>
+  <label class="nr-wl" for="nr_who">ชื่อคุณ (บันทึกตอนยืนยัน) <input id="nr_who" type="text" maxlength="40" autocomplete="name" value="${esc(who)}" placeholder="เช่น จักรพงษ์"></label></div>`;
+ const step1=nw.length?`<section class="nr-step"><h2><span class="nr-n">1</span>คัดลอกไปถาม Claude</h2><p>กดปุ่มนี้ แล้วเปิดแชต Claude ของบริษัท วางข้อความแล้วส่ง • ชุดละไม่เกิน ${NRMAX} ข้อ (ชุดนี้ ${nb} ข้อ${nw.length>nb?` เหลืออีก ${nw.length-nb} ข้อ ทำชุดถัดไปหลังวางคำตอบ`:''})</p>
+  <div class="tsb"><button class="btn" data-a="nrcopy">${IC.clip}คัดลอกไปถาม Claude</button><a class="btn quiet" href="https://claude.ai/new" target="_blank" rel="noopener">เปิด Claude</a></div>
+  <p class="hint">ระบบไม่ได้ส่งข้อมูลไปที่ไหนเอง ข้อความไปถึง Claude เมื่อคุณวางในแชตเท่านั้น</p></section>
+  <section class="nr-step"><h2><span class="nr-n">2</span>วางคำตอบจาก Claude</h2><label class="sr" for="nr_in">คำตอบจาก Claude</label><textarea id="nr_in" class="nr-ta" rows="5" placeholder="คัดลอกคำตอบของ Claude ทั้งหมด แล้ววางที่นี่">${esc(NRIN)}</textarea>
+  <div class="tsb"><button class="btn secondary" data-a="nrread">${IC.check}อ่านคำตอบ</button></div></section>`
+  :`${alertHTML('ok','ถาม Claude ครบทุกหมายเหตุแล้ว','<p>ถ้า Playlist วันใหม่มีหมายเหตุที่ยังไม่เคยเห็น จะขึ้นให้ถามที่นี่</p>')}`;
+ const chips=`<div class="nr-chips"><span class="nr-chip"><i class="nr-a"></i>ต้องให้คนดู ${wr.length}</span><span class="nr-chip"><i class="nr-b"></i>แจ้งให้ทราบ ${inf.length}</span><span class="nr-chip"><i class="nr-g"></i>ตรงกับ Playlist ${ok.length}</span><span class="nr-chip"><i class="nr-d"></i>ยืนยันแล้ว ${dn.length}</span></div>`;
+ const list=[...wr,...inf].map(g=>card(g,idx(g))).join('');
+ const okL=ok.length?`<details class="nr-det"><summary>ตรงกับ Playlist ${ok.length} ข้อ</summary><ul class="nr-okl">${ok.map(g=>`<li><b>${films(g)}</b> <small>${esc(g.m)}</small><span>${esc(g.note)}</span><span class="nr-th">Claude: ${esc(g.d.ai.th||'')}</span></li>`).join('')}</ul></details>`:'';
+ const dnL=dn.length?`<details class="nr-det"${dn.some(g=>g.d.dec.c==='ai')?' open':''}><summary>ยืนยันแล้ว ${dn.length} ข้อ${dn.some(g=>g.d.dec.c==='ai')?' (มีข้อที่ทำตาม Claude — มีผลตอนกดเติม)':''}</summary><div class="nr-list">${dn.map(g=>card(g,idx(g))).join('')}</div></details>`:'';
+ return`<div class="b5fp nr-p">${head}${ctl}${step1}${L.length&&L.some(x=>x.st!=='new')?chips:''}${list?`<div class="nr-list">${list}</div>`:''}${okL}${dnL}</div>`}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='nr_in')NRIN=t.value});
+
 /* ===== น้องโฟกัส (3.14): ผู้ช่วยตัวการ์ตูน (ออกแบบใหม่สำหรับระบบนี้) — โผล่มุมขวาล่างตอนรับไฟล์ ตอนเสร็จ และตอนมีเรื่องต้องดู แล้วหายเอง
    อยู่ในกล่องรอระหว่างทำงาน และในกล่องลากไฟล์ตอนยังว่าง • ปิด / เปิดได้ที่ปุ่มหน้ายิ้มมุมขวาบน (ps_mascot) • เครื่องที่ตั้งค่าลดการเคลื่อนไหว ตัวการ์ตูนไม่ขยับ ===== */
 const mqOn=()=>store.get('ps_mascot')!=='off';
@@ -7062,8 +7170,8 @@ function logTick(){try{const P=LOGS||{},add=(k,m,c)=>{LOG.push({t:hm5(),k,m,c:c|
 function view(){if(tab==='home'||tab==='dat')tab='fl';else if(tab==='tl'||tab==='pl'){tab='fl';if(DB.length)B5PV=true}{const k=tab==='tools'?'tools|'+TOOLV:tab;if(k!==MQK){MQK=k;MQS=null}}logTick();const ae=document.activeElement,fk=focusKey(ae);let sel=null;try{if(ae&&typeof ae.selectionStart==='number')sel=[ae.selectionStart,ae.selectionEnd]}catch(_){}
  const kv={};for(const id of['rn','am','an','at','as','o_base'])if($('#'+id))kv[id]=$('#'+id).value;
  const tb=$('.tbl'),tbs=tb?[tb.scrollTop,tb.scrollLeft]:null;
- $('#hnav').innerHTML=vNav();$('#sect').innerHTML=vSect();$('#side').innerHTML='';{const sh=$('.shell');if(sh)sh.classList.add('b5w')} /* 5.6.2: หน้าโฟลเดอร์และรูป / เครื่องมือ ก็ไม่มีเมนูซ้าย */$('#steps').innerHTML=vSteps();$('#steps').style.display=tab==='tools'||tab==='low'?'none':'';$('#ver').textContent=VERTXT;
- lwTick();{const h=({home:vHome,dat:vData,pl:vPl,tl:vTl,fl:vFl,res:vRes,tools:vTools,low:vLow})[tab]();$('#app').innerHTML=(tab==='tools'||tab==='low')&&!h.includes('id="mqslot"')?mqSlot()+h:h}
+ $('#hnav').innerHTML=vNav();$('#sect').innerHTML=vSect();$('#side').innerHTML='';{const sh=$('.shell');if(sh)sh.classList.add('b5w')} /* 5.6.2: หน้าโฟลเดอร์และรูป / เครื่องมือ ก็ไม่มีเมนูซ้าย */$('#steps').innerHTML=vSteps();$('#steps').style.display=tab==='tools'||tab==='low'||tab==='nr'?'none':'';$('#ver').textContent=VERTXT;
+ lwTick();{const h=({home:vHome,dat:vData,pl:vPl,tl:vTl,fl:vFl,res:vRes,tools:vTools,low:vLow,nr:vNr})[tab]();$('#app').innerHTML=(tab==='tools'||tab==='low'||tab==='nr')&&!h.includes('id="mqslot"')?mqSlot()+h:h}
  if(tab==='fl'){$('#o_media').value=OP.media;$('#o_sort').value=OP.sort;$('#o_new').checked=OP.newOnly;$('#o_dd').checked=OP.dedupe;$('#o_off').checked=OP.off;$('#o_hand').checked=OP.hand;$('#o_r2').value=OP.r2;$('#o_arr').checked=OP.arr;{const e=$('#o_nost');if(e)e.checked=!!OP.nostAdd}{const e=$('#o_amv');if(e)e.checked=!!OP.amv}$('#o_arrmk').checked=OP.arrMk;$('#o_arrsort').checked=OP.arrSort;{const b=$('#o_base');if(b)b.value=BASEERR||OP.base}}
  for(const id in kv){const el=$('#'+id);if(el&&(id!=='o_base'||(fk&&fk.id==='o_base')))el.value=kv[id]}
  if(tbs){const t2=$('.tbl');if(t2){t2.scrollTop=tbs[0];t2.scrollLeft=tbs[1]}}
@@ -8001,12 +8109,26 @@ const ACT={fb:()=>{FBK=!FBK;HELP=HOW=FIND=false;if(FBK)FBS=''},fbpick:()=>{const
  toolv:k=>{if(!TVK.includes(k))return;TOOLV=k;if(k==='clr'&&TC.length)clrScan().then(()=>view(),()=>view());if(k==='sdb')(sdb()?sdbRun():anaRun()).then(()=>view(),()=>view());if(k==='sdb'&&FSA&&sdb()&&!NWS.fold&&!NWS.fq){NWS.fq=1;nsFold(false,true).then(()=>{NWS.diff=null;view()},()=>{})} /* 5.5.92 */setTimeout(()=>{const d=$('#tdetail');if(d){const r=d.getBoundingClientRect().top;if(r<0||r>innerHeight*.7)d.scrollIntoView({behavior:'smooth',block:'start'})}},60)},
  mqx:()=>{clearTimeout(MQT);MQS=null;const d=$('#mqslot');if(d)d.innerHTML=''},
  mqtoggle:()=>{const on=!mqOn();store.set('ps_mascot',on?'on':'off');clearTimeout(MQT);MQS=null;if(on){MQN='idle';note='สวัสดีครับ! น้องโฟกัสจะโผล่มาบอกตอนรับไฟล์ ตอนทำงานเสร็จ และตอนมีเรื่องต้องดู'}else note='ปิดผู้ช่วยแล้ว กดปุ่มหน้ายิ้มมุมขวาบนเพื่อเปิดอีกครั้ง'},
- tools:async k=>{if(BUSY||FILLING)return;HELP=HOW=false;if(tab!=='tools'){if(tab!=='low')FTAB=tab;tab='tools';cs=null;window.scrollTo(0,0)}
+ tools:async k=>{if(BUSY||FILLING)return;HELP=HOW=false;if(tab!=='tools'){if(tab!=='low'&&tab!=='nr')FTAB=tab;tab='tools';cs=null;window.scrollTo(0,0)}
   const want=k==='last'||k==='c'?k:tcWant();
   if(want&&(want==='last'?last:C.length)&&!(TCS===want&&TCK===tcKey(want))&&(!k||tcOk())){tcSet(want);await tcRead()}
   if(sdb())await sdbRun()},
- fillsec:()=>{if(BUSY||FILLING)return;if(tab!=='tools'&&tab!=='low'){tab='home'}else tab=FTAB==='res'&&!last?'fl':FTAB||'home';cs=null;window.scrollTo(0,0)},
- b5low:()=>{if(BUSY||FILLING)return;HELP=HOW=false;FIND=false;if(tab!=='low'){if(tab!=='tools')FTAB=tab;tab='low';cs=null;window.scrollTo(0,0)}}, /* 5.9.2 */
+ fillsec:()=>{if(BUSY||FILLING)return;if(tab!=='tools'&&tab!=='low'&&tab!=='nr'){tab='home'}else tab=FTAB==='res'&&!last?'fl':FTAB||'home';cs=null;window.scrollTo(0,0)},
+ b5low:()=>{if(BUSY||FILLING)return;HELP=HOW=false;FIND=false;if(tab!=='low'){if(tab!=='tools'&&tab!=='nr')FTAB=tab;tab='low';cs=null;window.scrollTo(0,0)}}, /* 5.9.2 */
+ nropen:()=>{if(BUSY||FILLING)return;HELP=HOW=false;FIND=false;if(tab!=='nr'){if(tab!=='tools'&&tab!=='low')FTAB=tab;tab='nr';cs=null;window.scrollTo(0,0)}}, /* 5.10.0 */
+ nrcopy:async()=>{const L=nrAll().filter(x=>x.st==='new').slice(0,NRMAX);if(!L.length){note='ไม่มีหมายเหตุใหม่ให้ถาม';return}
+  store.set('ps_nrbatch',JSON.stringify(L.map(g=>g.k)));try{await navigator.clipboard.writeText(nrPrompt(L));MQN='done';note=`คัดลอกแล้ว ${L.length} ข้อ — เปิดแชต Claude วางข้อความแล้วส่ง จากนั้นคัดลอกคำตอบมาวางในข้อ 2`}catch(_){MQN='warn';note='คัดลอกไม่ได้ — เบราว์เซอร์ไม่อนุญาตให้ใช้คลิปบอร์ด ลองกดอีกครั้ง'}},
+ nrread:()=>{const e=$('#nr_in'),t=e?e.value:NRIN;let K=[];try{K=JSON.parse(store.get('ps_nrbatch')||'[]')}catch(_){}
+  if(!String(t||'').trim()){MQN='warn';note='ยังไม่ได้วางคำตอบ — คัดลอกคำตอบของ Claude มาวางในช่องข้อ 2';return}if(!K.length){MQN='warn';note='ยังไม่ได้กดคัดลอกไปถาม Claude ในเครื่องนี้ — กดข้อ 1 ก่อน';return}
+  let A;try{A=nrParse(t)}catch(x){MQN='warn';note=x.message;return}const S=nrSt(),now=new Date().toISOString();let n=0;
+  for(const a of A){if(!a||typeof a!=='object')continue;const m=/^n(\d+)$/.exec(String(a.id||'').trim());const k=m?K[+m[1]-1]:null;if(!k)continue;
+   S[k]={ai:{off:a.off&&typeof a.off==='object'&&!Array.isArray(a.off)?a.off:{},start:a.start||null,end:a.end||null,sure:a.sure!==false,th:String(a.th||'').slice(0,300)},at:now};n++}
+  {const cur=new Set(nrGroups().map(g=>g.k)),old=Date.now()-120*864e5;for(const k in S)if(!cur.has(k)&&!(Date.parse(S[k]&&S[k].at)>old))delete S[k]} /* เก็บไม่เกิน ~4 เดือน */
+  nrPut();NRIN='';const q=nrCount();MQN=n?'done':'warn';note=n?`อ่านคำตอบแล้ว ${n} จาก ${K.length} ข้อ${q.wr?` • ต้องให้คนดู ${q.wr} ข้อ`:''}${n<K.length?` • ยังไม่ได้คำตอบ ${K.length-n} ข้อ (กดคัดลอกอีกครั้งเพื่อถามข้อที่เหลือ)`:''}`:'ไม่พบคำตอบของชุดนี้ — ตรวจว่าวางคำตอบของข้อความล่าสุดที่คัดลอก'},
+ nrdec:k=>{const[i,c]=String(k).split('|'),g=NRL[+i];if(!g||!g.d||!g.c||!c)return;const w=nrWho();if(!w){MQN='warn';note='ใส่ชื่อคุณที่ช่อง “ชื่อคุณ” ก่อนยืนยัน';setTimeout(()=>{const e=$('#nr_who');if(e)e.focus()},40);return}
+  const S=nrSt(),d=S[g.k];if(!d)return;const t=new Date();d.dec={c,by:w,at:thd(t)+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'),sig:g.c.sig};
+  d.ov=c==='ai'?g.c.diff.map(x=>({ad:x.ad,c:x.c,skip:!x.ai})):[];nrPut();MQN='done';note=c==='ai'?`บันทึกแล้ว: ทำตาม Claude ${d.ov.length} ช่อง — มีผลตอนกดเติมครั้งถัดไป (หนังที่ลงไว้แล้ว ระบบไม่ลบให้)`:c==='keep'?'บันทึกแล้ว: ลงตามเดิม':'บันทึกแล้ว: รับทราบ'},
+ nrundo:k=>{const g=NRL[+k];if(!g)return;const S=nrSt(),d=S[g.k];if(!d)return;delete d.dec;delete d.ov;nrPut();note='ยกเลิกการยืนยันแล้ว'},
  lwcopy:async k=>{const g=LWG[+k];if(!g)return;try{await navigator.clipboard.writeText(lwTxt(g,lwThr()));MQN='done';note=`คัดลอกข้อความของ ${g.who} แล้ว (${g.low.length} จอ) — วางใน LINE ได้เลย`}catch(_){MQN='warn';note='คัดลอกไม่ได้ — เบราว์เซอร์ไม่อนุญาตให้ใช้คลิปบอร์ด ลองกดอีกครั้ง'}},
  refill:async()=>{if(BUSY||FILLING||!C.length)return;FQ=true;try{await ACT.fill()}finally{FQ=false}}, /* 5.7.3: เติมใหม่จากหน้าผลการเติม (ไม่ถามเรื่องผลครั้งก่อนที่ยังไม่บันทึก — ผลใหม่แทนที่) */
  b5set:()=>{B5SET=!B5SET;if(B5SET)setTimeout(()=>{const e=$('.b5dwp .ib');if(e)e.focus({preventScroll:true})},40)},b5dt:()=>{B5DT=!B5DT},b5col:()=>{B5COL=!B5COL}, /* 5.5.98 */
@@ -8097,7 +8219,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-a]')
  try{await ACT[a.dataset.a](a.dataset.k)}catch(x){note='ผิดพลาด: '+(x.message||x)}
  if(sv){const st=w&&w.stop;if(SVW===w)svEnd();if(st){note=w.cnote;MQN='warn'}}view()});
 document.addEventListener('change',e=>{const t=e.target;
- if(t.id==='lw_th'){const v=parseFloat(String(t.value).replace(',','.'));if(isFinite(v)&&v>=0&&v<=100)store.set('ps_lowth',String(Math.round(v*10)/10));view();return} /* 5.9.2 */
+ if(t.id==='nr_who'){store.set('ps_nrwho',String(t.value).trim().slice(0,40));return} /* 5.10.0 */ if(t.id==='lw_th'){const v=parseFloat(String(t.value).replace(',','.'));if(isFinite(v)&&v>=0&&v<=100)store.set('ps_lowth',String(Math.round(v*10)/10));view();return} /* 5.9.2 */
  if(t.classList&&t.classList.contains('nw-loc')){NWS.loc[t.dataset.k]=t.value.trim();return} /* 5.5.91 */
  if(t.classList&&t.classList.contains('nw-dsel')){NWS.dsel.set(t.dataset.k,!!t.checked);return} /* 5.5.92 */
  if(t.classList&&t.classList.contains('pc-in')){const v=t.value.slice(1).toUpperCase();if(/^[0-9A-F]{6}$/.test(v)&&CLR.P){CLR.P[t.dataset.k]=v;CLR.k=Object.keys(CLRS).find(k=>palEq(CLRS[k],CLR.P))||'custom'}view();return} /* 5.5.84 */
