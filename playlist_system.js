@@ -236,6 +236,7 @@
  *   เวอร์ชัน 5.9.1: ใส่วันที่ถ่าย — โฟลเดอร์หนังที่ชื่อต่างแค่จุด ช่องว่าง ขีด ถือเป็นเรื่องเดียวกัน
  *   เวอร์ชัน 5.9.2: หน้าใหม่ จอคะแนนน้อย
  *   เวอร์ชัน 5.9.3: จอคะแนนน้อยแสดงชื่อจอต่อท้ายรหัส
+ *   เวอร์ชัน 5.9.4: แก้หัวเว็บล้นด้านข้างบนจอ 961–1600 px
  * ======================================================================
  */
 
@@ -14683,7 +14684,7 @@ async function addFiles(kind, files) {
 }
 /* ---------- หน้าจอ v2.1: ธีมสว่าง/มืด • เช็กลิสต์ Playlist 11 แบบ • ความพร้อมของใบเช็ค • ทัวร์แนะนำ • ระบบทำงานอย่างไร ---------- */
 /* ส่วนนี้คือหน้าจอ ส่วนอ่าน Playlist และเติมใบเช็ค (ด้านบน) แก้เพียงเล็กน้อย (แถบความคืบหน้า และ Show DC ไม่กำหนดวันทำงาน) — ผลการเติมของไฟล์ชุดเดียวกันเหมือนเวอร์ชัน 1.0 ทุกไบต์ */
-const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.3 (25 ธ.ค. 2569)';
+const VERTXT = 'PHOTO CHECK STUDIO (ระบบเติมใบเช็ครูป) เวอร์ชัน 5.9.4 (28 ธ.ค. 2569)';
 const IC = {
   up: '<svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>',
   folder:
@@ -15366,7 +15367,7 @@ const vNav = () => {
   const nb = (on, a, tx, ic) =>
     `<button class="${on ? 'on' : ''}" data-a="${a}" ${on ? 'aria-current="page"' : ''}>${ic || ''}<span>${tx}</span></button>`; /* 5.6.2: ไอคอนหน้าเมนู */
   return `<div class="b5nav" role="navigation" aria-label="ส่วนของระบบ" data-tour="sect">${nb(!t && tab !== 'low', 'fillsec', 'เติมใบเช็ค', IC.fillI)}${nb(t && !tk, 'b5fold', 'โฟลเดอร์และรูป', IC.folder)}${nb(tk, 'b5tool', 'เครื่องมือ', IC.wrench)}${nb(tab === 'low', 'b5low', 'จอคะแนนน้อย', IC.lowI)}</div>
- <div class="b5hr" data-tour="hdr">${wd && !BASEERR ? (G => `<span class="b5dc">Playlist <b>${G ? rngTxt(G) : thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()) : ''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button>${(o => `<button class="b5hb ic${o ? '' : ' off'}" data-a="mqtoggle" aria-pressed="${o}" aria-label="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.smile}</button>`)(mqOn())}<button class="b5hb ic${HOLO ? '' : ' off'}" data-a="holo" aria-pressed="${HOLO}" aria-label="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.holo}</button><button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
+ <div class="b5hr" data-tour="hdr">${wd && !BASEERR ? (G => `<span class="b5dc">Playlist <b>${G ? rngTxt(G) : thd(wd)}</b> • รอบ ${rndOf(+wd)}</span>`)(plDays()) : ''}<button class="b5hb" data-a="help" aria-haspopup="dialog" aria-label="ช่วยเหลือ: วิธีใช้" title="ช่วยเหลือ: วิธีใช้">${IC.book}<span class="b5t">ช่วยเหลือ</span></button><button class="b5hb" data-a="fb" aria-haspopup="dialog" aria-label="แจ้งปัญหา / เสนอแนะ" title="แจ้งปัญหา / เสนอแนะ">${IC.chat}<span class="b5t">แจ้งปัญหา</span></button>${(o => `<button class="b5hb ic${o ? '' : ' off'}" data-a="mqtoggle" aria-pressed="${o}" aria-label="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="ผู้ช่วยน้องโฟกัส: ${o ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.smile}</button>`)(mqOn())}<button class="b5hb ic${HOLO ? '' : ' off'}" data-a="holo" aria-pressed="${HOLO}" aria-label="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO ? 'เปิดอยู่ กดเพื่อปิด' : 'ปิดอยู่ กดเพื่อเปิด'}" title="โฮโลแกรมและอนิเมชั่น 3D: ${HOLO ? 'เปิดอยู่' : 'ปิดอยู่'}">${IC.holo}</button><button class="b5hb ic" data-a="theme" aria-label="${tl}" title="${tl}">${THEME === 'dark' ? IC.sun : IC.moon}</button></div>`;
 };
 const shead = (t, p, extra = '') =>
   `<div class="shead"><div><h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</div>${extra}</div>`;
